@@ -8,9 +8,9 @@ Status: **Discover abgeschlossen (Gerüst)**. Szenarien und API-Vertrag entstehe
 - Beim Einlass wird der Code der Kinokarte gescannt, vom Ausdruck oder vom Handy.
 
 ## Annahmen (zu bestätigen)
-- A1: Beim Scannen wird die Karte entwertet. Das ist nötig, weil sich selbst gedruckte und digitale Karten beliebig kopieren lassen: Nur die erste Kopie erhält Zutritt.
+- A1: Beim Scannen wird die Kinokarte entwertet. Das ist nötig, weil sich selbst gedruckte und digitale Kinokarten beliebig kopieren lassen: Nur die erste Kopie erhält Zutritt.
 - A2: Eine Vorstellung gehört zu dem Tag, an dem sie beginnt, auch wenn sie nach Mitternacht endet.
-- A3: Für geschlossene Veranstaltungen gibt es keine Kartenkontrolle.
+- A3: Für geschlossene Veranstaltungen gibt es keine Kontrolle von Kinokarten.
 - A4: Auch Konzerte werden im Plan als Sonderveranstaltung markiert.
 
 ## Entscheidungen

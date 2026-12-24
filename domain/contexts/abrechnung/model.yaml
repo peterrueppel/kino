@@ -1,6 +1,6 @@
 schemaVersion: 1
 context: Abrechnung
-description: Verkaufte Karten, Einnahmen und Auslastung je Vorstellung auswerten und wöchentlich an die Buchhaltung geben.
+description: Verkaufte Kinokarten, Einnahmen und Auslastung je Vorstellung auswerten und wöchentlich an die Buchhaltung geben.
 classification: generic
 
 valueObjects:
@@ -13,7 +13,7 @@ valueObjects:
       - { name: vorstellungId, type: VorstellungId }
       - { name: titel, type: string }
       - { name: beginn, type: datetime }
-      - { name: verkaufteKarten, type: integer }
+      - { name: verkaufteKinokarten, type: integer }
       - { name: einnahmen, type: Geldbetrag }
 
 aggregates:
@@ -24,10 +24,10 @@ aggregates:
       - { name: titel, type: string }
       - { name: beginn, type: datetime }
       - { name: platzanzahl, type: integer }
-      - { name: verkaufteKarten, type: integer }
+      - { name: verkaufteKinokarten, type: integer }
       - { name: einnahmen, type: Geldbetrag }
       - { name: verbuchteAuftraege, type: list<string> }
-      - { name: zurueckgegebeneKarten, type: list<string>, description: "Kartennummern" }
+      - { name: zurueckgegebeneKinokarten, type: list<string>, description: "Kartennummern" }
       - { name: abgesetzt, type: boolean }
     invariants:
       - { id: INV-1, rule: "Jeder Kauf wird höchstens einmal verbucht" }
@@ -44,12 +44,12 @@ aggregates:
       - name: VerkaufVerbuchen
         params:
           - { name: auftragsnummer, type: string }
-          - { name: anzahlKarten, type: integer }
+          - { name: anzahlKinokarten, type: integer }
           - { name: betrag, type: Geldbetrag }
         checks: [INV-1]
         emits: [VerkaufVerbucht]
       - name: RueckgabeVerbuchen
-        description: "Mindert verkaufte Karten und Einnahmen"
+        description: "Mindert verkaufte Kinokarten und Einnahmen"
         params:
           - { name: kartennummern, type: list<string> }
           - { name: betrag, type: Geldbetrag }
@@ -109,7 +109,7 @@ readModels:
       - { name: titel, type: string }
       - { name: beginn, type: datetime }
       - { name: platzanzahl, type: integer }
-      - { name: verkaufteKarten, type: integer }
+      - { name: verkaufteKinokarten, type: integer }
       - { name: einnahmen, type: Geldbetrag }
       - { name: auslastungProzent, type: decimal }
 
@@ -166,10 +166,10 @@ integration:
       triggers: AbsetzungVermerken
       translation: "vorstellungId übernehmen; unbekannte (geschlossene) Veranstaltungen ignorieren"
     - context: Kartenverkauf
-      event: KartenVerkauft
+      event: KinokartenVerkauft
       triggers: VerkaufVerbuchen
-      translation: "Anzahl der Karten und Summe ihrer Preise bilden; Sitzplätze werden ignoriert"
+      translation: "Anzahl der Kinokarten und Summe ihrer Preise bilden; Sitzplätze werden ignoriert"
     - context: Kartenverkauf
-      event: KartenZurueckgegeben
+      event: KinokartenZurueckgegeben
       triggers: RueckgabeVerbuchen
       translation: "Kartennummern übernehmen und die Summe ihrer Preise bilden"

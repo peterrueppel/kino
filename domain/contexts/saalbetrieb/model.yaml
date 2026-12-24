@@ -78,7 +78,7 @@ aggregates:
       - { name: vorstellungId, type: VorstellungId }
       - { name: platz, type: string }
       - { name: entwertet, type: boolean }
-      - { name: gesperrt, type: boolean, description: "Karte wurde zurückgegeben" }
+      - { name: gesperrt, type: boolean, description: "Kinokarte wurde zurückgegeben" }
     invariants:
       - { id: INV-1, rule: "Eine Kinokarte wird höchstens einmal entwertet" }
       - { id: INV-2, rule: "Eine Kinokarte gilt nur für ihre Vorstellung" }
@@ -170,10 +170,10 @@ integration:
       triggers: VorstellungStreichen
       translation: "vorstellungId übernehmen"
     - context: Kartenverkauf
-      event: KartenVerkauft
+      event: KinokartenVerkauft
       triggers: KinokarteBereitstellen
-      translation: "ein Command je Karte; der Sitzplatz wird zu einem Anzeigetext, Preise werden ignoriert"
+      translation: "ein Command je Kinokarte; der Sitzplatz wird zu einem Anzeigetext, Preise werden ignoriert"
     - context: Kartenverkauf
-      event: KartenZurueckgegeben
+      event: KinokartenZurueckgegeben
       triggers: KinokarteSperren
-      translation: "ein Command je Karte, nur die Kartennummer zählt"
+      translation: "ein Command je Kinokarte, nur die Kartennummer zählt"

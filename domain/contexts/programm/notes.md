@@ -25,7 +25,7 @@ Status: **Design ausgearbeitet**, offene Fragen siehe unten. API-Vertrag: `contr
 - A10: Alle Preise sind in Euro. Ein Preis von 0 Euro ist erlaubt.
 - A11: Zwei Filme dürfen denselben Titel haben (Neuverfilmungen).
 - A12: Das System lässt vergangene Wochen und Zeitpunkte beim Planen im Entwurf und beim Freigeben zu. Siehe offene Frage 1.
-- A13: Eine Vorstellung ist von einem Umbau betroffen, sobald sich die Bestuhlung an ihrem Tag ändert. Die Anzahl der Plätze und verkaufte Karten spielen keine Rolle. Es trifft also auch geschlossene Veranstaltungen und einen Rückbau, der Plätze hinzufügt.
+- A13: Eine Vorstellung ist von einem Umbau betroffen, sobald sich die Bestuhlung an ihrem Tag ändert. Die Anzahl der Plätze und verkaufte Kinokarten spielen keine Rolle. Es trifft also auch geschlossene Veranstaltungen und einen Rückbau, der Plätze hinzufügt.
 - A14: Saal, Tag und Art einer Zusatzvorstellung sind innerhalb der Kinowoche frei wählbar. Sie beginnt in der Zukunft, ist sofort verbindlich und buchbar und unterliegt allen übrigen Planungsregeln.
 - A15: Eine von Hand abgesetzte Zusatzvorstellung zählt weiter mit und gibt keinen neuen Ersatz frei. Wird sie wegen eines weiteren Umbaus abgesetzt, zählt das als neue Absetzung und darf ersetzt werden (INV-13).
 
@@ -54,7 +54,7 @@ Bis zur Klärung gilt das jeweils genannte Verhalten.
 2. **Müssen Filme korrigiert und Verleihvorgaben entfernt werden können?** Heute: nein. Ein Tippfehler im Titel oder eine falsche Laufzeit bleibt stehen.
 3. **Erfahren externe Werbung und Presse von abgesetzten Vorstellungen und Zusatzvorstellungen?** Heute: nein, sie erhalten den Plan nur bei der Freigabe. Betroffen: `WochenplanVerteiler`.
 4. **Soll das System warnen, wenn sich die Werbung eines Films nach dem Planen geändert hat?** Heute: nein. Betroffen: `PlanungsEintrag`.
-5. **Soll der Kinoadmin vor einem Umbau gewarnt werden, der freigegebene Vorstellungen absetzt, und erfährt der Kinomanager davon?** Heute: Der Kinoadmin wird nicht gewarnt, der Kinomanager sieht es nur in der Planung. Ein falsch eingegebenes Datum setzt unwiderruflich Vorstellungen ab und erstattet Karten. Empfehlung: beides, die Warnung vor dem Umbau zuerst. Betroffen: *Saalverwaltung* und eventuell ein neuer Driven Port in *Programm*.
+5. **Soll der Kinoadmin vor einem Umbau gewarnt werden, der freigegebene Vorstellungen absetzt, und erfährt der Kinomanager davon?** Heute: Der Kinoadmin wird nicht gewarnt, der Kinomanager sieht es nur in der Planung. Ein falsch eingegebenes Datum setzt unwiderruflich Vorstellungen ab und erstattet Kinokarten. Empfehlung: beides, die Warnung vor dem Umbau zuerst. Betroffen: *Saalverwaltung* und eventuell ein neuer Driven Port in *Programm*.
 
 ## Validator
 Keine Fehler, keine Warnungen.

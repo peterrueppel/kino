@@ -46,7 +46,7 @@ valueObjects:
       - { name: adresse, type: string }
     rules:
       - "syntaktisch gültige E-Mail-Adresse"
-  - name: VerkaufteKarte
+  - name: VerkaufteKinokarte
     description: "Published Language: eine verkaufte Kinokarte, wie andere Kontexte sie erhalten"
     attributes:
       - { name: kartennummer, type: Kartennummer }
@@ -105,7 +105,7 @@ aggregates:
           - { name: gesamtpreis, type: Geldbetrag }
           - { name: verkauftAm, type: datetime }
       - name: Kinokarte
-        description: "Digitale Karte. Ihre Kartennummer steht maschinenlesbar darauf (z. B. als QR-Code) und ist nicht erratbar."
+        description: "Digital. Ihre Kartennummer steht maschinenlesbar darauf (z. B. als QR-Code) und ist nicht erratbar."
         identity: { name: Kartennummer, basedOn: string }
         attributes:
           - { name: auftragsnummer, type: Auftragsnummer }
@@ -121,8 +121,8 @@ aggregates:
       - { id: INV-6, rule: "Ein Kauf wird nur mit einer gültigen Reservierung abgeschlossen und umfasst genau deren Plätze" }
       - { id: INV-7, rule: "Bar bezahlt und bar erstattet wird nur an der KASSE" }
       - { id: INV-8, rule: "Ein Kauf mit Vertriebsweg ONLINE hat eine E-Mail-Adresse, an der KASSE ist sie freiwillig" }
-      - { id: INV-9, rule: "Jede Karte kostet den Kartenpreis der Vorstellung" }
-      - { id: INV-10, rule: "Zurückgegeben werden nur gültige Karten, bis 1 Stunde vor Beginn; nach Absetzen der Vorstellung ohne Frist" }
+      - { id: INV-9, rule: "Jede Kinokarte kostet den Kartenpreis der Vorstellung" }
+      - { id: INV-10, rule: "Zurückgegeben werden nur gültige Kinokarten, bis 1 Stunde vor Beginn; nach Absetzen der Vorstellung ohne Frist" }
     commands:
       - name: VorstellungUebernehmen
         creates: true
@@ -154,7 +154,7 @@ aggregates:
           - { name: email, type: EMail, required: false }
         returns: Auftragsnummer
         checks: [INV-1, INV-4, INV-6, INV-7, INV-8, INV-9]
-        emits: [KartenVerkauft]
+        emits: [KinokartenVerkauft]
         failsWith: [ReservierungAbgelaufen, VorstellungNichtBuchbar, BarzahlungNurAnDerKasse, EMailFehlt, ZahlungAbgelehnt]
       - name: KaufAbbrechen
         target: Reservierung
@@ -166,19 +166,19 @@ aggregates:
         description: "Wird zeitgesteuert ausgelöst"
         checks: [INV-5]
         emits: [ReservierungenAufgehoben]
-      - name: KartenZurueckgeben
+      - name: KinokartenZurueckgeben
         target: Kauf
-        description: "Nimmt einzelne oder alle Karten eines Kaufs zurück und erstattet ihren Preis auf dem Zahlungsweg des Kaufs; die Plätze sind wieder frei"
+        description: "Nimmt einzelne oder alle Kinokarten eines Kaufs zurück und erstattet ihren Preis auf dem Zahlungsweg des Kaufs; die Plätze sind wieder frei"
         params:
           - { name: auftragsnummer, type: Auftragsnummer }
           - { name: kartennummern, type: list<Kartennummer> }
           - { name: vertriebsweg, type: Vertriebsweg, description: "Wo die Rückgabe stattfindet" }
         checks: [INV-7, INV-10]
-        emits: [KartenZurueckgegeben]
-        failsWith: [AuftragUnbekannt, KarteNichtGueltig, RueckgabefristAbgelaufen, BarerstattungNurAnDerKasse]
+        emits: [KinokartenZurueckgegeben]
+        failsWith: [AuftragUnbekannt, KinokarteNichtGueltig, RueckgabefristAbgelaufen, BarerstattungNurAnDerKasse]
       - name: VorstellungSchliessen
-        description: "Programm hat die Vorstellung abgesetzt: Verkauf beenden, unbar bezahlte Karten automatisch erstatten (ein KartenZurueckgegeben je Kauf), Käufer per E-Mail informieren. Bar bezahlte Karten werden an der Kasse zurückgegeben."
-        emits: [VorstellungGeschlossen, KartenZurueckgegeben]
+        description: "Programm hat die Vorstellung abgesetzt: Verkauf beenden, unbar bezahlte Kinokarten automatisch erstatten (ein KinokartenZurueckgegeben je Kauf), Kinobesucher per E-Mail informieren. Bar bezahlte Kinokarten werden an der Kasse zurückgegeben."
+        emits: [VorstellungGeschlossen, KinokartenZurueckgegeben]
     events:
       - name: VorstellungBuchbarGemacht
         attributes:
@@ -194,19 +194,19 @@ aggregates:
         attributes:
           - { name: vorstellungId, type: VorstellungId }
           - { name: reservierungIds, type: list<ReservierungId> }
-      - name: KartenVerkauft
-        description: "Published Language: ein bezahlter Kauf mit allen Karten"
+      - name: KinokartenVerkauft
+        description: "Published Language: ein bezahlter Kauf mit allen Kinokarten"
         attributes:
           - { name: vorstellungId, type: VorstellungId }
           - { name: auftragsnummer, type: Auftragsnummer }
-          - { name: karten, type: list<VerkaufteKarte> }
+          - { name: kinokarten, type: list<VerkaufteKinokarte> }
           - { name: verkauftAm, type: datetime }
-      - name: KartenZurueckgegeben
-        description: "Published Language: zurückgenommene und erstattete Karten eines Kaufs"
+      - name: KinokartenZurueckgegeben
+        description: "Published Language: zurückgenommene und erstattete Kinokarten eines Kaufs"
         attributes:
           - { name: vorstellungId, type: VorstellungId }
           - { name: auftragsnummer, type: Auftragsnummer }
-          - { name: karten, type: list<VerkaufteKarte> }
+          - { name: kinokarten, type: list<VerkaufteKinokarte> }
       - name: VorstellungGeschlossen
         attributes:
           - { name: vorstellungId, type: VorstellungId }
@@ -251,7 +251,7 @@ queries:
     returns: list<Sitzplatz>
     failsWith: [VorstellungUnbekannt]
   - name: KinokartenAnzeigen
-    description: "Karten eines Kaufs, zum Ausdrucken oder zum Vorzeigen auf dem Handy"
+    description: "Kinokarten eines Kaufs, zum Ausdrucken oder zum Vorzeigen auf dem Handy"
     params:
       - { name: auftragsnummer, type: Auftragsnummer }
     returns: list<KinokarteAnsicht>
@@ -259,10 +259,10 @@ queries:
 
 ports:
   driving:
-    - name: KartenKaufen
+    - name: KinokartenKaufen
       description: "Ein Kaufprozess für alle: Die Kasse nutzt dieselben Funktionen wie Kinobesucher zu Hause"
       actor: Kinobesucher, Kassenmitarbeiter
-      operations: [BelegungsplanAnzeigen, PlaetzeVorschlagen, SitzplaetzeReservieren, KaufAbschliessen, KaufAbbrechen, KinokartenAnzeigen, KartenZurueckgeben]
+      operations: [BelegungsplanAnzeigen, PlaetzeVorschlagen, SitzplaetzeReservieren, KaufAbschliessen, KaufAbbrechen, KinokartenAnzeigen, KinokartenZurueckgeben]
     - name: ProgrammUndSaalaenderungenUebernehmen
       actor: system
       operations: [SaalUebernehmen, BestuhlungErgaenzen, VorstellungUebernehmen, VorstellungSchliessen]
@@ -296,15 +296,15 @@ ports:
           params:
             - { name: auftragsnummer, type: Auftragsnummer }
             - { name: betrag, type: Geldbetrag }
-    - name: Kundenbenachrichtigung
+    - name: Kinobesucherbenachrichtigung
       kind: gateway
-      description: "Nachrichten per E-Mail an Käufer"
+      description: "Nachrichten per E-Mail an Kinobesucher"
       operations:
-        - name: kartenSenden
+        - name: kinokartenSenden
           params:
             - { name: email, type: EMail }
             - { name: auftragsnummer, type: Auftragsnummer }
-            - { name: karten, type: list<KinokarteAnsicht> }
+            - { name: kinokarten, type: list<KinokarteAnsicht> }
         - name: absetzungMitteilen
           params:
             - { name: email, type: EMail }
@@ -314,7 +314,7 @@ ports:
     - { name: VerkaufsEreignisse, kind: publisher }
 
 integration:
-  publishes: [KartenVerkauft, KartenZurueckgegeben]
+  publishes: [KinokartenVerkauft, KinokartenZurueckgegeben]
   consumes:
     - context: Saalverwaltung
       event: SaalEingerichtet

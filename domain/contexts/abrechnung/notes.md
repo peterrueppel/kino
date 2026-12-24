@@ -4,7 +4,7 @@ Status: **Discover abgeschlossen (Gerüst)**. Szenarien und API-Vertrag entstehe
 
 ## Bestätigt
 - Die Kinowoche beginnt am Donnerstag, wie in *Programm*.
-- Rückgaben mindern verkaufte Karten und Einnahmen der Vorstellung.
+- Rückgaben mindern verkaufte Kinokarten und Einnahmen der Vorstellung.
 
 ## Annahmen (zu bestätigen)
 - A1: Der Kinoadmin löst die Wochenabrechnung aus, wie heute den CSV-Export.
@@ -13,4 +13,4 @@ Status: **Discover abgeschlossen (Gerüst)**. Szenarien und API-Vertrag entstehe
 
 ## Offene Fragen
 - Übergabe an SAP weiterhin als CSV-Datei oder über eine Schnittstelle?
-- Wie wird eine Rückgabe verbucht, die erst nach der Wochenabrechnung eingeht (z. B. bar bezahlte Karten einer abgesetzten Vorstellung)?
+- Wie wird eine Rückgabe verbucht, die erst nach der Wochenabrechnung eingeht (z. B. bar bezahlte Kinokarten einer abgesetzten Vorstellung)?
