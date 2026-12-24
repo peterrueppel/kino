@@ -1,20 +1,71 @@
 # Glossar (Ubiquitous Language)
 
-> Erster Entwurf, mit `/discover` zu bestätigen und zu erweitern.
+> Stand: Discover abgeschlossen, auf Grundlage der Fallstudie Kinosystem. Der Kontextschnitt ist bestätigt.
+> Mit **(offen)** markierte Einträge sind fachlich noch zu klären.
+
+## Begriffe
 
 | Begriff | Kontext | Bedeutung | Nicht zu verwechseln mit |
 |---|---|---|---|
 | Film | Programm | Ein Werk mit Titel, Laufzeit und Altersfreigabe, das gezeigt werden kann | Vorstellung |
-| Saal | Programm | Ein Kinosaal mit festem Saalplan | |
-| Saalplan | Programm, Reservierung | Anordnung der Sitzplätze eines Saals in Reihen. In *Programm* gehört er zum Saal, in *Reservierung* ist er eine Kopie zur Vorstellung, die sich danach nicht mehr ändert | |
-| Reihe | Programm, Reservierung | Benannte Reihe im Saalplan (z. B. „A“) mit einer Anzahl Plätze | |
-| Vorstellung (Programm) | Programm | Geplante Vorführung eines Films in einem Saal zu einem Zeitpunkt. Hier geht es um **Planung**: Überschneidungen und Absetzen | Vorstellung (Reservierung) |
-| Vorstellung (Reservierung) | Reservierung | Buchbare Vorführung mit Sitzplatzbelegung. Hier geht es um **Belegung**: welche Plätze frei sind | Vorstellung (Programm) |
-| Spielplan | Programm | Übersicht der Vorstellungen eines Tages | |
 | Altersfreigabe | Programm | FSK-Einstufung eines Films | |
-| Sitzplatz | Reservierung | Ein Platz, bestimmt durch Reihe und Nummer | |
-| Reservierung | Reservierung | Verbindliche Vormerkung eines oder mehrerer Sitzplätze einer Vorstellung für einen Kunden | Buchung/Kauf (noch nicht modelliert) |
-| Belegungsplan | Reservierung | Sicht auf alle Sitzplätze einer Vorstellung mit Status frei oder belegt | Saalplan |
-| Stornieren | Reservierung | Eine Reservierung aufheben, die Plätze werden wieder frei | Absetzen |
-| Absetzen | Programm | Eine geplante Vorstellung findet nicht statt | Stornieren |
-| Kunde | Reservierung | Person, die reserviert; vorerst nur über die E-Mail-Adresse bekannt | |
+| Wochenplan | Programm | Alle Vorstellungen einer Kinowoche. Er entsteht als Entwurf, wird überarbeitet und dann als Ganzes freigegeben | Tagesablaufplan, Buchungsplan |
+| Freigeben | Programm | Der Kinomanager erklärt den Wochenplan für final. Erst dadurch werden seine Vorstellungen buchbar | |
+| Vorstellung (Programm) | Programm | Geplante Vorführung in einem Saal zu einem Zeitpunkt, Teil eines Wochenplans. Hier geht es um **Planung** | Vorstellung (Kartenverkauf) |
+| Sonderveranstaltung | Programm, Saalbetrieb | Veranstaltung außerhalb des normalen Filmprogramms: Konzert, Schul-, Presse- oder Firmenveranstaltung. Nur für Konzerte werden Karten verkauft, die anderen sind **geschlossen** und belegen nur den Saal. Gleiche Bedeutung in beiden Kontexten | Filmvorstellung |
+| Kartenpreis | Programm, Kartenverkauf | Preis einer Kinokarte für eine Vorstellung. *Programm* legt ihn fest, *Kartenverkauf* wendet ihn an | Einnahmen |
+| Absetzen | Programm | Eine geplante Vorstellung findet nicht statt. Verkaufte Karten werden erstattet | Rückgabe |
+| Saal (Saalverwaltung) | Saalverwaltung | Raum des Kinos mit einem Namen und einer Bestuhlung, die sich ändern kann | Saal (Programm), Saal (Kartenverkauf) |
+| Saal (Programm) | Programm | Ort, an dem eine Vorstellung geplant wird. Es zählen nur Name und Größe | Saal (Saalverwaltung) |
+| Saal (Kartenverkauf) | Kartenverkauf | Quelle für den Saalplan neuer Vorstellungen | Saal (Saalverwaltung) |
+| Saalplan (Saalverwaltung) | Saalverwaltung | Reihen und Plätze eines Saals | Saalplan (Kartenverkauf), Belegungsplan |
+| Bestuhlung | Saalverwaltung, Kartenverkauf | Saalplan, der ab einem Tag gilt, bis ein Umbau ihn ablöst. Gleiche Bedeutung in beiden Kontexten | |
+| Umbau | Saalverwaltung | Neue Bestuhlung ab einem Tag, z. B. im Sommer: fünf Reihen weichen einer Bühne, die Zählung beginnt dann bei Reihe 6 | |
+| Reihe | Saalverwaltung, Kartenverkauf | Benannte Reihe im Saalplan mit einer Anzahl Plätze. Die Bezeichnung bleibt beim Umbau erhalten. Gleiche Bedeutung in beiden Kontexten | |
+| Verleiher | Programm | Externe Firma, die Filme bereitstellt. Macht Vorgaben und bestätigt, ob ein Film zu den geplanten Zeiten verfügbar ist | |
+| Verleihvorgabe | Programm | Bedingung des Verleihers, die bei der Planung eines Films zu beachten ist | |
+| Buchungsplan | Programm | Vorgabe der Werbeagentur, welche Werbung bei welchem Film zu zeigen ist | Wochenplan, Buchung |
+| Besucherzahlen | Programm | Gesamtdeutsche Zahlen je Film, eine externe Grundlage für die Programmplanung | Auslastung |
+| Vorstellung (Kartenverkauf) | Kartenverkauf | Buchbare Vorstellung mit Sitzplatzbelegung. Hier geht es um **Belegung**: welche Plätze frei, reserviert oder verkauft sind | Vorstellung (Programm) |
+| Saalplan (Kartenverkauf) | Kartenverkauf | Kopie des Saalplans zu einer Vorstellung, die sich danach nicht mehr ändert | Saalplan (Saalverwaltung), Belegungsplan |
+| Sitzplatz | Kartenverkauf | Ein Platz, bestimmt durch Reihe und Nummer. Er ist je Vorstellung frei, reserviert oder verkauft | |
+| Belegungsplan | Kartenverkauf | Sicht auf alle Sitzplätze einer Vorstellung mit ihrem Status. In der Fallstudie der „Saalplan“, auf dem die Kasse Plätze markiert | Saalplan |
+| Platzvorschlag | Kartenverkauf | Zusammenhängende freie Plätze in gewünschter Anzahl, von hinten nach vorne gesucht | Reservierung |
+| Reservierung | Kartenverkauf | Hält Sitzplätze für kurze Zeit während eines laufenden Kaufs. Endet mit Abschluss, Abbruch oder Ablauf. **Keine** Vorbestellung: Ohne Bezahlung gibt es keinen dauerhaften Anspruch auf einen Platz | Kauf |
+| Kartennummer | Kartenverkauf, Saalbetrieb | Eindeutige, nicht erratbare Nummer einer Kinokarte, Inhalt des QR-Codes. Gleiche Bedeutung in beiden Kontexten | Auftragsnummer |
+| Kauf | Kartenverkauf | Bezahlter Erwerb von Kinokarten für reservierte Plätze. Der Ablauf ist online und an der Kasse derselbe | Reservierung |
+| Rückgabe | Kartenverkauf | Gekaufte Kinokarten werden zurückgenommen und erstattet, die Plätze sind wieder frei. Die Karten sind danach ungültig | Absetzen |
+| Rückgabefrist | Kartenverkauf | Endet 1 Stunde vor Beginn der Vorstellung, gilt nicht für abgesetzte Vorstellungen | |
+| Erstattung | Kartenverkauf | Auszahlung des Kartenpreises bei einer Rückgabe, unbar über das Bezahlsystem oder bar an der Kasse | Rückgabe |
+| Auftragsnummer | Kartenverkauf | Nummer eines Kaufs, mit der sich seine Kinokarten erneut anzeigen und ausdrucken lassen | Kartennummer |
+| Kinokarte (Kartenverkauf) | Kartenverkauf | Digitale Karte für einen Sitzplatz einer Vorstellung, mit QR-Code oder Ähnlichem. Kommt per E-Mail, wird ausgedruckt oder auf dem Handy gezeigt, nicht abgeholt. Synonyme: Karte, Ticket | Kinokarte (Saalbetrieb) |
+| Kinobesucher | Kartenverkauf | Person, die Karten kauft, online oder an der Kasse. Synonym: Kunde | |
+| Tagesablaufplan | Saalbetrieb | Minutengenauer Ablauf eines Tages in **einem** Saal: Veranstaltungen, Werbung, Eisverkauf. Sonderveranstaltungen sind markiert | Gesamtablaufplan, Wochenplan |
+| Gesamtablaufplan | Saalbetrieb | Überblick über die Abläufe eines Tages in **allen** Sälen | Tagesablaufplan |
+| Einlass | Saalbetrieb | Kontrolle der Kinokarten vor dem Saal | |
+| Sperren | Saalbetrieb | Eine zurückgegebene Kinokarte erhält keinen Zutritt mehr | Entwerten |
+| Entwerten | Saalbetrieb | Eine Kinokarte beim Scannen als benutzt kennzeichnen. Weitere Kopien derselben Karte erhalten keinen Zutritt | |
+| Kinokarte (Saalbetrieb) | Saalbetrieb | Zutrittsberechtigung, die beim Einlass gescannt wird. Preis und Bezahlung spielen hier keine Rolle | Kinokarte (Kartenverkauf) |
+| Einnahmen | Abrechnung | Erlös aus verkauften Kinokarten je Vorstellung, abzüglich Erstattungen | |
+| Vorstellungsabrechnung | Abrechnung | Laufende Summe verkaufter Karten und Einnahmen einer Vorstellung | Wochenabrechnung |
+| Wochenabrechnung | Abrechnung | Vorstellungen einer Woche mit verkauften Karten und Einnahmen, für die Buchhaltung | Wochenplan |
+| Auslastung | Abrechnung | Anteil verkaufter Plätze an allen Plätzen einer Vorstellung. Hilft dem Kinomanager bei der Programmplanung | Besucherzahlen |
+
+## Akteure
+
+| Akteur | Aufgabe |
+|---|---|
+| Kinomanager | Erstellt den Wochenplan, legt Kartenpreise fest und gibt den Plan frei, wertet die Auslastung aus |
+| Kinoadmin | Pflegt Säle und Saalpläne, erstellt die Wochenabrechnung |
+| Kassenmitarbeiter | Verkauft Karten mit denselben Funktionen wie ein Kinobesucher online, kassiert auch bar und druckt Karten bei Bedarf aus |
+| Kinobesucher | Sieht den Wochenplan an, kauft Karten und gibt sie zurück |
+| Betriebsmitarbeiter | Arbeitet nach dem Tagesablaufplan |
+| Einlasser | Scannt und entwertet Kinokarten |
+
+## Externe Systeme und Partner
+
+Bezahlsystem, Buchhaltung (SAP), Werbeagentur, Verleiher, externe Werbung und Presse (Empfänger des Wochenplans).
+
+## Nicht im Umfang
+
+Verkauf von Snacks und Getränken. Der Eisverkauf erscheint nur als Zeitfenster im Tagesablaufplan.

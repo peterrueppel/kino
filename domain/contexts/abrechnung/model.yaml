@@ -1,0 +1,170 @@
+schemaVersion: 1
+context: Abrechnung
+description: Verkaufte Karten, Einnahmen und Auslastung je Vorstellung auswerten und wöchentlich an die Buchhaltung geben.
+classification: generic
+
+valueObjects:
+  - name: Geldbetrag
+    attributes:
+      - { name: betrag, type: decimal }
+      - { name: waehrung, type: string }
+  - name: Abrechnungsposition
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: titel, type: string }
+      - { name: beginn, type: datetime }
+      - { name: verkaufteKarten, type: integer }
+      - { name: einnahmen, type: Geldbetrag }
+
+aggregates:
+  - name: Vorstellungsabrechnung
+    description: Laufende Summen einer Vorstellung.
+    identity: { name: VorstellungId }
+    attributes:
+      - { name: titel, type: string }
+      - { name: beginn, type: datetime }
+      - { name: platzanzahl, type: integer }
+      - { name: verkaufteKarten, type: integer }
+      - { name: einnahmen, type: Geldbetrag }
+      - { name: verbuchteAuftraege, type: list<string> }
+      - { name: zurueckgegebeneKarten, type: list<string>, description: "Kartennummern" }
+      - { name: abgesetzt, type: boolean }
+    invariants:
+      - { id: INV-1, rule: "Jeder Kauf wird höchstens einmal verbucht" }
+      - { id: INV-2, rule: "Jede Kinokarte wird höchstens einmal als zurückgegeben verbucht" }
+    commands:
+      - name: VorstellungsabrechnungEroeffnen
+        creates: true
+        params:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: titel, type: string }
+          - { name: beginn, type: datetime }
+          - { name: platzanzahl, type: integer }
+        emits: [VorstellungsabrechnungEroeffnet]
+      - name: VerkaufVerbuchen
+        params:
+          - { name: auftragsnummer, type: string }
+          - { name: anzahlKarten, type: integer }
+          - { name: betrag, type: Geldbetrag }
+        checks: [INV-1]
+        emits: [VerkaufVerbucht]
+      - name: RueckgabeVerbuchen
+        description: "Mindert verkaufte Karten und Einnahmen"
+        params:
+          - { name: kartennummern, type: list<string> }
+          - { name: betrag, type: Geldbetrag }
+        checks: [INV-2]
+        emits: [RueckgabeVerbucht]
+      - name: AbsetzungVermerken
+        emits: [AbsetzungVermerkt]
+    events:
+      - name: VorstellungsabrechnungEroeffnet
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+      - name: VerkaufVerbucht
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: auftragsnummer, type: string }
+      - name: RueckgabeVerbucht
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: kartennummern, type: list<string> }
+      - name: AbsetzungVermerkt
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+
+  - name: Wochenabrechnung
+    description: Abgeschlossene Zusammenstellung einer Kinowoche für die Buchhaltung.
+    identity: { name: WochenabrechnungId }
+    attributes:
+      - { name: ersterTag, type: date }
+      - { name: positionen, type: list<Abrechnungsposition> }
+    invariants:
+      - { id: INV-1, rule: "Eine Kinowoche wird erst nach ihrem Ende und nur einmal abgerechnet" }
+    commands:
+      - name: WochenabrechnungErstellen
+        creates: true
+        description: "Fasst die Vorstellungsabrechnungen der Woche zusammen und übergibt sie der Buchhaltung"
+        params:
+          - { name: ersterTag, type: date }
+        checks: [INV-1]
+        emits: [WochenabrechnungErstellt]
+        failsWith: [KinowocheNichtBeendet, KinowocheBereitsAbgerechnet]
+    events:
+      - name: WochenabrechnungErstellt
+        attributes:
+          - { name: wochenabrechnungId, type: WochenabrechnungId }
+          - { name: ersterTag, type: date }
+
+domainServices:
+  - name: Wochenabschluss
+    description: "Bildet aus den Vorstellungsabrechnungen einer Kinowoche die Positionen und prüft, ob die Woche schon abgerechnet ist."
+    usedBy: [WochenabrechnungErstellen]
+
+readModels:
+  - name: Auslastung
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: titel, type: string }
+      - { name: beginn, type: datetime }
+      - { name: platzanzahl, type: integer }
+      - { name: verkaufteKarten, type: integer }
+      - { name: einnahmen, type: Geldbetrag }
+      - { name: auslastungProzent, type: decimal }
+
+queries:
+  - name: AuslastungAnzeigen
+    params:
+      - { name: von, type: date }
+      - { name: bis, type: date }
+    returns: list<Auslastung>
+
+ports:
+  driving:
+    - name: Auswerten
+      actor: Kinomanager
+      operations: [AuslastungAnzeigen]
+    - name: WocheAbrechnen
+      actor: Kinoadmin
+      operations: [WochenabrechnungErstellen]
+    - name: ProgrammUndVerkaeufeUebernehmen
+      actor: system
+      operations: [VorstellungsabrechnungEroeffnen, VerkaufVerbuchen, RueckgabeVerbuchen, AbsetzungVermerken]
+  driven:
+    - name: VorstellungsabrechnungRepository
+      kind: repository
+      aggregate: Vorstellungsabrechnung
+      operations:
+        - name: findeImZeitraum
+          params:
+            - { name: von, type: date }
+            - { name: bis, type: date }
+          returns: list<VorstellungId>
+    - { name: WochenabrechnungRepository, kind: repository, aggregate: Wochenabrechnung }
+    - name: Buchhaltung
+      kind: gateway
+      description: "Externe Buchhaltungssoftware (SAP)"
+      operations:
+        - name: einnahmenVerbuchen
+          params:
+            - { name: ersterTag, type: date }
+            - { name: positionen, type: list<Abrechnungsposition> }
+
+integration:
+  consumes:
+    - context: Programm
+      event: WochenplanFreigegeben
+      triggers: VorstellungsabrechnungEroeffnen
+      translation: "ein Command je Vorstellung mit art FILMVORSTELLUNG oder KONZERT; geschlossene Veranstaltungen werden ignoriert"
+    - context: Programm
+      event: VorstellungAbgesetzt
+      triggers: AbsetzungVermerken
+      translation: "vorstellungId übernehmen; unbekannte (geschlossene) Veranstaltungen ignorieren"
+    - context: Kartenverkauf
+      event: KartenVerkauft
+      triggers: VerkaufVerbuchen
+      translation: "Anzahl der Karten und Summe ihrer Preise bilden; Sitzplätze werden ignoriert"
+    - context: Kartenverkauf
+      event: KartenZurueckgegeben
+      triggers: RueckgabeVerbuchen
+      translation: "Kartennummern übernehmen und die Summe ihrer Preise bilden"

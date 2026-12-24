@@ -1,0 +1,86 @@
+schemaVersion: 1
+context: Saalverwaltung
+description: Säle des Kinos und ihre Bestuhlung pflegen, einschließlich zeitlich begrenzter Umbauten.
+classification: supporting
+
+valueObjects:
+  - name: Reihe
+    attributes:
+      - { name: bezeichnung, type: string }
+      - { name: anzahlPlaetze, type: integer }
+    rules:
+      - "bezeichnung ist nicht leer"
+      - "anzahlPlaetze ist mindestens 1"
+  - name: Saalplan
+    description: "Die Reihen eines Saals. Die Zählung muss nicht bei 1 beginnen (Umbau: erste Reihe ist 6)."
+    attributes:
+      - { name: reihen, type: list<Reihe> }
+    rules:
+      - "mindestens eine Reihe"
+      - "Reihenbezeichnungen sind eindeutig"
+  - name: Bestuhlung
+    description: Saalplan, der ab einem Tag gilt, bis eine spätere Bestuhlung ihn ablöst.
+    attributes:
+      - { name: gueltigAb, type: date }
+      - { name: saalplan, type: Saalplan }
+
+aggregates:
+  - name: Saal
+    identity: { name: SaalId }
+    attributes:
+      - { name: name, type: string }
+      - { name: bestuhlungen, type: list<Bestuhlung> }
+    invariants:
+      - { id: INV-1, rule: "An jedem Tag ab der Einrichtung gilt genau eine Bestuhlung (kein gueltigAb kommt doppelt vor)" }
+    commands:
+      - name: SaalEinrichten
+        creates: true
+        params:
+          - { name: name, type: string }
+          - { name: saalplan, type: Saalplan }
+          - { name: gueltigAb, type: date }
+        checks: [INV-1]
+        emits: [SaalEingerichtet]
+      - name: SaalUmbauen
+        description: "Legt eine neue Bestuhlung ab einem Tag fest; der Rückbau ist ein weiterer Umbau"
+        params:
+          - { name: saalplan, type: Saalplan }
+          - { name: gueltigAb, type: date }
+        checks: [INV-1]
+        emits: [SaalUmgebaut]
+        failsWith: [UmbauAmSelbenTagVorhanden]
+    events:
+      - name: SaalEingerichtet
+        attributes:
+          - { name: saalId, type: SaalId }
+          - { name: name, type: string }
+          - { name: saalplan, type: Saalplan }
+          - { name: gueltigAb, type: date }
+      - name: SaalUmgebaut
+        attributes:
+          - { name: saalId, type: SaalId }
+          - { name: saalplan, type: Saalplan }
+          - { name: gueltigAb, type: date }
+
+readModels:
+  - name: SaalUebersicht
+    attributes:
+      - { name: saalId, type: SaalId }
+      - { name: name, type: string }
+      - { name: bestuhlungen, type: list<Bestuhlung> }
+
+queries:
+  - name: SaeleAnzeigen
+    returns: list<SaalUebersicht>
+
+ports:
+  driving:
+    - name: SaeleVerwalten
+      actor: Kinoadmin
+      operations: [SaalEinrichten, SaalUmbauen, SaeleAnzeigen]
+  driven:
+    - { name: SaalRepository, kind: repository, aggregate: Saal }
+    - { name: SaalEreignisse, kind: publisher }
+
+integration:
+  publishes: [SaalEingerichtet, SaalUmgebaut]

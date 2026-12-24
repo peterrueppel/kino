@@ -1,0 +1,15 @@
+# Abrechnung: Notizen
+
+Status: **Discover abgeschlossen (Gerüst)**. Szenarien und API-Vertrag entstehen mit `/design-context Abrechnung`.
+
+## Bestätigt
+- Rückgaben mindern verkaufte Karten und Einnahmen der Vorstellung.
+
+## Annahmen (zu bestätigen)
+- A1: Der Kinoadmin löst die Wochenabrechnung aus, wie heute den CSV-Export.
+- A2: Einnahmen aus geschlossenen Veranstaltungen (z. B. Saalmiete) laufen außerhalb des Systems.
+- A3: Statistik bedeutet vorerst Auslastung und Einnahmen je Vorstellung.
+
+## Offene Fragen
+- Übergabe an SAP weiterhin als CSV-Datei oder über eine Schnittstelle?
+- Wie wird eine Rückgabe verbucht, die erst nach der Wochenabrechnung eingeht (z. B. bar bezahlte Karten einer abgesetzten Vorstellung)?

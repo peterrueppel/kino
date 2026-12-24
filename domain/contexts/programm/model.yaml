@@ -1,26 +1,49 @@
 schemaVersion: 1
 context: Programm
-description: Planung von Filmen, Sälen und Vorstellungen; veröffentlicht den Spielplan.
-classification: supporting
+description: Wochenplan aus Filmen, Sälen, Verleihvorgaben und Buchungsplänen erstellen, Kartenpreise festlegen und den Plan freigeben.
+classification: core
 
 enums:
   - name: Altersfreigabe
     values: [FSK0, FSK6, FSK12, FSK16, FSK18]
+  - name: Veranstaltungsart
+    description: "Öffentlich verkauft werden nur FILMVORSTELLUNG und KONZERT, alle anderen sind geschlossen"
+    values: [FILMVORSTELLUNG, KONZERT, SCHULVERANSTALTUNG, PRESSEVORSTELLUNG, FIRMENVERANSTALTUNG]
+  - name: PlanStatus
+    values: [ENTWURF, FREIGEGEBEN]
 
 valueObjects:
-  - name: Reihe
+  - name: Werbespot
     attributes:
-      - { name: bezeichnung, type: string }
-      - { name: anzahlPlaetze, type: integer }
+      - { name: titel, type: string }
+      - { name: dauer, type: duration }
     rules:
-      - "bezeichnung ist nicht leer"
-      - "anzahlPlaetze liegt zwischen 1 und 50"
-  - name: Saalplan
+      - "dauer ist positiv"
+  - name: Geldbetrag
     attributes:
-      - { name: reihen, type: list<Reihe> }
+      - { name: betrag, type: decimal }
+      - { name: waehrung, type: string }
     rules:
-      - "mindestens eine Reihe"
-      - "Reihenbezeichnungen sind eindeutig"
+      - "betrag ist nicht negativ"
+  - name: Saalgroesse
+    description: Anzahl der Plätze eines Saals, gültig ab einem Tag.
+    attributes:
+      - { name: gueltigAb, type: date }
+      - { name: platzanzahl, type: integer }
+  - name: FreigegebeneVorstellung
+    description: "Published Language: eine Vorstellung, wie andere Kontexte sie erhalten"
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: art, type: Veranstaltungsart }
+      - { name: titel, type: string }
+      - { name: altersfreigabe, type: Altersfreigabe, required: false }
+      - { name: saalId, type: SaalId }
+      - { name: saalName, type: string }
+      - { name: platzanzahl, type: integer }
+      - { name: beginn, type: datetime }
+      - { name: ende, type: datetime }
+      - { name: werbung, type: list<Werbespot> }
+      - { name: kartenpreis, type: Geldbetrag, required: false, description: "Fehlt bei geschlossenen Veranstaltungen" }
 
 aggregates:
   - name: Film
@@ -29,6 +52,8 @@ aggregates:
       - { name: titel, type: string }
       - { name: laufzeit, type: duration }
       - { name: altersfreigabe, type: Altersfreigabe }
+      - { name: verleihvorgaben, type: list<text>, description: "Vorgaben des Verleihers, Grundlage für die Planung" }
+      - { name: werbung, type: list<Werbespot>, description: "Laut Buchungsplan der Werbeagentur" }
     invariants:
       - { id: INV-1, rule: "Die Laufzeit ist positiv und höchstens 6 Stunden" }
     commands:
@@ -41,115 +66,220 @@ aggregates:
         checks: [INV-1]
         emits: [FilmAngelegt]
         failsWith: [UngueltigeLaufzeit]
+      - name: VerleihvorgabeErfassen
+        params:
+          - { name: vorgabe, type: text }
+        emits: [VerleihvorgabeErfasst]
+      - name: WerbungZuordnen
+        description: "Übernimmt aus dem Buchungsplan, welche Werbung bei diesem Film läuft"
+        params:
+          - { name: werbung, type: list<Werbespot> }
+        emits: [WerbungZugeordnet]
     events:
       - name: FilmAngelegt
         attributes:
           - { name: filmId, type: FilmId }
           - { name: titel, type: string }
+      - name: VerleihvorgabeErfasst
+        attributes:
+          - { name: filmId, type: FilmId }
+          - { name: vorgabe, type: text }
+      - name: WerbungZugeordnet
+        attributes:
+          - { name: filmId, type: FilmId }
 
   - name: Saal
+    description: Eigene Sicht auf einen Saal. Für die Planung zählen nur Name und Größe.
     identity: { name: SaalId }
     attributes:
       - { name: name, type: string }
-      - { name: saalplan, type: Saalplan }
+      - { name: groessen, type: list<Saalgroesse> }
     commands:
-      - name: SaalAnlegen
+      - name: SaalUebernehmen
         creates: true
         params:
-          - { name: name, type: string }
-          - { name: saalplan, type: Saalplan }
-        emits: [SaalAngelegt]
-    events:
-      - name: SaalAngelegt
-        attributes:
           - { name: saalId, type: SaalId }
           - { name: name, type: string }
+          - { name: groesse, type: Saalgroesse }
+        emits: [SaalUebernommen]
+      - name: SaalgroesseAnpassen
+        params:
+          - { name: groesse, type: Saalgroesse }
+        emits: [SaalgroesseAngepasst]
+    events:
+      - name: SaalUebernommen
+        attributes:
+          - { name: saalId, type: SaalId }
+      - name: SaalgroesseAngepasst
+        attributes:
+          - { name: saalId, type: SaalId }
 
-  - name: Vorstellung
-    description: Geplante Vorführung eines Films in einem Saal.
-    identity: { name: VorstellungId }
+  - name: Wochenplan
+    description: >
+      Alle Vorstellungen einer Kinowoche. Sie gehören ins Aggregat, weil sie gemeinsam
+      freigegeben werden und sich in einem Saal nicht überschneiden dürfen.
+    identity: { name: WochenplanId }
     attributes:
-      - { name: filmId, type: FilmId }
-      - { name: saalId, type: SaalId }
-      - { name: beginn, type: datetime }
-      - { name: ende, type: datetime, description: "beginn + Laufzeit des Films + Reinigungspause" }
-      - { name: abgesetzt, type: boolean }
-    invariants:
-      - { id: INV-1, rule: "Eine Vorstellung beginnt in der Zukunft" }
-      - { id: INV-2, rule: "Eine abgesetzte Vorstellung kann nicht erneut abgesetzt werden" }
-    commands:
-      - name: VorstellungPlanen
-        creates: true
-        description: "Überschneidungen im selben Saal prüft der Domain Service Vorstellungsplanung"
-        params:
-          - { name: filmId, type: FilmId }
+      - { name: ersterTag, type: date }
+      - { name: status, type: PlanStatus }
+    entities:
+      - name: Vorstellung
+        identity: { name: VorstellungId }
+        attributes:
+          - { name: art, type: Veranstaltungsart }
+          - { name: filmId, type: FilmId, required: false }
+          - { name: titel, type: string }
           - { name: saalId, type: SaalId }
           - { name: beginn, type: datetime }
-        checks: [INV-1]
-        emits: [VorstellungGeplant]
-        failsWith: [BeginnInDerVergangenheit, SaalBelegt]
-      - name: VorstellungAbsetzen
-        checks: [INV-2]
-        emits: [VorstellungAbgesetzt]
-        failsWith: [VorstellungBereitsAbgesetzt]
-    events:
-      - name: VorstellungGeplant
-        description: "Published Language: enthält alles, was Reservierung zum Buchbarmachen braucht"
-        attributes:
-          - { name: vorstellungId, type: VorstellungId }
-          - { name: filmTitel, type: string }
-          - { name: saalName, type: string }
+          - { name: ende, type: datetime, description: "Ohne Reinigungspause" }
+          - { name: kartenpreis, type: Geldbetrag, required: false }
+          - { name: abgesetzt, type: boolean }
+    invariants:
+      - { id: INV-1, rule: "Nicht abgesetzte Vorstellungen im selben Saal überschneiden sich nicht, einschließlich 20 Minuten Reinigungspause" }
+      - { id: INV-2, rule: "Jede Vorstellung beginnt innerhalb der Kinowoche des Wochenplans" }
+      - { id: INV-3, rule: "Vorstellungen werden nur im ENTWURF geplant oder entfernt" }
+      - { id: INV-4, rule: "Freigegeben wird nur ein ENTWURF mit mindestens einer Vorstellung" }
+      - { id: INV-5, rule: "Abgesetzt wird nur eine noch nicht abgesetzte Vorstellung eines freigegebenen Wochenplans" }
+      - { id: INV-6, rule: "Eine Vorstellung hat entweder einen Film oder einen eigenen Titel mit Dauer; eine FILMVORSTELLUNG hat immer einen Film" }
+      - { id: INV-7, rule: "FILMVORSTELLUNG und KONZERT haben einen Kartenpreis, geschlossene Veranstaltungen haben keinen" }
+    commands:
+      - name: WochenplanAnlegen
+        creates: true
+        params:
+          - { name: ersterTag, type: date }
+        emits: [WochenplanAngelegt]
+        failsWith: [WochenplanExistiertBereits]
+      - name: VorstellungPlanen
+        target: Vorstellung
+        params:
+          - { name: art, type: Veranstaltungsart }
+          - { name: saalId, type: SaalId }
           - { name: beginn, type: datetime }
-          - { name: saalplan, type: Saalplan }
+          - { name: filmId, type: FilmId, required: false }
+          - { name: titel, type: string, required: false }
+          - { name: dauer, type: duration, required: false }
+          - { name: kartenpreis, type: Geldbetrag, required: false }
+        returns: VorstellungId
+        checks: [INV-1, INV-2, INV-3, INV-6, INV-7]
+        emits: [VorstellungGeplant]
+        failsWith: [SaalBelegt, BeginnAusserhalbDerKinowoche, WochenplanBereitsFreigegeben, FilmOderTitelFehlt, KartenpreisUnzulaessig]
+      - name: VorstellungEntfernen
+        target: Vorstellung
+        params:
+          - { name: vorstellungId, type: VorstellungId }
+        checks: [INV-3]
+        emits: [VorstellungEntfernt]
+        failsWith: [VorstellungUnbekannt, WochenplanBereitsFreigegeben]
+      - name: WochenplanFreigeben
+        checks: [INV-4]
+        emits: [WochenplanFreigegeben]
+        failsWith: [WochenplanBereitsFreigegeben, WochenplanLeer]
+      - name: VorstellungAbsetzen
+        target: Vorstellung
+        params:
+          - { name: vorstellungId, type: VorstellungId }
+        checks: [INV-5]
+        emits: [VorstellungAbgesetzt]
+        failsWith: [VorstellungUnbekannt, VorstellungBereitsAbgesetzt, WochenplanNichtFreigegeben]
+    events:
+      - name: WochenplanAngelegt
+        attributes:
+          - { name: wochenplanId, type: WochenplanId }
+          - { name: ersterTag, type: date }
+      - name: VorstellungGeplant
+        attributes:
+          - { name: wochenplanId, type: WochenplanId }
+          - { name: vorstellungId, type: VorstellungId }
+      - name: VorstellungEntfernt
+        attributes:
+          - { name: wochenplanId, type: WochenplanId }
+          - { name: vorstellungId, type: VorstellungId }
+      - name: WochenplanFreigegeben
+        description: "Published Language: enthält alle Vorstellungen der Woche"
+        attributes:
+          - { name: wochenplanId, type: WochenplanId }
+          - { name: ersterTag, type: date }
+          - { name: vorstellungen, type: list<FreigegebeneVorstellung> }
       - name: VorstellungAbgesetzt
         attributes:
           - { name: vorstellungId, type: VorstellungId }
 
 domainServices:
   - name: Vorstellungsplanung
-    description: "Berechnet das Ende einer Vorstellung aus der Filmlaufzeit plus 20 Minuten Reinigungspause und stellt sicher, dass sich nicht abgesetzte Vorstellungen im selben Saal nicht überschneiden (SaalBelegt)."
+    description: "Ermittelt Titel und Ende einer Vorstellung: bei einem Film aus Laufzeit plus zugeordneter Werbung, sonst aus der angegebenen Dauer. Prüft die Überschneidung mit der Nachbarwoche (SaalBelegt)."
     usedBy: [VorstellungPlanen]
 
 readModels:
-  - name: SpielplanEintrag
+  - name: WochenplanEintrag
     attributes:
       - { name: vorstellungId, type: VorstellungId }
-      - { name: filmTitel, type: string }
-      - { name: altersfreigabe, type: Altersfreigabe }
+      - { name: art, type: Veranstaltungsart }
+      - { name: titel, type: string }
+      - { name: altersfreigabe, type: Altersfreigabe, required: false }
       - { name: saalName, type: string }
       - { name: beginn, type: datetime }
       - { name: ende, type: datetime }
+      - { name: kartenpreis, type: Geldbetrag, required: false }
+  - name: WochenplanAnsicht
+    attributes:
+      - { name: wochenplanId, type: WochenplanId }
+      - { name: ersterTag, type: date }
+      - { name: status, type: PlanStatus }
+      - { name: eintraege, type: list<WochenplanEintrag> }
 
 queries:
-  - name: Spielplan
-    description: Alle nicht abgesetzten Vorstellungen eines Tages, sortiert nach Beginn.
+  - name: WochenplanAnzeigen
+    description: Freigegebener Wochenplan einer Woche, nur öffentliche und nicht abgesetzte Vorstellungen.
     params:
-      - { name: datum, type: date }
-    returns: list<SpielplanEintrag>
+      - { name: ersterTag, type: date }
+    returns: WochenplanAnsicht
+    failsWith: [WochenplanUnbekannt]
+  - name: WochenplanungAnzeigen
+    description: Wochenplan in jedem Status mit allen Vorstellungen, für die Planung.
+    params:
+      - { name: ersterTag, type: date }
+    returns: WochenplanAnsicht
+    failsWith: [WochenplanUnbekannt]
 
 ports:
   driving:
-    - name: ProgrammVerwalten
-      actor: Programmplanung
-      operations: [FilmAnlegen, SaalAnlegen, VorstellungPlanen, VorstellungAbsetzen]
-    - name: SpielplanAnzeigen
-      actor: Kunde
-      operations: [Spielplan]
+    - name: WochenplanErstellen
+      actor: Kinomanager
+      operations: [FilmAnlegen, VerleihvorgabeErfassen, WerbungZuordnen, WochenplanAnlegen, VorstellungPlanen, VorstellungEntfernen, WochenplanFreigeben, VorstellungAbsetzen, WochenplanungAnzeigen]
+    - name: WochenplanAnsehen
+      actor: Kinobesucher
+      operations: [WochenplanAnzeigen]
+    - name: SaalaenderungenUebernehmen
+      actor: system
+      operations: [SaalUebernehmen, SaalgroesseAnpassen]
   driven:
     - { name: FilmRepository, kind: repository, aggregate: Film }
     - { name: SaalRepository, kind: repository, aggregate: Saal }
-    - name: VorstellungRepository
+    - name: WochenplanRepository
       kind: repository
-      aggregate: Vorstellung
+      aggregate: Wochenplan
       operations:
-        - name: findeImSaalZwischen
-          description: "Nicht abgesetzte Vorstellungen eines Saals, die das Zeitfenster berühren"
+        - name: findeZuErstemTag
           params:
-            - { name: saalId, type: SaalId }
-            - { name: von, type: datetime }
-            - { name: bis, type: datetime }
-          returns: list<VorstellungId>
+            - { name: ersterTag, type: date }
+          returns: WochenplanId
+    - name: WochenplanVerteiler
+      kind: gateway
+      description: "Übermittelt den freigegebenen Wochenplan an externe Werbung und Presse"
+      operations:
+        - name: uebermitteln
+          params:
+            - { name: wochenplan, type: WochenplanAnsicht }
     - { name: ProgrammEreignisse, kind: publisher }
 
 integration:
-  publishes: [VorstellungGeplant, VorstellungAbgesetzt]
+  publishes: [WochenplanFreigegeben, VorstellungAbgesetzt]
+  consumes:
+    - context: Saalverwaltung
+      event: SaalEingerichtet
+      triggers: SaalUebernehmen
+      translation: "saalId und name übernehmen; aus dem Saalplan nur die Summe der Plätze als Saalgroesse"
+    - context: Saalverwaltung
+      event: SaalUmgebaut
+      triggers: SaalgroesseAnpassen
+      translation: "aus dem Saalplan nur die Summe der Plätze, gültig ab gueltigAb"

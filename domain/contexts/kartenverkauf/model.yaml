@@ -1,0 +1,334 @@
+schemaVersion: 1
+context: Kartenverkauf
+description: Kinokarten verkaufen und zurücknehmen, online und an der Kasse im selben Prozess, ohne dass ein Platz doppelt vergeben wird.
+classification: core
+
+enums:
+  - name: Buchbarkeit
+    values: [OFFEN, GESCHLOSSEN]
+  - name: PlatzStatus
+    values: [FREI, RESERVIERT, VERKAUFT]
+  - name: Vertriebsweg
+    values: [ONLINE, KASSE]
+  - name: Zahlungsart
+    values: [UNBAR, BAR]
+  - name: Kartenstatus
+    values: [GUELTIG, ZURUECKGEGEBEN]
+
+valueObjects:
+  - name: Sitzplatz
+    attributes:
+      - { name: reihe, type: string }
+      - { name: nummer, type: integer }
+    rules:
+      - "reihe ist nicht leer"
+      - "nummer ist mindestens 1"
+  - name: Reihe
+    attributes:
+      - { name: bezeichnung, type: string }
+      - { name: anzahlPlaetze, type: integer }
+  - name: Saalplan
+    description: "Reihen von vorne nach hinten"
+    attributes:
+      - { name: reihen, type: list<Reihe> }
+  - name: Bestuhlung
+    attributes:
+      - { name: gueltigAb, type: date }
+      - { name: saalplan, type: Saalplan }
+  - name: Geldbetrag
+    attributes:
+      - { name: betrag, type: decimal }
+      - { name: waehrung, type: string }
+    rules:
+      - "betrag ist nicht negativ"
+  - name: EMail
+    attributes:
+      - { name: adresse, type: string }
+    rules:
+      - "syntaktisch gültige E-Mail-Adresse"
+  - name: VerkaufteKarte
+    description: "Published Language: eine verkaufte Kinokarte, wie andere Kontexte sie erhalten"
+    attributes:
+      - { name: kartennummer, type: Kartennummer }
+      - { name: sitzplatz, type: Sitzplatz }
+      - { name: preis, type: Geldbetrag }
+
+aggregates:
+  - name: Saal
+    description: Eigene Kopie der Bestuhlungen eines Saals, Quelle für den Saalplan neuer Vorstellungen.
+    identity: { name: SaalId }
+    attributes:
+      - { name: bestuhlungen, type: list<Bestuhlung> }
+    commands:
+      - name: SaalUebernehmen
+        creates: true
+        params:
+          - { name: saalId, type: SaalId }
+          - { name: bestuhlung, type: Bestuhlung }
+        emits: [SaalUebernommen]
+      - name: BestuhlungErgaenzen
+        params:
+          - { name: bestuhlung, type: Bestuhlung }
+        emits: [BestuhlungErgaenzt]
+    events:
+      - name: SaalUebernommen
+        attributes:
+          - { name: saalId, type: SaalId }
+      - name: BestuhlungErgaenzt
+        attributes:
+          - { name: saalId, type: SaalId }
+
+  - name: Vorstellung
+    description: >
+      Buchbare Vorstellung mit laufenden Reservierungen, Käufen und Kinokarten. Alles gehört in ein Aggregat,
+      weil "ein Sitzplatz ist nur einmal vergeben" sofort und gemeinsam konsistent sein muss.
+    identity: { name: VorstellungId }
+    attributes:
+      - { name: titel, type: string }
+      - { name: beginn, type: datetime }
+      - { name: saalplan, type: Saalplan, description: "Kopie, ändert sich nach der Übernahme nicht mehr" }
+      - { name: kartenpreis, type: Geldbetrag, description: "In Programm festgelegt" }
+      - { name: buchbarkeit, type: Buchbarkeit }
+    entities:
+      - name: Reservierung
+        description: "Hält Plätze während eines laufenden Kaufs. Endet mit Abschluss, Abbruch oder Ablauf und wird dann entfernt."
+        identity: { name: ReservierungId }
+        attributes:
+          - { name: sitzplaetze, type: list<Sitzplatz> }
+          - { name: gueltigBis, type: datetime }
+      - name: Kauf
+        identity: { name: Auftragsnummer, basedOn: string }
+        attributes:
+          - { name: vertriebsweg, type: Vertriebsweg }
+          - { name: zahlungsart, type: Zahlungsart }
+          - { name: email, type: EMail, required: false }
+          - { name: gesamtpreis, type: Geldbetrag }
+          - { name: verkauftAm, type: datetime }
+      - name: Kinokarte
+        description: "Digitale Karte. Ihre Kartennummer steht maschinenlesbar darauf (z. B. als QR-Code) und ist nicht erratbar."
+        identity: { name: Kartennummer, basedOn: string }
+        attributes:
+          - { name: auftragsnummer, type: Auftragsnummer }
+          - { name: sitzplatz, type: Sitzplatz }
+          - { name: preis, type: Geldbetrag }
+          - { name: status, type: Kartenstatus }
+    invariants:
+      - { id: INV-1, rule: "Ein Sitzplatz ist je Vorstellung höchstens einer gültigen Reservierung oder einer gültigen Kinokarte zugeordnet" }
+      - { id: INV-2, rule: "Jeder reservierte oder verkaufte Sitzplatz existiert im Saalplan der Vorstellung" }
+      - { id: INV-3, rule: "Eine Reservierung umfasst 1 bis 10 Sitzplätze ohne Duplikate" }
+      - { id: INV-4, rule: "Reserviert und verkauft wird nur, solange die Vorstellung OFFEN ist und noch nicht begonnen hat" }
+      - { id: INV-5, rule: "Eine Reservierung gilt 10 Minuten, danach sind ihre Plätze wieder frei" }
+      - { id: INV-6, rule: "Ein Kauf wird nur mit einer gültigen Reservierung abgeschlossen und umfasst genau deren Plätze" }
+      - { id: INV-7, rule: "Bar bezahlt und bar erstattet wird nur an der KASSE" }
+      - { id: INV-8, rule: "Ein Kauf mit Vertriebsweg ONLINE hat eine E-Mail-Adresse, an der KASSE ist sie freiwillig" }
+      - { id: INV-9, rule: "Jede Karte kostet den Kartenpreis der Vorstellung" }
+      - { id: INV-10, rule: "Zurückgegeben werden nur gültige Karten, bis 1 Stunde vor Beginn; nach Absetzen der Vorstellung ohne Frist" }
+    commands:
+      - name: VorstellungUebernehmen
+        creates: true
+        description: "Macht eine Vorstellung buchbar, sobald ihr Wochenplan freigegeben ist"
+        params:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: titel, type: string }
+          - { name: beginn, type: datetime }
+          - { name: saalId, type: SaalId }
+          - { name: kartenpreis, type: Geldbetrag }
+        emits: [VorstellungBuchbarGemacht]
+        failsWith: [SaalUnbekannt]
+      - name: SitzplaetzeReservieren
+        target: Reservierung
+        description: "Beginnt einen Kauf und hält die gewählten Plätze"
+        params:
+          - { name: sitzplaetze, type: list<Sitzplatz> }
+        returns: ReservierungId
+        checks: [INV-1, INV-2, INV-3, INV-4, INV-5]
+        emits: [SitzplaetzeReserviert]
+        failsWith: [SitzplatzBereitsVergeben, SitzplatzUnbekannt, UngueltigeAnzahlSitzplaetze, VorstellungNichtBuchbar]
+      - name: KaufAbschliessen
+        target: Kauf
+        description: "Bezahlt die reservierten Plätze, stellt je Platz eine Kinokarte aus und verschickt sie an die E-Mail-Adresse, falls angegeben"
+        params:
+          - { name: reservierungId, type: ReservierungId }
+          - { name: vertriebsweg, type: Vertriebsweg }
+          - { name: zahlungsart, type: Zahlungsart }
+          - { name: email, type: EMail, required: false }
+        returns: Auftragsnummer
+        checks: [INV-1, INV-4, INV-6, INV-7, INV-8, INV-9]
+        emits: [KartenVerkauft]
+        failsWith: [ReservierungAbgelaufen, VorstellungNichtBuchbar, BarzahlungNurAnDerKasse, EMailFehlt, ZahlungAbgelehnt]
+      - name: KaufAbbrechen
+        target: Reservierung
+        description: "Hebt die Reservierung vorzeitig auf"
+        params:
+          - { name: reservierungId, type: ReservierungId }
+        emits: [ReservierungenAufgehoben]
+      - name: AbgelaufeneReservierungenAufheben
+        description: "Wird zeitgesteuert ausgelöst"
+        checks: [INV-5]
+        emits: [ReservierungenAufgehoben]
+      - name: KartenZurueckgeben
+        target: Kauf
+        description: "Nimmt einzelne oder alle Karten eines Kaufs zurück und erstattet ihren Preis auf dem Zahlungsweg des Kaufs; die Plätze sind wieder frei"
+        params:
+          - { name: auftragsnummer, type: Auftragsnummer }
+          - { name: kartennummern, type: list<Kartennummer> }
+          - { name: vertriebsweg, type: Vertriebsweg, description: "Wo die Rückgabe stattfindet" }
+        checks: [INV-7, INV-10]
+        emits: [KartenZurueckgegeben]
+        failsWith: [AuftragUnbekannt, KarteNichtGueltig, RueckgabefristAbgelaufen, BarerstattungNurAnDerKasse]
+      - name: VorstellungSchliessen
+        description: "Programm hat die Vorstellung abgesetzt: Verkauf beenden, unbar bezahlte Karten automatisch erstatten (ein KartenZurueckgegeben je Kauf), Käufer per E-Mail informieren. Bar bezahlte Karten werden an der Kasse zurückgegeben."
+        emits: [VorstellungGeschlossen, KartenZurueckgegeben]
+    events:
+      - name: VorstellungBuchbarGemacht
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+      - name: SitzplaetzeReserviert
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: reservierungId, type: ReservierungId }
+          - { name: sitzplaetze, type: list<Sitzplatz> }
+          - { name: gueltigBis, type: datetime }
+      - name: ReservierungenAufgehoben
+        description: "Plätze sind nach Abbruch oder Ablauf wieder frei"
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: reservierungIds, type: list<ReservierungId> }
+      - name: KartenVerkauft
+        description: "Published Language: ein bezahlter Kauf mit allen Karten"
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: auftragsnummer, type: Auftragsnummer }
+          - { name: karten, type: list<VerkaufteKarte> }
+          - { name: verkauftAm, type: datetime }
+      - name: KartenZurueckgegeben
+        description: "Published Language: zurückgenommene und erstattete Karten eines Kaufs"
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: auftragsnummer, type: Auftragsnummer }
+          - { name: karten, type: list<VerkaufteKarte> }
+      - name: VorstellungGeschlossen
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+
+domainServices:
+  - name: Saalplanauswahl
+    description: "Bestimmt aus den Bestuhlungen des Saals den Saalplan, der am Tag der Vorstellung gilt."
+    usedBy: [VorstellungUebernehmen]
+
+readModels:
+  - name: PlatzBelegung
+    attributes:
+      - { name: sitzplatz, type: Sitzplatz }
+      - { name: status, type: PlatzStatus }
+  - name: Belegungsplan
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: titel, type: string }
+      - { name: beginn, type: datetime }
+      - { name: buchbar, type: boolean }
+      - { name: kartenpreis, type: Geldbetrag }
+      - { name: plaetze, type: list<PlatzBelegung> }
+  - name: KinokarteAnsicht
+    attributes:
+      - { name: kartennummer, type: Kartennummer }
+      - { name: titel, type: string }
+      - { name: beginn, type: datetime }
+      - { name: sitzplatz, type: Sitzplatz }
+      - { name: status, type: Kartenstatus }
+
+queries:
+  - name: BelegungsplanAnzeigen
+    params:
+      - { name: vorstellungId, type: VorstellungId }
+    returns: Belegungsplan
+    failsWith: [VorstellungUnbekannt]
+  - name: PlaetzeVorschlagen
+    description: "Zusammenhängende freie Plätze in einer Reihe, von hinten nach vorne gesucht; leer, wenn es keine gibt"
+    params:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: anzahl, type: integer }
+    returns: list<Sitzplatz>
+    failsWith: [VorstellungUnbekannt]
+  - name: KinokartenAnzeigen
+    description: "Karten eines Kaufs, zum Ausdrucken oder zum Vorzeigen auf dem Handy"
+    params:
+      - { name: auftragsnummer, type: Auftragsnummer }
+    returns: list<KinokarteAnsicht>
+    failsWith: [AuftragUnbekannt]
+
+ports:
+  driving:
+    - name: KartenKaufen
+      description: "Ein Kaufprozess für alle: Die Kasse nutzt dieselben Funktionen wie Kinobesucher zu Hause"
+      actor: Kinobesucher, Kassenmitarbeiter
+      operations: [BelegungsplanAnzeigen, PlaetzeVorschlagen, SitzplaetzeReservieren, KaufAbschliessen, KaufAbbrechen, KinokartenAnzeigen, KartenZurueckgeben]
+    - name: ProgrammUndSaalaenderungenUebernehmen
+      actor: system
+      operations: [SaalUebernehmen, BestuhlungErgaenzen, VorstellungUebernehmen, VorstellungSchliessen]
+    - name: ReservierungenUeberwachen
+      actor: system
+      operations: [AbgelaufeneReservierungenAufheben]
+  driven:
+    - { name: SaalRepository, kind: repository, aggregate: Saal }
+    - name: VorstellungRepository
+      kind: repository
+      aggregate: Vorstellung
+      operations:
+        - name: findeZuAuftragsnummer
+          params:
+            - { name: auftragsnummer, type: Auftragsnummer }
+          returns: VorstellungId
+        - name: findeMitAbgelaufenenReservierungen
+          description: "Vorstellungen, die abgelaufene Reservierungen enthalten"
+          params:
+            - { name: zeitpunkt, type: datetime }
+          returns: list<VorstellungId>
+    - name: Bezahlsystem
+      kind: gateway
+      description: "Externes Bezahlsystem für unbare Zahlungen"
+      operations:
+        - name: bezahlen
+          params:
+            - { name: betrag, type: Geldbetrag }
+          returns: boolean
+        - name: erstatten
+          params:
+            - { name: auftragsnummer, type: Auftragsnummer }
+            - { name: betrag, type: Geldbetrag }
+    - name: Kundenbenachrichtigung
+      kind: gateway
+      description: "Nachrichten per E-Mail an Käufer"
+      operations:
+        - name: kartenSenden
+          params:
+            - { name: email, type: EMail }
+            - { name: auftragsnummer, type: Auftragsnummer }
+            - { name: karten, type: list<KinokarteAnsicht> }
+        - name: absetzungMitteilen
+          params:
+            - { name: email, type: EMail }
+            - { name: auftragsnummer, type: Auftragsnummer }
+            - { name: titel, type: string }
+            - { name: beginn, type: datetime }
+    - { name: VerkaufsEreignisse, kind: publisher }
+
+integration:
+  publishes: [KartenVerkauft, KartenZurueckgegeben]
+  consumes:
+    - context: Saalverwaltung
+      event: SaalEingerichtet
+      triggers: SaalUebernehmen
+      translation: "saalId übernehmen, saalplan und gueltigAb werden zur ersten Bestuhlung; name wird nicht benötigt"
+    - context: Saalverwaltung
+      event: SaalUmgebaut
+      triggers: BestuhlungErgaenzen
+      translation: "saalplan und gueltigAb werden zu einer weiteren Bestuhlung"
+    - context: Programm
+      event: WochenplanFreigegeben
+      triggers: VorstellungUebernehmen
+      translation: "ein Command je Vorstellung mit art FILMVORSTELLUNG oder KONZERT, mit dem kartenpreis aus Programm; geschlossene Veranstaltungen werden ignoriert"
+    - context: Programm
+      event: VorstellungAbgesetzt
+      triggers: VorstellungSchliessen
+      translation: "vorstellungId übernehmen; unbekannte (geschlossene) Veranstaltungen ignorieren"

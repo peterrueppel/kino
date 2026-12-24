@@ -14,9 +14,9 @@ Kinosystem für Programmplanung und Sitzplatzreservierung, gebaut mit der KI-Fab
 ## Arbeiten mit der Fabrik
 
 ```
-/discover                                          # Domäne schärfen (Entwurf liegt vor)
-/design-context Reservierung                       # Modell ausarbeiten, API-Vertrag erzeugen
-/implement-slice Reservierung SitzplaetzeReservieren
+/discover                                          # Domäne schärfen (abgeschlossen)
+/design-context Programm                           # Modell ausarbeiten, API-Vertrag erzeugen
+/implement-slice Programm FilmAnlegen
 /verify
 ```
 

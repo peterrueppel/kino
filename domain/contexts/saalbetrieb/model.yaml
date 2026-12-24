@@ -1,0 +1,166 @@
+schemaVersion: 1
+context: Saalbetrieb
+description: Tagesabläufe je Saal bereitstellen und Kinokarten beim Einlass kontrollieren.
+classification: supporting
+
+enums:
+  - name: AblaufpunktArt
+    values: [WERBUNG, EISVERKAUF, VERANSTALTUNG]
+
+valueObjects:
+  - name: Ablaufpunkt
+    description: Minutengenauer Abschnitt im Tagesablauf eines Saals.
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: art, type: AblaufpunktArt }
+      - { name: bezeichnung, type: string }
+      - { name: beginn, type: datetime }
+      - { name: ende, type: datetime }
+      - { name: sonderveranstaltung, type: boolean, description: "Wird im Plan markiert" }
+    rules:
+      - "ende liegt nach beginn"
+  - name: VorstellungId
+    description: Kennung der Vorstellung aus Programm.
+    attributes:
+      - { name: wert, type: uuid }
+  - name: SaalId
+    description: Kennung des Saals aus Saalverwaltung.
+    attributes:
+      - { name: wert, type: uuid }
+
+aggregates:
+  - name: Tagesablauf
+    description: Ablauf eines Tages in einem Saal.
+    identity: { name: TagesablaufId }
+    attributes:
+      - { name: saalId, type: SaalId }
+      - { name: saalName, type: string }
+      - { name: tag, type: date }
+      - { name: ablaufpunkte, type: list<Ablaufpunkt> }
+    invariants:
+      - { id: INV-1, rule: "Ablaufpunkte eines Tagesablaufs überschneiden sich nicht" }
+    commands:
+      - name: TagesablaufErstellen
+        creates: true
+        params:
+          - { name: saalId, type: SaalId }
+          - { name: saalName, type: string }
+          - { name: tag, type: date }
+          - { name: ablaufpunkte, type: list<Ablaufpunkt> }
+        checks: [INV-1]
+        emits: [TagesablaufErstellt]
+      - name: VorstellungStreichen
+        params:
+          - { name: vorstellungId, type: VorstellungId }
+        emits: [VorstellungGestrichen]
+    events:
+      - name: TagesablaufErstellt
+        attributes:
+          - { name: tagesablaufId, type: TagesablaufId }
+      - name: VorstellungGestrichen
+        attributes:
+          - { name: tagesablaufId, type: TagesablaufId }
+          - { name: vorstellungId, type: VorstellungId }
+
+  - name: Kinokarte
+    description: "Zutrittsberechtigung für eine Vorstellung. Beim Einlass wird ihr Code (z. B. QR-Code) gescannt, vom Ausdruck oder vom Handy."
+    identity: { name: Kartennummer, basedOn: string }
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: platz, type: string }
+      - { name: entwertet, type: boolean }
+      - { name: gesperrt, type: boolean, description: "Karte wurde zurückgegeben" }
+    invariants:
+      - { id: INV-1, rule: "Eine Kinokarte wird höchstens einmal entwertet" }
+      - { id: INV-2, rule: "Eine Kinokarte gilt nur für ihre Vorstellung" }
+      - { id: INV-3, rule: "Eine gesperrte Kinokarte erhält keinen Zutritt" }
+    commands:
+      - name: KinokarteBereitstellen
+        creates: true
+        params:
+          - { name: kartennummer, type: Kartennummer }
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: platz, type: string }
+        emits: [KinokarteBereitgestellt]
+      - name: KinokarteEntwerten
+        params:
+          - { name: vorstellungId, type: VorstellungId, description: "Vorstellung, für die gerade eingelassen wird" }
+        checks: [INV-1, INV-2, INV-3]
+        emits: [KinokarteEntwertet]
+        failsWith: [KinokarteUnbekannt, KinokarteGesperrt, KinokarteBereitsEntwertet, FalscheVorstellung]
+      - name: KinokarteSperren
+        emits: [KinokarteWurdeGesperrt]
+    events:
+      - name: KinokarteWurdeGesperrt
+        attributes:
+          - { name: kartennummer, type: Kartennummer }
+      - name: KinokarteBereitgestellt
+        attributes:
+          - { name: kartennummer, type: Kartennummer }
+      - name: KinokarteEntwertet
+        attributes:
+          - { name: kartennummer, type: Kartennummer }
+
+readModels:
+  - name: Tagesablaufplan
+    attributes:
+      - { name: saalId, type: SaalId }
+      - { name: saalName, type: string }
+      - { name: tag, type: date }
+      - { name: ablaufpunkte, type: list<Ablaufpunkt> }
+  - name: Gesamtablaufplan
+    attributes:
+      - { name: tag, type: date }
+      - { name: saele, type: list<Tagesablaufplan> }
+
+queries:
+  - name: TagesablaufplanAnzeigen
+    params:
+      - { name: saalId, type: SaalId }
+      - { name: tag, type: date }
+    returns: Tagesablaufplan
+  - name: GesamtablaufplanAnzeigen
+    params:
+      - { name: tag, type: date }
+    returns: Gesamtablaufplan
+
+ports:
+  driving:
+    - name: AblaufplaeneAnsehen
+      actor: Betriebsmitarbeiter
+      operations: [TagesablaufplanAnzeigen, GesamtablaufplanAnzeigen]
+    - name: EinlassKontrollieren
+      actor: Einlasser
+      operations: [KinokarteEntwerten]
+    - name: ProgrammUndVerkaeufeUebernehmen
+      actor: system
+      operations: [TagesablaufErstellen, VorstellungStreichen, KinokarteBereitstellen, KinokarteSperren]
+  driven:
+    - name: TagesablaufRepository
+      kind: repository
+      aggregate: Tagesablauf
+      operations:
+        - name: findeZuVorstellung
+          params:
+            - { name: vorstellungId, type: VorstellungId }
+          returns: TagesablaufId
+    - { name: KinokarteRepository, kind: repository, aggregate: Kinokarte }
+
+integration:
+  consumes:
+    - context: Programm
+      event: WochenplanFreigegeben
+      triggers: TagesablaufErstellen
+      translation: "Vorstellungen aller Arten nach Saal und Tag gruppieren, ein Command je Gruppe; Werbung und Veranstaltung werden zu Ablaufpunkten; alles außer FILMVORSTELLUNG ist eine Sonderveranstaltung"
+    - context: Programm
+      event: VorstellungAbgesetzt
+      triggers: VorstellungStreichen
+      translation: "vorstellungId übernehmen"
+    - context: Kartenverkauf
+      event: KartenVerkauft
+      triggers: KinokarteBereitstellen
+      translation: "ein Command je Karte; der Sitzplatz wird zu einem Anzeigetext, Preise werden ignoriert"
+    - context: Kartenverkauf
+      event: KartenZurueckgegeben
+      triggers: KinokarteSperren
+      translation: "ein Command je Karte, nur die Kartennummer zählt"
