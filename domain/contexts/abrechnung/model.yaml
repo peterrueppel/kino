@@ -144,6 +144,7 @@ ports:
     - { name: WochenabrechnungRepository, kind: repository, aggregate: Wochenabrechnung }
     - name: Buchhaltung
       kind: gateway
+      externalSystems: ["Buchhaltung (SAP)"]
       description: "Externe Buchhaltungssoftware (SAP)"
       operations:
         - name: einnahmenVerbuchen

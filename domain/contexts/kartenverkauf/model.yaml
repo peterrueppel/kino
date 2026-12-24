@@ -286,6 +286,7 @@ ports:
           returns: list<VorstellungId>
     - name: Bezahlsystem
       kind: gateway
+      externalSystems: [Bezahlsystem]
       description: "Externes Bezahlsystem für unbare Zahlungen"
       operations:
         - name: bezahlen
@@ -298,6 +299,7 @@ ports:
             - { name: betrag, type: Geldbetrag }
     - name: Kinobesucherbenachrichtigung
       kind: gateway
+      externalSystems: [E-Mail-Versand]
       description: "Nachrichten per E-Mail an Kinobesucher"
       operations:
         - name: kinokartenSenden
