@@ -59,6 +59,10 @@ Bis zur Klärung gilt das jeweils genannte Verhalten.
 ## Validator
 Keine Fehler, keine Warnungen.
 
+## Sprachprüfung
+Keine Fehler. Eine Warnung ist bewusst akzeptiert, das Element steht nicht im Glossar:
+- `Geldbetrag`: allgemeiner Begriff ohne eigene Kinobedeutung.
+
 ## Hinweise zum API-Vertrag
 - `SaalUebernehmen`, `SaalgroesseAnpassen` und `VorstellungenWegenUmbauAbsetzen` fehlen, weil ihr Port den Akteur `system` hat.
 - Der Vertrag beschreibt keine Anmeldung, weil das Modell keine kennt. Der Port *WochenplanErstellen* ist dem Kinomanager vorbehalten.
@@ -120,7 +124,7 @@ Gemeinsame Ausgangslage, sofern nichts anderes angegeben ist (Zeiten in Ortszeit
 - **SaalAmTagNichtVerfuegbar:** Gegeben ist „Saal 3“, eingerichtet ab 08.01.2027. Wenn dort am 07.01. geplant wird, dann scheitert es. Am 08.01. gelingt es.
 - **UngueltigeDauer (INV-8):** Wenn ein KONZERT mit 0 Minuten oder mit mehr als 24 Stunden Dauer geplant wird, dann scheitert es.
 - **KartenpreisFehlt (INV-7):** Wenn eine FILMVORSTELLUNG oder ein KONZERT ohne Kartenpreis geplant wird, dann scheitert es.
-- **KartenpreisUnzulaessig (INV-7):** Wenn eine SCHULVERANSTALTUNG, PRESSEVORSTELLUNG oder FIRMENVERANSTALTUNG mit Kartenpreis geplant wird, dann scheitert es.
+- **KartenpreisUnzulaessig (INV-7):** Wenn eine SCHULVERANSTALTUNG, PRESSEVERANSTALTUNG oder FIRMENVERANSTALTUNG mit Kartenpreis geplant wird, dann scheitert es.
 
 ### VorstellungEntfernen
 - **Erfolg:** Gegeben ist W mit einer Vorstellung. Wenn sie entfernt wird, dann enthält W sie nicht mehr, ihr Saal ist zu der Zeit frei, und `VorstellungEntfernt` wird gemeldet.

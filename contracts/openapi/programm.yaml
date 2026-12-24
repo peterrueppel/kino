@@ -667,7 +667,7 @@ components:
         - FILMVORSTELLUNG
         - KONZERT
         - SCHULVERANSTALTUNG
-        - PRESSEVORSTELLUNG
+        - PRESSEVERANSTALTUNG
         - FIRMENVERANSTALTUNG
     Geldbetrag:
       type: object
@@ -698,7 +698,7 @@ components:
           type: string
           format: date
         status:
-          $ref: '#/components/schemas/PlanStatus'
+          $ref: '#/components/schemas/WochenplanStatus'
         offenerErsatz:
           type: integer
           format: int64
@@ -775,7 +775,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/WochenplanEintrag'
-    PlanStatus:
+    WochenplanStatus:
       type: string
       enum:
         - ENTWURF

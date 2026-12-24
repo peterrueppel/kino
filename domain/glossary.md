@@ -10,11 +10,15 @@
 | Film | Programm | Ein Werk mit Titel, Laufzeit und Altersfreigabe, das gezeigt werden kann | Vorstellung |
 | Altersfreigabe | Programm | FSK-Einstufung eines Films | |
 | Wochenplan | Programm | Alle Vorstellungen einer Kinowoche. Er entsteht als Entwurf, wird überarbeitet und dann als Ganzes freigegeben | Tagesablaufplan, Buchungsplan |
+| Wochenplanstatus | Programm | Stand eines Wochenplans: Entwurf oder freigegeben | |
 | Kinowoche | Programm, Abrechnung | Sieben Kalendertage von Donnerstag bis Mittwoch. Zeitraum eines Wochenplans und einer Wochenabrechnung. Gleiche Bedeutung in beiden Kontexten | Kalenderwoche |
 | Freigeben | Programm | Der Kinomanager erklärt den Wochenplan für final. Erst dadurch werden seine Vorstellungen buchbar | |
 | Vorstellung (Programm) | Programm | Geplante Vorführung in einem Saal zu einem Zeitpunkt, Teil des Wochenplans der Kinowoche, in der sie beginnt. Hier geht es um **Planung** | Vorstellung (Kartenverkauf) |
+| Veranstaltungsart | Programm | Art einer Vorstellung: Filmvorstellung, Konzert, Schulveranstaltung, Presseveranstaltung oder Firmenveranstaltung | |
+| Freigegebene Vorstellung | Programm | Vorstellung eines freigegebenen Wochenplans, wie andere Kontexte sie erhalten | |
 | Filmvorstellung | Programm | Öffentliche Vorstellung eines Films. Ablauf: Werbung, Eisverkauf, Film | Sonderveranstaltung |
 | Geschlossene Veranstaltung | Programm | Schul-, Presse- oder Firmenveranstaltung ohne Kartenverkauf, Werbung und Eisverkauf | Konzert |
+| Presseveranstaltung | Programm | Geschlossene Veranstaltung für die Presse | |
 | Reinigungspause | Programm | 20 Minuten nach jeder Vorstellung, in denen der Saal belegt bleibt | |
 | Werbespot | Programm | Einzelne Werbung mit Titel und Dauer, die vor einem Film läuft | Buchungsplan |
 | Eisverkauf | Programm, Saalbetrieb | 10 Minuten zwischen Werbung und Film einer Filmvorstellung. Verlängert die Vorstellung. Gleiche Bedeutung in beiden Kontexten | |
@@ -22,8 +26,10 @@
 | Kartenpreis | Programm, Kartenverkauf | Preis einer Kinokarte für eine Vorstellung. *Programm* legt ihn fest, *Kartenverkauf* wendet ihn an | Einnahmen |
 | Zusatzvorstellung | Programm | Vorstellung, die nach der Freigabe in den Wochenplan kommt und sofort buchbar ist. Nur als Ersatz erlaubt: höchstens eine je Vorstellung, die in dieser Kinowoche wegen eines Saalumbaus abgesetzt wurde | Sonderveranstaltung |
 | Absetzen | Programm | Eine geplante Vorstellung findet nicht statt. Nur bis zu ihrem Beginn möglich, bei einem Saalumbau automatisch. Verkaufte Kinokarten werden erstattet | Rückgabe |
+| Absetzungsgrund | Programm | Warum eine Vorstellung abgesetzt wurde: durch den Kinomanager oder wegen eines Saalumbaus | |
 | Saal (Saalverwaltung) | Saalverwaltung | Raum des Kinos mit einem Namen und einer Bestuhlung, die sich ändern kann | Saal (Programm), Saal (Kartenverkauf) |
 | Saal (Programm) | Programm | Ort, an dem eine Vorstellung geplant wird. Es zählen nur Name und Größe | Saal (Saalverwaltung) |
+| Saalgröße | Programm | Anzahl der Plätze eines Saals, gültig ab einem Tag | |
 | Saal (Kartenverkauf) | Kartenverkauf | Quelle für den Saalplan neuer Vorstellungen | Saal (Saalverwaltung) |
 | Saalplan (Saalverwaltung) | Saalverwaltung | Reihen und Plätze eines Saals | Saalplan (Kartenverkauf), Belegungsplan |
 | Bestuhlung | Saalverwaltung, Kartenverkauf | Saalplan, der ab einem Tag gilt, bis ein Umbau ihn ablöst. Gleiche Bedeutung in beiden Kontexten | |
@@ -79,6 +85,8 @@
 | Ticket* | alle | Kinokarte | Synonym |
 | Kunde* | alle | Kinobesucher | Synonym |
 | Käufer* | alle | Kinobesucher | Synonym |
+| Pressevorstellung* | alle | Presseveranstaltung | Früherer Name im Modell |
+| PlanStatus | alle | Wochenplanstatus | Früherer Name im Modell |
 
 ## Externe Systeme und Partner
 

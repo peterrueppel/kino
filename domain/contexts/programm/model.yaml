@@ -8,8 +8,8 @@ enums:
     values: [FSK0, FSK6, FSK12, FSK16, FSK18]
   - name: Veranstaltungsart
     description: "Öffentlich verkauft werden nur FILMVORSTELLUNG und KONZERT, alle anderen sind geschlossen"
-    values: [FILMVORSTELLUNG, KONZERT, SCHULVERANSTALTUNG, PRESSEVORSTELLUNG, FIRMENVERANSTALTUNG]
-  - name: PlanStatus
+    values: [FILMVORSTELLUNG, KONZERT, SCHULVERANSTALTUNG, PRESSEVERANSTALTUNG, FIRMENVERANSTALTUNG]
+  - name: WochenplanStatus
     values: [ENTWURF, FREIGEGEBEN]
   - name: Absetzungsgrund
     description: "KINOMANAGER: von Hand abgesetzt. SAALUMBAU: automatisch, weil der Saal umgebaut wird"
@@ -135,7 +135,7 @@ aggregates:
     identity: { name: WochenplanId }
     attributes:
       - { name: ersterTag, type: date }
-      - { name: status, type: PlanStatus }
+      - { name: status, type: WochenplanStatus }
     entities:
       - name: Vorstellung
         description: "Titel, Altersfreigabe, Werbung, Eisverkauf und Ende werden beim Planen festgehalten. Spätere Änderungen am Film wirken nicht zurück."
@@ -351,7 +351,7 @@ readModels:
     attributes:
       - { name: wochenplanId, type: WochenplanId }
       - { name: ersterTag, type: date }
-      - { name: status, type: PlanStatus }
+      - { name: status, type: WochenplanStatus }
       - { name: offenerErsatz, type: integer, description: "So viele Zusatzvorstellungen sind noch möglich (INV-13)" }
       - { name: eintraege, type: list<PlanungsEintrag> }
   - name: FilmAuswahl
