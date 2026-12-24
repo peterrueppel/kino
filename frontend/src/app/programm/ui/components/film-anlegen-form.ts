@@ -70,6 +70,9 @@ export class FilmAnlegenForm {
 
   private readonly eingabefehler = signal<Eingabefehler>({});
 
+  /** Unterscheidet das eigene Schließen von dem des Browsers. */
+  private selbstGeschlossen = false;
+
   protected readonly titelFehler = computed(
     () =>
       this.eingabefehler().titel ??
@@ -109,11 +112,13 @@ export class FilmAnlegenForm {
   oeffnen(): void {
     this.form.reset();
     this.eingabefehler.set({});
+    this.selbstGeschlossen = false;
     this.dialog().nativeElement.showModal();
     this.titelFeld().nativeElement.focus();
   }
 
   schliessen(): void {
+    this.selbstGeschlossen = true;
     this.dialog().nativeElement.close();
   }
 
@@ -151,7 +156,8 @@ export class FilmAnlegenForm {
 
   protected beimSchliessen(): void {
     // Manche Browser schließen beim zweiten Escape trotz preventDefault.
-    if (this.laedt()) {
+    // Nach dem Erfolg kann laedt() noch true sein, weil die Eingabe erst beim Zeichnen folgt.
+    if (this.laedt() && !this.selbstGeschlossen) {
       this.dialog().nativeElement.showModal();
     } else {
       this.geschlossen.emit();
