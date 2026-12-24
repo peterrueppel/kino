@@ -8,7 +8,8 @@
     "fabric-process@ai-fabric": true,
     "fabric-method@ai-fabric": true,
     "tech-java-spring@ai-fabric": true,
-    "tech-angular@ai-fabric": true
+    "tech-angular@ai-fabric": true,
+    "tech-playwright@ai-fabric": true
   },
   "permissions": {
     "defaultMode": "default",

@@ -83,10 +83,7 @@ Gemeinsame Ausgangslage, sofern nichts anderes angegeben ist (Zeiten in Ortszeit
 - Heute ist der 04.01.2027.
 
 ### FilmAnlegen
-- **Erfolg:** Gegeben ist kein Film. Wenn „Pulp Fiction“ mit 154 Minuten und FSK16 angelegt wird, dann gibt es den Film ohne Verleihvorgaben und Werbung, und `FilmAngelegt` wird gemeldet.
-- **Grenzfall (INV-1):** Wenn ein Film mit genau 6 Stunden angelegt wird, dann gelingt es.
-- **UngueltigeLaufzeit (INV-1):** Wenn die Laufzeit 0 Minuten oder 6 Stunden und 1 Minute beträgt, dann scheitert das Anlegen.
-- **FilmtitelFehlt (INV-2):** Wenn der Titel leer ist oder nur aus Leerzeichen besteht, dann scheitert das Anlegen.
+Siehe `stories/programm/film-anlegen/acceptance-tests/film-anlegen.feature`.
 
 ### FilmKorrigieren
 - **Erfolg (INV-1, INV-2):** Gegeben ist ein Film „Pulp Fictoin“ mit 145 Minuten, FSK12, einer Verleihvorgabe und 16 Minuten Werbung. Wenn er auf „Pulp Fiction“, 154 Minuten und FSK16 korrigiert wird, dann hat er diese Angaben, Verleihvorgabe und Werbung bleiben, und `FilmKorrigiert` wird gemeldet.

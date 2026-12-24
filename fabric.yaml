@@ -24,3 +24,6 @@ stack:
       angular: latest
       ui: none
       locale: de
+  systemtest:
+    binding: playwright
+    path: e2e
