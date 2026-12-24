@@ -1,0 +1,946 @@
+openapi: 3.1.0
+info:
+  title: 'Kino: Programm'
+  version: 1.0.0
+  description: Abgeleitet aus umsetzung/domain/contexts/programm/model.yaml. Erst das Modell ändern, dann diesen Vertrag. Zeitpunkte sind UTC,
+    reine Datumsangaben sind Kalendertage in der Ortszeit des Kinos. Nicht erforderliche Felder ohne Wert fehlen.
+tags:
+  - name: WochenplanErstellen
+    description: 'Akteur: Kinomanager'
+  - name: WochenplanAnsehen
+    description: 'Akteur: Kinobesucher'
+paths:
+  /api/programm/film:
+    post:
+      operationId: filmAnlegen
+      tags:
+        - WochenplanErstellen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmAnlegenRequest'
+      responses:
+        '201':
+          description: Film angelegt
+          headers:
+            Location:
+              description: Adresse des neuen Aggregats
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '409':
+          description: 'Fachlicher Fehler: UngueltigeLaufzeit, FilmtitelFehlt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:ungueltige-laufzeit
+                          - urn:problem:programm:filmtitel-fehlt
+  /api/programm/film/{id}/film-korrigieren:
+    post:
+      operationId: filmKorrigieren
+      tags:
+        - WochenplanErstellen
+      description: Ersetzt Titel, Laufzeit und Altersfreigabe. Verleihvorgaben und Werbung bleiben; bereits geplante Vorstellungen behalten
+        Titel, Altersfreigabe und Ende.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: FilmId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmKorrigierenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: UngueltigeLaufzeit, FilmtitelFehlt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:ungueltige-laufzeit
+                          - urn:problem:programm:filmtitel-fehlt
+  /api/programm/film/{id}/verleihvorgabe-erfassen:
+    post:
+      operationId: verleihvorgabeErfassen
+      tags:
+        - WochenplanErstellen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: FilmId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerleihvorgabeErfassenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+  /api/programm/film/{id}/werbung-zuordnen:
+    post:
+      operationId: werbungZuordnen
+      tags:
+        - WochenplanErstellen
+      description: Übernimmt aus dem Buchungsplan, welche Werbung bei diesem Film läuft. Ersetzt die bisherige Werbung; bereits geplante
+        Vorstellungen behalten ihre.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: FilmId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WerbungZuordnenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+  /api/programm/wochenplan:
+    post:
+      operationId: wochenplanAnlegen
+      tags:
+        - WochenplanErstellen
+      description: Eröffnet den Plan einer Kinowoche. Je Kinowoche gibt es höchstens einen (siehe Wochenplanabgrenzung).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WochenplanAnlegenRequest'
+      responses:
+        '201':
+          description: Wochenplan angelegt
+          headers:
+            Location:
+              description: Adresse des neuen Aggregats
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '409':
+          description: 'Fachlicher Fehler: KinowocheBeginntNichtAmDonnerstag, WochenplanExistiertBereits'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:kinowoche-beginnt-nicht-am-donnerstag
+                          - urn:problem:programm:wochenplan-existiert-bereits
+  /api/programm/wochenplan/{id}/vorstellung-planen:
+    post:
+      operationId: vorstellungPlanen
+      tags:
+        - WochenplanErstellen
+      description: Entweder mit filmId oder mit titel und dauer, nie beides
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: WochenplanId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VorstellungPlanenRequest'
+      responses:
+        '200':
+          description: VorstellungId
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - result
+                properties:
+                  result:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: WochenplanBereitsFreigegeben, FilmOderTitelFehlt, FilmUndTitelAngegeben, FilmUnbekannt, SaalUnbekannt,
+            SaalAmTagNichtVerfuegbar, BeginnAusserhalbDerKinowoche, UngueltigeDauer, KartenpreisFehlt, KartenpreisUnzulaessig, SaalBelegt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:wochenplan-bereits-freigegeben
+                          - urn:problem:programm:film-oder-titel-fehlt
+                          - urn:problem:programm:film-und-titel-angegeben
+                          - urn:problem:programm:film-unbekannt
+                          - urn:problem:programm:saal-unbekannt
+                          - urn:problem:programm:saal-am-tag-nicht-verfuegbar
+                          - urn:problem:programm:beginn-ausserhalb-der-kinowoche
+                          - urn:problem:programm:ungueltige-dauer
+                          - urn:problem:programm:kartenpreis-fehlt
+                          - urn:problem:programm:kartenpreis-unzulaessig
+                          - urn:problem:programm:saal-belegt
+  /api/programm/wochenplan/{id}/vorstellung-entfernen:
+    post:
+      operationId: vorstellungEntfernen
+      tags:
+        - WochenplanErstellen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: WochenplanId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VorstellungEntfernenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: VorstellungUnbekannt, WochenplanBereitsFreigegeben'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:vorstellung-unbekannt
+                          - urn:problem:programm:wochenplan-bereits-freigegeben
+  /api/programm/wochenplan/{id}/wochenplan-freigeben:
+    post:
+      operationId: wochenplanFreigeben
+      tags:
+        - WochenplanErstellen
+      description: Macht alle Vorstellungen der Woche verbindlich. Prüft die Übergänge zu den Nachbarwochen erneut, weil deren Pläne
+        unabhängig geändert werden.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: WochenplanId
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: WochenplanBereitsFreigegeben, WochenplanLeer, SaalBelegt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:wochenplan-bereits-freigegeben
+                          - urn:problem:programm:wochenplan-leer
+                          - urn:problem:programm:saal-belegt
+  /api/programm/wochenplan/{id}/vorstellung-absetzen:
+    post:
+      operationId: vorstellungAbsetzen
+      tags:
+        - WochenplanErstellen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: WochenplanId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VorstellungAbsetzenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: VorstellungUnbekannt, VorstellungBereitsAbgesetzt, VorstellungBereitsBegonnen, WochenplanNichtFreigegeben'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:vorstellung-unbekannt
+                          - urn:problem:programm:vorstellung-bereits-abgesetzt
+                          - urn:problem:programm:vorstellung-bereits-begonnen
+                          - urn:problem:programm:wochenplan-nicht-freigegeben
+  /api/programm/wochenplan/{id}/zusatzvorstellung-planen:
+    post:
+      operationId: zusatzvorstellungPlanen
+      tags:
+        - WochenplanErstellen
+      description: Ergänzt einen freigegebenen Wochenplan um einen Ersatz, höchstens einen je wegen Saalumbaus abgesetzter Vorstellung.
+        Der Saal ist frei wählbar. KeinErsatzMoeglich gilt ohne solche Absetzung und wenn alle schon ersetzt sind. Die Vorstellung ist
+        sofort verbindlich. Entweder mit filmId oder mit titel und dauer, nie beides.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: WochenplanId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZusatzvorstellungPlanenRequest'
+      responses:
+        '200':
+          description: VorstellungId
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - result
+                properties:
+                  result:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: WochenplanNichtFreigegeben, KeinErsatzMoeglich, FilmOderTitelFehlt, FilmUndTitelAngegeben,
+            FilmUnbekannt, SaalUnbekannt, SaalAmTagNichtVerfuegbar, BeginnAusserhalbDerKinowoche, BeginnNichtInDerZukunft, UngueltigeDauer,
+            KartenpreisFehlt, KartenpreisUnzulaessig, SaalBelegt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:wochenplan-nicht-freigegeben
+                          - urn:problem:programm:kein-ersatz-moeglich
+                          - urn:problem:programm:film-oder-titel-fehlt
+                          - urn:problem:programm:film-und-titel-angegeben
+                          - urn:problem:programm:film-unbekannt
+                          - urn:problem:programm:saal-unbekannt
+                          - urn:problem:programm:saal-am-tag-nicht-verfuegbar
+                          - urn:problem:programm:beginn-ausserhalb-der-kinowoche
+                          - urn:problem:programm:beginn-nicht-in-der-zukunft
+                          - urn:problem:programm:ungueltige-dauer
+                          - urn:problem:programm:kartenpreis-fehlt
+                          - urn:problem:programm:kartenpreis-unzulaessig
+                          - urn:problem:programm:saal-belegt
+  /api/programm/wochenplanung-anzeigen:
+    get:
+      operationId: wochenplanungAnzeigen
+      tags:
+        - WochenplanErstellen
+      description: Wochenplan der Kinowoche, in die der Tag fällt, in jedem Status mit allen Vorstellungen, für die Planung.
+      parameters:
+        - name: tag
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: PlanungsAnsicht
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanungsAnsicht'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '409':
+          description: 'Fachlicher Fehler: WochenplanUnbekannt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:wochenplan-unbekannt
+  /api/programm/filme-zur-planung-anzeigen:
+    get:
+      operationId: filmeZurPlanungAnzeigen
+      tags:
+        - WochenplanErstellen
+      description: Alle Filme mit Verleihvorgaben und Werbung, nach Titel sortiert.
+      responses:
+        '200':
+          description: list<FilmAuswahl>
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FilmAuswahl'
+  /api/programm/saele-zur-planung-anzeigen:
+    get:
+      operationId: saeleZurPlanungAnzeigen
+      tags:
+        - WochenplanErstellen
+      description: Säle mit ihrer Größe am angegebenen Tag, nach Name sortiert. Säle, für die an dem Tag noch keine Größe gilt, fehlen.
+      parameters:
+        - name: tag
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: list<SaalAuswahl>
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SaalAuswahl'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+  /api/programm/wochenplan-anzeigen:
+    get:
+      operationId: wochenplanAnzeigen
+      tags:
+        - WochenplanAnsehen
+      description: Freigegebener Wochenplan der Kinowoche, in die der Tag fällt, nur öffentliche und nicht abgesetzte Vorstellungen.
+        Ein Entwurf gilt als unbekannt. Heute liefert den aktuellen, heute plus sieben Tage den kommenden Wochenplan.
+      parameters:
+        - name: tag
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: WochenplanAnsicht
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WochenplanAnsicht'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '409':
+          description: 'Fachlicher Fehler: WochenplanUnbekannt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:wochenplan-unbekannt
+components:
+  responses:
+    UngueltigeEingabe:
+      description: Eingabe verletzt Format oder Regel eines Value Objects
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: urn:problem:validation
+            title: Ungültige Eingabe
+            status: 400
+    NichtGefunden:
+      description: Aggregat nicht gefunden
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Nicht gefunden
+            status: 404
+  schemas:
+    FilmAnlegenRequest:
+      type: object
+      required:
+        - titel
+        - laufzeit
+        - altersfreigabe
+      properties:
+        titel:
+          type: string
+        laufzeit:
+          type: string
+          format: duration
+        altersfreigabe:
+          $ref: '#/components/schemas/Altersfreigabe'
+    FilmKorrigierenRequest:
+      type: object
+      required:
+        - titel
+        - laufzeit
+        - altersfreigabe
+      properties:
+        titel:
+          type: string
+        laufzeit:
+          type: string
+          format: duration
+        altersfreigabe:
+          $ref: '#/components/schemas/Altersfreigabe'
+    VerleihvorgabeErfassenRequest:
+      type: object
+      required:
+        - vorgabe
+      properties:
+        vorgabe:
+          type: string
+    WerbungZuordnenRequest:
+      type: object
+      required:
+        - werbung
+      properties:
+        werbung:
+          type: array
+          items:
+            $ref: '#/components/schemas/Werbespot'
+    WochenplanAnlegenRequest:
+      type: object
+      required:
+        - ersterTag
+      properties:
+        ersterTag:
+          type: string
+          format: date
+    VorstellungPlanenRequest:
+      type: object
+      required:
+        - art
+        - saalId
+        - beginn
+      properties:
+        art:
+          $ref: '#/components/schemas/Veranstaltungsart'
+        saalId:
+          type: string
+          format: uuid
+        beginn:
+          type: string
+          format: date-time
+        filmId:
+          type: string
+          format: uuid
+        titel:
+          type: string
+        dauer:
+          type: string
+          format: duration
+        kartenpreis:
+          $ref: '#/components/schemas/Geldbetrag'
+    VorstellungEntfernenRequest:
+      type: object
+      required:
+        - vorstellungId
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+    VorstellungAbsetzenRequest:
+      type: object
+      required:
+        - vorstellungId
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+    ZusatzvorstellungPlanenRequest:
+      type: object
+      required:
+        - art
+        - saalId
+        - beginn
+      properties:
+        art:
+          $ref: '#/components/schemas/Veranstaltungsart'
+        saalId:
+          type: string
+          format: uuid
+        beginn:
+          type: string
+          format: date-time
+        filmId:
+          type: string
+          format: uuid
+        titel:
+          type: string
+        dauer:
+          type: string
+          format: duration
+        kartenpreis:
+          $ref: '#/components/schemas/Geldbetrag'
+    Altersfreigabe:
+      type: string
+      enum:
+        - FSK0
+        - FSK6
+        - FSK12
+        - FSK16
+        - FSK18
+    Werbespot:
+      type: object
+      description: 'Regeln: titel ist nicht leer; dauer ist positiv.'
+      required:
+        - titel
+        - dauer
+      properties:
+        titel:
+          type: string
+        dauer:
+          type: string
+          format: duration
+    Veranstaltungsart:
+      type: string
+      description: Öffentlich verkauft werden nur FILMVORSTELLUNG und KONZERT, alle anderen sind geschlossen
+      enum:
+        - FILMVORSTELLUNG
+        - KONZERT
+        - SCHULVERANSTALTUNG
+        - PRESSEVERANSTALTUNG
+        - FIRMENVERANSTALTUNG
+    Geldbetrag:
+      type: object
+      description: 'Regeln: betrag ist nicht negativ und hat höchstens zwei Nachkommastellen; waehrung ist EUR.'
+      required:
+        - betrag
+        - waehrung
+      properties:
+        betrag:
+          type: string
+          format: decimal
+        waehrung:
+          type: string
+    PlanungsAnsicht:
+      type: object
+      description: Wochenplan aus Sicht der Planung, nach Beginn sortiert
+      required:
+        - wochenplanId
+        - ersterTag
+        - status
+        - offenerErsatz
+        - eintraege
+      properties:
+        wochenplanId:
+          type: string
+          format: uuid
+        ersterTag:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/WochenplanStatus'
+        offenerErsatz:
+          type: integer
+          format: int64
+          description: So viele Zusatzvorstellungen sind noch möglich (INV-13)
+        eintraege:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanungsEintrag'
+    FilmAuswahl:
+      type: object
+      description: Film mit allem, was der Kinomanager bei der Planung beachtet
+      required:
+        - filmId
+        - titel
+        - laufzeit
+        - altersfreigabe
+        - verleihvorgaben
+        - werbung
+        - dauerAlsFilmvorstellung
+      properties:
+        filmId:
+          type: string
+          format: uuid
+        titel:
+          type: string
+        laufzeit:
+          type: string
+          format: duration
+        altersfreigabe:
+          $ref: '#/components/schemas/Altersfreigabe'
+        verleihvorgaben:
+          type: array
+          items:
+            type: string
+        werbung:
+          type: array
+          items:
+            $ref: '#/components/schemas/Werbespot'
+        dauerAlsFilmvorstellung:
+          type: string
+          format: duration
+          description: Werbung plus Eisverkauf plus Laufzeit. Bei allen anderen Arten zählt nur die Laufzeit
+    SaalAuswahl:
+      type: object
+      description: Saal mit seiner Größe am gewünschten Tag
+      required:
+        - saalId
+        - name
+        - platzanzahl
+      properties:
+        saalId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        platzanzahl:
+          type: integer
+          format: int64
+    WochenplanAnsicht:
+      type: object
+      description: Freigegebener Wochenplan für Kinobesucher, externe Werbung und Presse, nach Beginn sortiert
+      required:
+        - wochenplanId
+        - ersterTag
+        - eintraege
+      properties:
+        wochenplanId:
+          type: string
+          format: uuid
+        ersterTag:
+          type: string
+          format: date
+        eintraege:
+          type: array
+          items:
+            $ref: '#/components/schemas/WochenplanEintrag'
+    WochenplanStatus:
+      type: string
+      enum:
+        - ENTWURF
+        - FREIGEGEBEN
+    PlanungsEintrag:
+      type: object
+      description: Vorstellung aus Sicht der Planung, auch geschlossene und abgesetzte
+      required:
+        - vorstellungId
+        - art
+        - titel
+        - werbung
+        - saalId
+        - saalName
+        - beginn
+        - ende
+        - zusatzvorstellung
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+        art:
+          $ref: '#/components/schemas/Veranstaltungsart'
+        filmId:
+          type: string
+          format: uuid
+        titel:
+          type: string
+        altersfreigabe:
+          $ref: '#/components/schemas/Altersfreigabe'
+        werbung:
+          type: array
+          items:
+            $ref: '#/components/schemas/Werbespot'
+        eisverkauf:
+          type: string
+          format: duration
+        saalId:
+          type: string
+          format: uuid
+        saalName:
+          type: string
+        beginn:
+          type: string
+          format: date-time
+        ende:
+          type: string
+          format: date-time
+        kartenpreis:
+          $ref: '#/components/schemas/Geldbetrag'
+        zusatzvorstellung:
+          type: boolean
+        absetzungsgrund:
+          $ref: '#/components/schemas/Absetzungsgrund'
+          description: Fehlt, solange die Vorstellung nicht abgesetzt ist
+    WochenplanEintrag:
+      type: object
+      description: Öffentliche Vorstellung im freigegebenen Wochenplan
+      required:
+        - vorstellungId
+        - art
+        - titel
+        - saalName
+        - beginn
+        - ende
+        - kartenpreis
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+        art:
+          $ref: '#/components/schemas/Veranstaltungsart'
+        titel:
+          type: string
+        altersfreigabe:
+          $ref: '#/components/schemas/Altersfreigabe'
+        saalName:
+          type: string
+        beginn:
+          type: string
+          format: date-time
+        ende:
+          type: string
+          format: date-time
+        kartenpreis:
+          $ref: '#/components/schemas/Geldbetrag'
+    Absetzungsgrund:
+      type: string
+      description: 'KINOMANAGER: von Hand abgesetzt. SAALUMBAU: automatisch, weil der Saal umgebaut wird'
+      enum:
+        - KINOMANAGER
+        - SAALUMBAU
+    ProblemDetails:
+      type: object
+      description: Problem Details nach RFC 9457
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference

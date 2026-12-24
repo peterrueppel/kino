@@ -15,12 +15,12 @@ credentials.json
 Thumbs.db
 
 # Backend (Maven)
-backend/target/
+umsetzung/backend/target/
 
 # Frontend (Angular)
-frontend/node_modules/
-frontend/dist/
-frontend/.angular/
+umsetzung/frontend/node_modules/
+umsetzung/frontend/dist/
+umsetzung/frontend/.angular/
 
 # Lokale Arbeitsunterlagen (z. B. Fallstudie), nicht veröffentlichen
 /tmp/

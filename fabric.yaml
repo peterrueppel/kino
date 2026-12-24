@@ -12,18 +12,18 @@ architecture:
 stack:
   backend:
     binding: java-spring
-    path: backend
+    path: umsetzung/backend
     options:
       basePackage: de.kino
       java: 25
       database: h2
   frontend:
     binding: angular
-    path: frontend
+    path: umsetzung/frontend
     options:
       angular: latest
       ui: none
       locale: de
   systemtest:
     binding: playwright
-    path: e2e
+    path: umsetzung/e2e
