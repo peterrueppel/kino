@@ -1,0 +1,46 @@
+package de.kino.programm.adapter.out.persistence;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import de.kino.programm.domain.model.Altersfreigabe;
+import de.kino.programm.domain.model.Film;
+import de.kino.programm.domain.model.FilmId;
+import de.kino.programm.domain.model.Werbespot;
+import java.time.Duration;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+import org.springframework.context.annotation.Import;
+
+@DataJpaTest
+@Import(FilmPersistenceAdapter.class)
+class FilmPersistenceAdapterTest {
+
+    @Autowired
+    private FilmPersistenceAdapter adapter;
+
+    @Autowired
+    private TestEntityManager entityManager;
+
+    @Test
+    void gespeicherterFilmWirdGleichGeladen() {
+        Film film = Film.rekonstituieren(FilmId.neu(), "Pulp Fiction", Duration.ofMinutes(154),
+                Altersfreigabe.FSK16, List.of("erste Vorgabe", "zweite Vorgabe"),
+                List.of(new Werbespot("Spot A", Duration.ofMinutes(10)),
+                        new Werbespot("Spot B", Duration.ofMinutes(6))));
+
+        adapter.speichere(film);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(adapter.finde(film.id())).hasValueSatisfying(
+                geladen -> assertThat(geladen).usingRecursiveComparison().isEqualTo(film));
+    }
+
+    @Test
+    void unbekannterFilmWirdNichtGefunden() {
+        assertThat(adapter.finde(FilmId.neu())).isEmpty();
+    }
+}

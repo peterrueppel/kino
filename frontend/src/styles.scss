@@ -1,0 +1,46 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font:
+    1rem/1.45 system-ui,
+    sans-serif;
+  color: #1a1a1a;
+  background: #fff;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border: 1px solid #1a1a1a;
+  border-radius: 4px;
+  color: #1a1a1a;
+  background: #fff;
+  cursor: pointer;
+}
+
+button.haupt {
+  color: #fff;
+  background: #1a1a1a;
+}
+
+button:disabled {
+  color: #333;
+  background: #ddd;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #0057b8;
+  outline-offset: 2px;
+}
