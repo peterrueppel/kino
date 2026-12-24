@@ -3,6 +3,7 @@
 Status: **Discover abgeschlossen (Gerüst)**. Szenarien und API-Vertrag entstehen mit `/design-context Abrechnung`.
 
 ## Bestätigt
+- Die Kinowoche beginnt am Donnerstag, wie in *Programm*.
 - Rückgaben mindern verkaufte Karten und Einnahmen der Vorstellung.
 
 ## Annahmen (zu bestätigen)

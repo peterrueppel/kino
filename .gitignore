@@ -21,3 +21,6 @@ backend/target/
 frontend/node_modules/
 frontend/dist/
 frontend/.angular/
+
+# Lokale Arbeitsunterlagen (z. B. Fallstudie), nicht veröffentlichen
+/tmp/

@@ -329,6 +329,10 @@ integration:
       triggers: VorstellungUebernehmen
       translation: "ein Command je Vorstellung mit art FILMVORSTELLUNG oder KONZERT, mit dem kartenpreis aus Programm; geschlossene Veranstaltungen werden ignoriert"
     - context: Programm
+      event: ZusatzvorstellungGeplant
+      triggers: VorstellungUebernehmen
+      translation: "wie eine Vorstellung aus WochenplanFreigegeben; geschlossene Veranstaltungen werden ignoriert"
+    - context: Programm
       event: VorstellungAbgesetzt
       triggers: VorstellungSchliessen
       translation: "vorstellungId übernehmen; unbekannte (geschlossene) Veranstaltungen ignorieren"

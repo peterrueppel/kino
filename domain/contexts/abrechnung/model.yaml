@@ -81,15 +81,16 @@ aggregates:
       - { name: positionen, type: list<Abrechnungsposition> }
     invariants:
       - { id: INV-1, rule: "Eine Kinowoche wird erst nach ihrem Ende und nur einmal abgerechnet" }
+      - { id: INV-2, rule: "Der erste Tag ist ein Donnerstag (Beginn der Kinowoche)" }
     commands:
       - name: WochenabrechnungErstellen
         creates: true
         description: "Fasst die Vorstellungsabrechnungen der Woche zusammen und übergibt sie der Buchhaltung"
         params:
           - { name: ersterTag, type: date }
-        checks: [INV-1]
+        checks: [INV-1, INV-2]
         emits: [WochenabrechnungErstellt]
-        failsWith: [KinowocheNichtBeendet, KinowocheBereitsAbgerechnet]
+        failsWith: [KinowocheBeginntNichtAmDonnerstag, KinowocheNichtBeendet, KinowocheBereitsAbgerechnet]
     events:
       - name: WochenabrechnungErstellt
         attributes:
@@ -156,6 +157,10 @@ integration:
       event: WochenplanFreigegeben
       triggers: VorstellungsabrechnungEroeffnen
       translation: "ein Command je Vorstellung mit art FILMVORSTELLUNG oder KONZERT; geschlossene Veranstaltungen werden ignoriert"
+    - context: Programm
+      event: ZusatzvorstellungGeplant
+      triggers: VorstellungsabrechnungEroeffnen
+      translation: "wie eine Vorstellung aus WochenplanFreigegeben; geschlossene Veranstaltungen werden ignoriert"
     - context: Programm
       event: VorstellungAbgesetzt
       triggers: AbsetzungVermerken

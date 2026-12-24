@@ -49,12 +49,21 @@ aggregates:
           - { name: ablaufpunkte, type: list<Ablaufpunkt> }
         checks: [INV-1]
         emits: [TagesablaufErstellt]
+      - name: VorstellungErgaenzen
+        description: "Nimmt eine Zusatzvorstellung in den Tagesablauf auf"
+        params:
+          - { name: ablaufpunkte, type: list<Ablaufpunkt> }
+        checks: [INV-1]
+        emits: [VorstellungErgaenzt]
       - name: VorstellungStreichen
         params:
           - { name: vorstellungId, type: VorstellungId }
         emits: [VorstellungGestrichen]
     events:
       - name: TagesablaufErstellt
+        attributes:
+          - { name: tagesablaufId, type: TagesablaufId }
+      - name: VorstellungErgaenzt
         attributes:
           - { name: tagesablaufId, type: TagesablaufId }
       - name: VorstellungGestrichen
@@ -134,7 +143,7 @@ ports:
       operations: [KinokarteEntwerten]
     - name: ProgrammUndVerkaeufeUebernehmen
       actor: system
-      operations: [TagesablaufErstellen, VorstellungStreichen, KinokarteBereitstellen, KinokarteSperren]
+      operations: [TagesablaufErstellen, VorstellungErgaenzen, VorstellungStreichen, KinokarteBereitstellen, KinokarteSperren]
   driven:
     - name: TagesablaufRepository
       kind: repository
@@ -151,7 +160,11 @@ integration:
     - context: Programm
       event: WochenplanFreigegeben
       triggers: TagesablaufErstellen
-      translation: "Vorstellungen aller Arten nach Saal und Tag gruppieren, ein Command je Gruppe; Werbung und Veranstaltung werden zu Ablaufpunkten; alles außer FILMVORSTELLUNG ist eine Sonderveranstaltung"
+      translation: "Vorstellungen aller Arten nach Saal und Tag gruppieren, ein Command je Gruppe; je Vorstellung entstehen die Ablaufpunkte Werbung (falls vorhanden), Eisverkauf (falls eisverkauf angegeben) und Veranstaltung in dieser Reihenfolge ab beginn; alles außer FILMVORSTELLUNG ist eine Sonderveranstaltung"
+    - context: Programm
+      event: ZusatzvorstellungGeplant
+      triggers: VorstellungErgaenzen
+      translation: "Ablaufpunkte wie bei WochenplanFreigegeben; gibt es für Saal und Tag noch keinen Tagesablauf, wird er zuerst leer erstellt"
     - context: Programm
       event: VorstellungAbgesetzt
       triggers: VorstellungStreichen

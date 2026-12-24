@@ -20,9 +20,9 @@ Muster überall: Customer–Supplier, Published Language (Events) im Upstream, A
 |---|---|---|
 | Saalverwaltung | Programm | `SaalEingerichtet`, `SaalUmgebaut` |
 | Saalverwaltung | Kartenverkauf | `SaalEingerichtet`, `SaalUmgebaut` |
-| Programm | Kartenverkauf | `WochenplanFreigegeben`, `VorstellungAbgesetzt` |
-| Programm | Saalbetrieb | `WochenplanFreigegeben`, `VorstellungAbgesetzt` |
-| Programm | Abrechnung | `WochenplanFreigegeben`, `VorstellungAbgesetzt` |
+| Programm | Kartenverkauf | `WochenplanFreigegeben`, `ZusatzvorstellungGeplant`, `VorstellungAbgesetzt` |
+| Programm | Saalbetrieb | `WochenplanFreigegeben`, `ZusatzvorstellungGeplant`, `VorstellungAbgesetzt` |
+| Programm | Abrechnung | `WochenplanFreigegeben`, `ZusatzvorstellungGeplant`, `VorstellungAbgesetzt` |
 | Kartenverkauf | Saalbetrieb | `KartenVerkauft`, `KartenZurueckgegeben` |
 | Kartenverkauf | Abrechnung | `KartenVerkauft`, `KartenZurueckgegeben` |
 
@@ -35,9 +35,9 @@ flowchart LR
     A["Abrechnung<br/>(generic)"]
     S -- "SaalEingerichtet<br/>SaalUmgebaut" --> P
     S -- "SaalEingerichtet<br/>SaalUmgebaut" --> K
-    P -- "WochenplanFreigegeben<br/>VorstellungAbgesetzt" --> K
-    P -- "WochenplanFreigegeben<br/>VorstellungAbgesetzt" --> B
-    P -- "WochenplanFreigegeben<br/>VorstellungAbgesetzt" --> A
+    P -- "WochenplanFreigegeben<br/>ZusatzvorstellungGeplant<br/>VorstellungAbgesetzt" --> K
+    P -- "WochenplanFreigegeben<br/>ZusatzvorstellungGeplant<br/>VorstellungAbgesetzt" --> B
+    P -- "WochenplanFreigegeben<br/>ZusatzvorstellungGeplant<br/>VorstellungAbgesetzt" --> A
     K -- "KartenVerkauft<br/>KartenZurueckgegeben" --> B
     K -- "KartenVerkauft<br/>KartenZurueckgegeben" --> A
 ```
@@ -59,6 +59,7 @@ Werbeagentur und Verleiher sind Partner ohne Systemanbindung: Der Kinomanager er
 - **Digitale Kinokarte:** Die Kartennummer in `KartenVerkauft` ist der Inhalt des Codes auf der Karte. *Saalbetrieb* prüft und entwertet sie beim Einlass ohne Rückfrage bei *Kartenverkauf*.
 - **Preise in Programm:** Der Kinomanager legt den Kartenpreis je Vorstellung bei der Planung fest. Er kommt mit `WochenplanFreigegeben` in den *Kartenverkauf*.
 - **Rückgabe und Absetzen:** Beides führt zu `KartenZurueckgegeben`. *Saalbetrieb* sperrt die Karten, *Abrechnung* mindert die Einnahmen.
+- **Saalumbau setzt Vorstellungen ab:** Betrifft ein Umbau schon freigegebene Vorstellungen, setzt *Programm* sie automatisch ab. Die Erstattung folgt über `VorstellungAbgesetzt` wie bei jedem Absetzen. Als Ersatz darf der Kinomanager in dieser Woche höchstens eine Zusatzvorstellung je abgesetzter Vorstellung planen, sonst bleibt ein freigegebener Wochenplan geschlossen.
 - **Säle eigenständig:** Der Kinoadmin pflegt sie unabhängig vom Programm. *Programm* übernimmt nur Name und Größe, *Kartenverkauf* die ganze Bestuhlung.
 - **Zwei Kernkontexte:** *Programm* wird zuerst ausgearbeitet, weil *Kartenverkauf* seine Events braucht.
 - **Buchbar erst mit Freigabe:** Kein Kontext erfährt von Entwürfen. `WochenplanFreigegeben` enthält alle Vorstellungen der Woche.
