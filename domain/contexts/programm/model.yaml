@@ -1,0 +1,155 @@
+schemaVersion: 1
+context: Programm
+description: Planung von Filmen, Sälen und Vorstellungen; veröffentlicht den Spielplan.
+classification: supporting
+
+enums:
+  - name: Altersfreigabe
+    values: [FSK0, FSK6, FSK12, FSK16, FSK18]
+
+valueObjects:
+  - name: Reihe
+    attributes:
+      - { name: bezeichnung, type: string }
+      - { name: anzahlPlaetze, type: integer }
+    rules:
+      - "bezeichnung ist nicht leer"
+      - "anzahlPlaetze liegt zwischen 1 und 50"
+  - name: Saalplan
+    attributes:
+      - { name: reihen, type: list<Reihe> }
+    rules:
+      - "mindestens eine Reihe"
+      - "Reihenbezeichnungen sind eindeutig"
+
+aggregates:
+  - name: Film
+    identity: { name: FilmId }
+    attributes:
+      - { name: titel, type: string }
+      - { name: laufzeit, type: duration }
+      - { name: altersfreigabe, type: Altersfreigabe }
+    invariants:
+      - { id: INV-1, rule: "Die Laufzeit ist positiv und höchstens 6 Stunden" }
+    commands:
+      - name: FilmAnlegen
+        creates: true
+        params:
+          - { name: titel, type: string }
+          - { name: laufzeit, type: duration }
+          - { name: altersfreigabe, type: Altersfreigabe }
+        checks: [INV-1]
+        emits: [FilmAngelegt]
+        failsWith: [UngueltigeLaufzeit]
+    events:
+      - name: FilmAngelegt
+        attributes:
+          - { name: filmId, type: FilmId }
+          - { name: titel, type: string }
+
+  - name: Saal
+    identity: { name: SaalId }
+    attributes:
+      - { name: name, type: string }
+      - { name: saalplan, type: Saalplan }
+    commands:
+      - name: SaalAnlegen
+        creates: true
+        params:
+          - { name: name, type: string }
+          - { name: saalplan, type: Saalplan }
+        emits: [SaalAngelegt]
+    events:
+      - name: SaalAngelegt
+        attributes:
+          - { name: saalId, type: SaalId }
+          - { name: name, type: string }
+
+  - name: Vorstellung
+    description: Geplante Vorführung eines Films in einem Saal.
+    identity: { name: VorstellungId }
+    attributes:
+      - { name: filmId, type: FilmId }
+      - { name: saalId, type: SaalId }
+      - { name: beginn, type: datetime }
+      - { name: ende, type: datetime, description: "beginn + Laufzeit des Films + Reinigungspause" }
+      - { name: abgesetzt, type: boolean }
+    invariants:
+      - { id: INV-1, rule: "Eine Vorstellung beginnt in der Zukunft" }
+      - { id: INV-2, rule: "Eine abgesetzte Vorstellung kann nicht erneut abgesetzt werden" }
+    commands:
+      - name: VorstellungPlanen
+        creates: true
+        description: "Überschneidungen im selben Saal prüft der Domain Service Vorstellungsplanung"
+        params:
+          - { name: filmId, type: FilmId }
+          - { name: saalId, type: SaalId }
+          - { name: beginn, type: datetime }
+        checks: [INV-1]
+        emits: [VorstellungGeplant]
+        failsWith: [BeginnInDerVergangenheit, SaalBelegt]
+      - name: VorstellungAbsetzen
+        checks: [INV-2]
+        emits: [VorstellungAbgesetzt]
+        failsWith: [VorstellungBereitsAbgesetzt]
+    events:
+      - name: VorstellungGeplant
+        description: "Published Language: enthält alles, was Reservierung zum Buchbarmachen braucht"
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: filmTitel, type: string }
+          - { name: saalName, type: string }
+          - { name: beginn, type: datetime }
+          - { name: saalplan, type: Saalplan }
+      - name: VorstellungAbgesetzt
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+
+domainServices:
+  - name: Vorstellungsplanung
+    description: "Berechnet das Ende einer Vorstellung aus der Filmlaufzeit plus 20 Minuten Reinigungspause und stellt sicher, dass sich nicht abgesetzte Vorstellungen im selben Saal nicht überschneiden (SaalBelegt)."
+    usedBy: [VorstellungPlanen]
+
+readModels:
+  - name: SpielplanEintrag
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: filmTitel, type: string }
+      - { name: altersfreigabe, type: Altersfreigabe }
+      - { name: saalName, type: string }
+      - { name: beginn, type: datetime }
+      - { name: ende, type: datetime }
+
+queries:
+  - name: Spielplan
+    description: Alle nicht abgesetzten Vorstellungen eines Tages, sortiert nach Beginn.
+    params:
+      - { name: datum, type: date }
+    returns: list<SpielplanEintrag>
+
+ports:
+  driving:
+    - name: ProgrammVerwalten
+      actor: Programmplanung
+      operations: [FilmAnlegen, SaalAnlegen, VorstellungPlanen, VorstellungAbsetzen]
+    - name: SpielplanAnzeigen
+      actor: Kunde
+      operations: [Spielplan]
+  driven:
+    - { name: FilmRepository, kind: repository, aggregate: Film }
+    - { name: SaalRepository, kind: repository, aggregate: Saal }
+    - name: VorstellungRepository
+      kind: repository
+      aggregate: Vorstellung
+      operations:
+        - name: findeImSaalZwischen
+          description: "Nicht abgesetzte Vorstellungen eines Saals, die das Zeitfenster berühren"
+          params:
+            - { name: saalId, type: SaalId }
+            - { name: von, type: datetime }
+            - { name: bis, type: datetime }
+          returns: list<VorstellungId>
+    - { name: ProgrammEreignisse, kind: publisher }
+
+integration:
+  publishes: [VorstellungGeplant, VorstellungAbgesetzt]

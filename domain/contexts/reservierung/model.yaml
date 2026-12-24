@@ -1,0 +1,157 @@
+schemaVersion: 1
+context: Reservierung
+description: Kunden reservieren Sitzplätze für Vorstellungen, ohne dass ein Platz doppelt belegt wird.
+classification: core
+
+enums:
+  - name: Buchbarkeit
+    values: [OFFEN, GESCHLOSSEN]
+
+valueObjects:
+  - name: Sitzplatz
+    attributes:
+      - { name: reihe, type: string }
+      - { name: nummer, type: integer }
+    rules:
+      - "reihe ist nicht leer"
+      - "nummer ist mindestens 1"
+  - name: Reihe
+    attributes:
+      - { name: bezeichnung, type: string }
+      - { name: anzahlPlaetze, type: integer }
+  - name: Saalplan
+    attributes:
+      - { name: reihen, type: list<Reihe> }
+  - name: EMail
+    attributes:
+      - { name: adresse, type: string }
+    rules:
+      - "syntaktisch gültige E-Mail-Adresse"
+
+aggregates:
+  - name: Vorstellung
+    description: >
+      Buchbare Vorstellung mit ihren Reservierungen. Die Reservierungen gehören ins Aggregat,
+      weil "ein Sitzplatz nur einmal pro Vorstellung" sofort und gemeinsam konsistent sein muss.
+    identity: { name: VorstellungId }
+    attributes:
+      - { name: filmTitel, type: string }
+      - { name: beginn, type: datetime }
+      - { name: saalplan, type: Saalplan }
+      - { name: buchbarkeit, type: Buchbarkeit }
+    entities:
+      - name: Reservierung
+        identity: { name: ReservierungId }
+        attributes:
+          - { name: kunde, type: EMail }
+          - { name: sitzplaetze, type: list<Sitzplatz> }
+          - { name: reserviertAm, type: datetime }
+    invariants:
+      - { id: INV-1, rule: "Ein Sitzplatz ist pro Vorstellung höchstens einer aktiven Reservierung zugeordnet" }
+      - { id: INV-2, rule: "Jeder reservierte Sitzplatz existiert im Saalplan der Vorstellung" }
+      - { id: INV-3, rule: "Eine Reservierung umfasst 1 bis 10 Sitzplätze ohne Duplikate" }
+      - { id: INV-4, rule: "Reserviert werden kann nur, solange die Vorstellung OFFEN ist und noch nicht begonnen hat" }
+      - { id: INV-5, rule: "Stornieren ist nur bis 30 Minuten vor Beginn möglich" }
+    commands:
+      - name: VorstellungUebernehmen
+        creates: true
+        description: "Legt die buchbare Vorstellung an, sobald Programm sie geplant hat"
+        params:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: filmTitel, type: string }
+          - { name: beginn, type: datetime }
+          - { name: saalplan, type: Saalplan }
+        emits: [VorstellungBuchbarGemacht]
+      - name: SitzplaetzeReservieren
+        target: Reservierung
+        params:
+          - { name: kunde, type: EMail }
+          - { name: sitzplaetze, type: list<Sitzplatz> }
+        returns: ReservierungId
+        checks: [INV-1, INV-2, INV-3, INV-4]
+        emits: [SitzplaetzeReserviert]
+        failsWith: [SitzplatzBereitsBelegt, SitzplatzUnbekannt, UngueltigeAnzahlSitzplaetze, VorstellungNichtBuchbar]
+      - name: ReservierungStornieren
+        target: Reservierung
+        params:
+          - { name: reservierungId, type: ReservierungId }
+        checks: [INV-5]
+        emits: [ReservierungStorniert]
+        failsWith: [ReservierungUnbekannt, StornofristAbgelaufen]
+      - name: VorstellungSchliessen
+        description: "Schließt die Buchung, wenn Programm die Vorstellung absetzt"
+        emits: [VorstellungGeschlossen]
+    events:
+      - name: VorstellungBuchbarGemacht
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+      - name: SitzplaetzeReserviert
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: reservierungId, type: ReservierungId }
+          - { name: kunde, type: EMail }
+          - { name: sitzplaetze, type: list<Sitzplatz> }
+      - name: ReservierungStorniert
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: reservierungId, type: ReservierungId }
+      - name: VorstellungGeschlossen
+        attributes:
+          - { name: vorstellungId, type: VorstellungId }
+          - { name: betroffeneReservierungen, type: list<ReservierungId> }
+
+readModels:
+  - name: PlatzStatus
+    attributes:
+      - { name: reihe, type: string }
+      - { name: nummer, type: integer }
+      - { name: belegt, type: boolean }
+  - name: Belegungsplan
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: filmTitel, type: string }
+      - { name: beginn, type: datetime }
+      - { name: buchbar, type: boolean }
+      - { name: plaetze, type: list<PlatzStatus> }
+
+queries:
+  - name: Belegungsplan
+    description: Alle Sitzplätze einer Vorstellung mit ihrem Belegungsstatus.
+    params:
+      - { name: vorstellungId, type: VorstellungId }
+    returns: Belegungsplan
+    failsWith: [VorstellungUnbekannt]
+
+ports:
+  driving:
+    - name: Reservieren
+      actor: Kunde
+      operations: [SitzplaetzeReservieren, ReservierungStornieren, Belegungsplan]
+    - name: ProgrammAenderungenUebernehmen
+      actor: system
+      operations: [VorstellungUebernehmen, VorstellungSchliessen]
+  driven:
+    - { name: VorstellungRepository, kind: repository, aggregate: Vorstellung }
+    - name: Reservierungsbestaetigung
+      kind: gateway
+      description: "Sendet dem Kunden eine Bestätigung bzw. Stornobestätigung"
+      operations:
+        - name: bestaetigen
+          params:
+            - { name: kunde, type: EMail }
+            - { name: reservierungId, type: ReservierungId }
+            - { name: filmTitel, type: string }
+            - { name: beginn, type: datetime }
+            - { name: sitzplaetze, type: list<Sitzplatz> }
+    - { name: ReservierungsEreignisse, kind: publisher }
+
+integration:
+  consumes:
+    - context: Programm
+      event: VorstellungGeplant
+      triggers: VorstellungUebernehmen
+      translation: "vorstellungId, filmTitel, beginn und saalplan 1:1 übernehmen; saalName wird nicht benötigt"
+    - context: Programm
+      event: VorstellungAbgesetzt
+      triggers: VorstellungSchliessen
+      translation: "vorstellungId übernehmen"

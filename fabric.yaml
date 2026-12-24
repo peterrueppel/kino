@@ -1,0 +1,26 @@
+fabricVersion: 1
+project:
+  name: kino
+  description: Kinosystem für Programmplanung und Sitzplatzreservierung
+method:
+  - ddd-strategic
+  - ddd-tactical
+  - ports-adapters
+  - rest-api-contract
+architecture:
+  style: modular-monolith
+stack:
+  backend:
+    binding: java-spring
+    path: backend
+    options:
+      basePackage: de.kino
+      java: 25
+      database: h2
+  frontend:
+    binding: angular
+    path: frontend
+    options:
+      angular: latest
+      ui: none
+      locale: de

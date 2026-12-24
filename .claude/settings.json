@@ -1,0 +1,46 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-fabric": {
+      "source": { "source": "directory", "path": "/home/peter/ai-fabric" }
+    }
+  },
+  "enabledPlugins": {
+    "fabric-process@ai-fabric": true,
+    "fabric-method@ai-fabric": true,
+    "tech-java-spring@ai-fabric": true,
+    "tech-angular@ai-fabric": true
+  },
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Read",
+      "Bash(ls:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git checkout:*)",
+      "Bash(git reset:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.kube/**)",
+      "Read(~/.config/gcloud/**)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(ssh:*)",
+      "Bash(scp:*)",
+      "Bash(sudo:*)",
+      "Bash(rm -rf:*)",
+      "Bash(kubectl:*)",
+      "Bash(helm:*)",
+      "Bash(terraform:*)"
+    ]
+  }
+}
