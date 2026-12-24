@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: 'Kino: Programm'
   version: 1.0.0
-  description: Abgeleitet aus umsetzung/domain/contexts/programm/model.yaml. Erst das Modell ändern, dann diesen Vertrag. Zeitpunkte sind UTC,
+  description: Abgeleitet aus konzeption/domain/contexts/programm/model.yaml. Erst das Modell ändern, dann diesen Vertrag. Zeitpunkte sind UTC,
     reine Datumsangaben sind Kalendertage in der Ortszeit des Kinos. Nicht erforderliche Felder ohne Wert fehlen.
 tags:
   - name: WochenplanErstellen

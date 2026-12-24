@@ -1,4 +1,4 @@
-<!-- Erzeugt aus fabric.yaml und umsetzung/domain/contexts/ (Skill architecture-docs). Nicht von Hand ändern. -->
+<!-- Erzeugt aus fabric.yaml und konzeption/domain/contexts/ (Skill architecture-docs). Nicht von Hand ändern. -->
 
 # Bausteinsicht Saalverwaltung
 

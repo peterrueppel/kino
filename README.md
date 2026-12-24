@@ -5,7 +5,7 @@ Kinosystem für Programmplanung und Sitzplatzreservierung, gebaut mit der KI-Fab
 | Ordner | Inhalt |
 |---|---|
 | `fabric.yaml` | Methodik und Stack (Backend java-spring, Frontend angular) |
-| `umsetzung/domain/` | Fachlichkeit: Glossar, Context Map, Modelle je Bounded Context |
+| `konzeption/domain/` | Fachlichkeit: Glossar, Context Map, Modelle je Bounded Context |
 | `umsetzung/contracts/openapi/` | API-Verträge, aus den Modellen abgeleitet |
 | `umsetzung/backend/` | Spring-Boot-Anwendung (modularer Monolith) |
 | `umsetzung/frontend/` | Angular-Anwendung |

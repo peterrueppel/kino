@@ -1,8 +1,8 @@
-<!-- Erzeugt aus fabric.yaml und umsetzung/domain/contexts/ (Skill architecture-docs). Nicht von Hand ändern. -->
+<!-- Erzeugt aus fabric.yaml und konzeption/domain/contexts/ (Skill architecture-docs). Nicht von Hand ändern. -->
 
 # Bausteinsicht Ebene 0: kino
 
-Die Bausteine der obersten Ebene sind die Bounded Contexts. Pfeile zwischen ihnen nennen die ausgetauschten Events, die Pfeilrichtung geht vom veröffentlichenden zum konsumierenden Kontext. Die Muster der Beziehungen stehen in der [Context Map](../../../umsetzung/domain/context-map.md).
+Die Bausteine der obersten Ebene sind die Bounded Contexts. Pfeile zwischen ihnen nennen die ausgetauschten Events, die Pfeilrichtung geht vom veröffentlichenden zum konsumierenden Kontext. Die Muster der Beziehungen stehen in der [Context Map](../../domain/context-map.md).
 
 ```mermaid
 flowchart TB
