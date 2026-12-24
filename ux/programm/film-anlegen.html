@@ -1,0 +1,94 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Film anlegen</title><style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;margin:0;color:#1a1a1a;background:#fff}
+#schalter{background:#fff3c4;border-bottom:3px dashed #8a6d00;padding:8px 16px;font-size:14px}
+#schalter select{font:inherit;min-height:44px}
+nav{display:flex;gap:8px;padding:8px 16px;border-bottom:1px solid #999}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;color:#1a1a1a;text-decoration:none}
+nav a[aria-current]{border-bottom:3px solid #1a1a1a;font-weight:700}
+main{padding:16px;max-width:1100px;margin:auto}
+.spalten{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;align-items:start}
+@media(max-width:900px){.spalten{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #ccc}
+tr.neu{background:#e3f4e3;font-weight:700}
+label,legend{font-weight:600;display:block;margin:14px 0 4px;padding:0}
+input[type=text],input[type=number]{font:inherit;min-height:44px;width:100%;padding:8px;border:1px solid #555;border-radius:4px}
+input[type=number]{width:8em}
+fieldset{border:0;padding:0;margin:0}
+.fsk{display:flex;flex-wrap:wrap;gap:8px}
+.fsk label{margin:0;font-weight:400;border:1px solid #555;border-radius:4px;min-height:44px;min-width:76px;display:flex;align-items:center;gap:6px;padding:0 10px}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid #1a1a1a;background:#fff;cursor:pointer}
+button.haupt{background:#1a1a1a;color:#fff}button:disabled{opacity:.6}
+.reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.fehler{color:#a40000;margin:4px 0 0;font-weight:600}
+[aria-invalid=true]{border:2px solid #a40000!important}
+.meldung{padding:12px;border-left:6px solid #1d6b1d;background:#eef8ee;margin-bottom:12px}
+.stoerung{padding:12px;border-left:6px solid #a40000;background:#fdeeee;margin-bottom:12px}
+.hinweis{color:#444;margin:4px 0 0}
+dialog{border:1px solid #555;border-radius:8px;width:min(520px,94vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+:focus-visible{outline:3px solid #0057b8;outline-offset:2px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="schalter"><label for="zustand" style="display:inline;margin-right:8px">Nicht Teil des Entwurfs: Zustand zeigen</label><select id="zustand" onchange="zustand(this.value)"><option value="start">Ausgangslage</option><option value="laedt">lädt (Liste)</option><option value="leer">leer</option><option value="speichert">lädt (Anlegen läuft)</option><option value="erfolg">Erfolg</option><option value="titel">Fehler FilmtitelFehlt</option><option value="laufzeit">Fehler UngueltigeLaufzeit</option><option value="eingabe">ungültige Eingabe</option><option value="technik">technischer Fehler (Anlegen)</option><option value="listenfehler">technischer Fehler (Liste)</option></select></div>
+<nav aria-label="Hauptnavigation"><a href="#">Wochenplanung</a><a href="#" aria-current="page">Filme</a></nav>
+<main><div class="reihe" style="justify-content:space-between;margin:0"><h1>Filme</h1><button type="button" class="haupt" id="oeffner" onclick="leeren();oeffnen()">Neuer Film</button></div>
+<div id="meldung" role="status"></div>
+<p id="laedt" hidden>Filme werden geladen …</p>
+<p id="leer" hidden>Noch keine Filme angelegt.</p>
+<div id="listenfehler" class="stoerung" role="alert" hidden>Die Filme konnten nicht geladen werden.<div class="reihe"><button type="button" onclick="zustand('start')">Erneut versuchen</button></div></div>
+<table id="tabelle"><thead><tr><th scope="col">Titel</th><th scope="col">Laufzeit</th><th scope="col">Altersfreigabe</th></tr></thead><tbody></tbody></table>
+<dialog id="dialog" aria-labelledby="h-neu"><h2 id="h-neu">Neuer Film</h2>
+<form id="form" novalidate>
+ <div id="stoerung" class="stoerung" role="alert" hidden>Der Film konnte nicht angelegt werden. Deine Eingaben bleiben erhalten.<div class="reihe"><button>Erneut versuchen</button></div></div>
+ <label for="titel">Titel</label>
+ <input id="titel" type="text" autocomplete="off" aria-describedby="f-titel">
+ <p class="fehler" id="f-titel" hidden></p>
+ <label for="laufzeit">Laufzeit in Minuten</label>
+ <input id="laufzeit" type="number" inputmode="numeric" min="1" max="360" aria-describedby="h-laufzeit f-laufzeit">
+ <p class="hinweis" id="h-laufzeit" aria-live="polite">Höchstens 360 Minuten</p>
+ <p class="fehler" id="f-laufzeit" hidden></p>
+ <fieldset aria-describedby="f-fsk"><legend>Altersfreigabe</legend><div class="fsk">
+ <label><input type="radio" name="fsk" value="0">FSK 0</label><label><input type="radio" name="fsk" value="6">FSK 6</label><label><input type="radio" name="fsk" value="12">FSK 12</label><label><input type="radio" name="fsk" value="16">FSK 16</label><label><input type="radio" name="fsk" value="18">FSK 18</label>
+ </div></fieldset>
+ <p class="fehler" id="f-fsk" hidden></p>
+ <div class="reihe"><button class="haupt" id="senden">Film anlegen</button><button type=button onclick=schliessen()>Abbrechen</button></div>
+</form>
+</dialog></main><script>
+const $=i=>document.getElementById(i), DIALOG=true;
+const basis=[["Amélie",122,6],["Das Boot",149,12],["Paddington",95,0]];
+let filme=[...basis];
+function zeichne(neu){const b=document.querySelector('tbody');b.textContent='';
+ [...filme].sort((a,c)=>a[0].localeCompare(c[0],'de')).forEach(f=>{const r=b.insertRow();if(f===neu)r.className='neu';
+ [f[0],f[1]+' Min.','FSK '+f[2]].forEach(t=>r.insertCell().textContent=t)});
+ $('tabelle').hidden=!filme.length;$('leer').hidden=!!filme.length}
+function setzeFehler(id,text){const p=$('f-'+id);p.textContent=text;p.hidden=!text;
+ if(id!=='fsk')$(id).setAttribute('aria-invalid',!!text)}
+function leeren(){$('form').reset();['titel','laufzeit','fsk'].forEach(i=>setzeFehler(i,''));$('stoerung').hidden=true;
+ $('senden').disabled=false;$('senden').textContent='Film anlegen';hilfe()}
+function hilfe(){const m=+$('laufzeit').value;$('h-laufzeit').textContent=m>0&&m<=360?'entspricht '+Math.floor(m/60)+' Std. '+(m%60)+' Min.':'Höchstens 360 Minuten'}
+function oeffnen(){if(DIALOG&&!$('dialog').open)$('dialog').showModal();$('titel').focus()}
+function schliessen(){if(DIALOG&&$('dialog').open)$('dialog').close()}
+function pruefe(){const t=$('titel').value.trim(),m=Number($('laufzeit').value),f=document.querySelector('[name=fsk]:checked');
+ setzeFehler('titel',t?'':'Der Titel fehlt. Gib den Titel des Films ein.');
+ setzeFehler('laufzeit',!$('laufzeit').value||!Number.isInteger(m)?'Gib die Laufzeit in ganzen Minuten ein.':m<1||m>360?'Die Laufzeit ist ungültig. Sie muss zwischen 1 und 360 Minuten liegen.':'');
+ setzeFehler('fsk',f?'':'Wähle eine Altersfreigabe.');
+ const erster=document.querySelector('[aria-invalid=true]')||(f?null:document.querySelector('[name=fsk]'));
+ if(erster){erster.focus();return null}return [t,m,+f.value]}
+function erfolg(f){filme.push(f);leeren();zeichne(f);$('meldung').innerHTML='';const d=document.createElement('div');d.className='meldung';d.textContent='Film „'+f[0]+'“ wurde angelegt.';$('meldung').append(d);
+ if(DIALOG){schliessen();$('oeffner').focus()}else $('titel').focus()}
+$('form').addEventListener('submit',e=>{e.preventDefault();$('stoerung').hidden=true;const f=pruefe();if(f)erfolg(f)});
+$('laufzeit').addEventListener('input',hilfe);
+function fuelle(t,m,f){$('titel').value=t;$('laufzeit').value=m;if(f!==null)document.querySelector('[name=fsk][value="'+f+'"]').checked=true;hilfe()}
+function zustand(z){leeren();schliessen();filme=[...basis];$('meldung').innerHTML='';['laedt','listenfehler'].forEach(i=>$(i).hidden=true);zeichne();$('zustand').value=z;
+ if(z==='laedt'){$('tabelle').hidden=true;$('laedt').hidden=false}
+ if(z==='listenfehler'){$('tabelle').hidden=true;$('listenfehler').hidden=false}
+ if(z==='leer'){filme=[];zeichne()}
+ if(z==='erfolg')erfolg(["Pulp Fiction",154,16]);
+ if(['speichert','titel','laufzeit','eingabe','technik'].includes(z)){oeffnen();
+  if(z==='speichert'){fuelle('Pulp Fiction',154,16);$('senden').disabled=true;$('senden').textContent='Wird angelegt …'}
+  if(z==='titel'){fuelle('   ',154,16);pruefe()}
+  if(z==='laufzeit'){fuelle('Pulp Fiction',361,16);pruefe()}
+  if(z==='eingabe'){fuelle('Pulp Fiction','',null);pruefe()}
+  if(z==='technik'){fuelle('Pulp Fiction',154,16);$('stoerung').hidden=false}}}
+zustand('start');
+</script></body></html>
