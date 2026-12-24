@@ -12,6 +12,7 @@ Status: **Design ausgearbeitet**, offene Fragen siehe unten. API-Vertrag: `contr
 - Geschlossene Veranstaltungen mit Film laufen ohne Werbung und ohne Eisverkauf.
 - Die Kinowoche beginnt am Donnerstag.
 - Wird ein Saal umgebaut, werden betroffene freigegebene Vorstellungen automatisch abgesetzt.
+- Filme lassen sich korrigieren: Titel, Laufzeit und Altersfreigabe.
 
 ## Annahmen (zu bestätigen)
 - A1: Die Reinigungspause zwischen zwei Vorstellungen beträgt fest 20 Minuten (aus dem ersten Entwurf, nicht aus der Fallstudie).
@@ -29,7 +30,12 @@ Status: **Design ausgearbeitet**, offene Fragen siehe unten. API-Vertrag: `contr
 - A14: Saal, Tag und Art einer Zusatzvorstellung sind innerhalb der Kinowoche frei wählbar. Sie beginnt in der Zukunft, ist sofort verbindlich und buchbar und unterliegt allen übrigen Planungsregeln.
 - A15: Eine von Hand abgesetzte Zusatzvorstellung zählt weiter mit und gibt keinen neuen Ersatz frei. Wird sie wegen eines weiteren Umbaus abgesetzt, zählt das als neue Absetzung und darf ersetzt werden (INV-13).
 
+- A16: `FilmKorrigieren` erhält immer alle drei Angaben (Titel, Laufzeit, Altersfreigabe); eine unveränderte wird mit ihrem bisherigen Wert übergeben.
+- A17: Ein Film lässt sich jederzeit korrigieren, auch wenn schon Vorstellungen mit ihm geplant oder freigegeben sind.
+- A18: Eine Korrektur ohne Änderung der Werte gelingt und meldet ebenfalls `FilmKorrigiert`.
+
 ## Entscheidungen
+- **Filme lassen sich korrigieren** (Entscheidung des Menschen, bisher Teil der offenen Frage 2). `FilmKorrigieren` ändert Titel, Laufzeit und Altersfreigabe nach denselben Regeln wie `FilmAnlegen` (INV-1, INV-2). Verleihvorgaben und Werbung bleiben unberührt. Bereits geplante Vorstellungen behalten den festgehaltenen Titel, ihre Altersfreigabe und ihr Ende. Wer die Korrektur im Entwurf übernehmen will, entfernt die Vorstellung und plant sie neu. Das Entfernen von Verleihvorgaben ist damit nicht entschieden.
 - **Wochenplan bleibt ein Aggregat mit Vorstellungen als Entities.** Freigabe und Überschneidungsfreiheit im Saal müssen gemeinsam gelten. Die Größe ist überschaubar (Vorstellungen einer Woche), und nur der Kinomanager ändert den Plan.
 - **Wochengrenze:** Eine Vorstellung gehört zur Woche ihres Beginns, auch wenn sie danach endet. Überschneidungen mit der vorigen und der folgenden Woche kann ein einzelner Wochenplan nicht erkennen. Das prüft der Domain Service *Wochenplanabgrenzung* beim Planen und erneut bei der Freigabe, weil beide Pläne unabhängig geändert werden. Es bleibt ein kleines Restrisiko, wenn beide Nachbarwochen im selben Augenblick freigegeben werden. Bei einem einzigen Kinomanager ist das vertretbar.
 - **Eindeutigkeit je Woche:** Auch das ist eine Regel zwischen Aggregaten. *Wochenplanabgrenzung* prüft sie, das Speichern sichert sie ab. Weil jede Kinowoche am Donnerstag beginnt, sind zwei Wochen entweder gleich oder ohne gemeinsamen Tag. Es genügt, den ersten Tag zu vergleichen, und die Nachbarwochen liegen genau sieben Tage entfernt.
@@ -51,10 +57,11 @@ Status: **Design ausgearbeitet**, offene Fragen siehe unten. API-Vertrag: `contr
 Bis zur Klärung gilt das jeweils genannte Verhalten.
 
 1. **Dürfen vergangene Wochen geplant oder freigegeben werden?** Heute: ja. Betroffen: INV-4, `WochenplanAnlegen`, `VorstellungPlanen`.
-2. **Müssen Filme korrigiert und Verleihvorgaben entfernt werden können?** Heute: nein. Ein Tippfehler im Titel oder eine falsche Laufzeit bleibt stehen.
+2. **Müssen Verleihvorgaben entfernt werden können?** Heute: nein. Eine falsch erfasste Vorgabe bleibt stehen.
 3. **Erfahren externe Werbung und Presse von abgesetzten Vorstellungen und Zusatzvorstellungen?** Heute: nein, sie erhalten den Plan nur bei der Freigabe. Betroffen: `WochenplanVerteiler`.
 4. **Soll das System warnen, wenn sich die Werbung eines Films nach dem Planen geändert hat?** Heute: nein. Betroffen: `PlanungsEintrag`.
 5. **Soll der Kinoadmin vor einem Umbau gewarnt werden, der freigegebene Vorstellungen absetzt, und erfährt der Kinomanager davon?** Heute: Der Kinoadmin wird nicht gewarnt, der Kinomanager sieht es nur in der Planung. Ein falsch eingegebenes Datum setzt unwiderruflich Vorstellungen ab und erstattet Kinokarten. Empfehlung: beides, die Warnung vor dem Umbau zuerst. Betroffen: *Saalverwaltung* und eventuell ein neuer Driven Port in *Programm*.
+6. **Was geschieht mit freigegebenen Vorstellungen, wenn ein Film korrigiert wird, insbesondere seine Altersfreigabe?** Heute: nichts, sie behalten die festgehaltenen Angaben. Der Kinomanager kann sie nur absetzen, und dafür ist keine Zusatzvorstellung möglich (INV-13). Betroffen: `FilmKorrigieren`, `PlanungsEintrag`.
 
 ## Validator
 Keine Fehler, keine Warnungen.
@@ -80,6 +87,14 @@ Gemeinsame Ausgangslage, sofern nichts anderes angegeben ist (Zeiten in Ortszeit
 - **Grenzfall (INV-1):** Wenn ein Film mit genau 6 Stunden angelegt wird, dann gelingt es.
 - **UngueltigeLaufzeit (INV-1):** Wenn die Laufzeit 0 Minuten oder 6 Stunden und 1 Minute beträgt, dann scheitert das Anlegen.
 - **FilmtitelFehlt (INV-2):** Wenn der Titel leer ist oder nur aus Leerzeichen besteht, dann scheitert das Anlegen.
+
+### FilmKorrigieren
+- **Erfolg (INV-1, INV-2):** Gegeben ist ein Film „Pulp Fictoin“ mit 145 Minuten, FSK12, einer Verleihvorgabe und 16 Minuten Werbung. Wenn er auf „Pulp Fiction“, 154 Minuten und FSK16 korrigiert wird, dann hat er diese Angaben, Verleihvorgabe und Werbung bleiben, und `FilmKorrigiert` wird gemeldet.
+- **Grenzfall (INV-1):** Wenn die Laufzeit auf genau 6 Stunden korrigiert wird, dann gelingt es.
+- **Geplantes bleibt, Entwurf:** Gegeben ist in W eine Filmvorstellung von „Pulp Fiction“ am 08.01. von 20:00 bis 23:00 Uhr. Wenn der Film auf den Titel „Pulp Fiction (OmU)“, 160 Minuten und FSK18 korrigiert wird, dann behält die Vorstellung Titel „Pulp Fiction“, FSK16 und Ende 23:00 Uhr. Eine danach geplante Filmvorstellung trägt die neuen Angaben und dauert 186 Minuten.
+- **Geplantes bleibt, freigegeben:** Gegeben ist dieselbe Vorstellung in W FREIGEGEBEN. Wenn der Film so korrigiert wird, dann zeigt der öffentliche Wochenplan weiter Titel „Pulp Fiction“, FSK16 und Ende 23:00 Uhr.
+- **UngueltigeLaufzeit (INV-1):** Wenn die Laufzeit auf 0 Minuten oder auf 6 Stunden und 1 Minute korrigiert wird, dann scheitert es, und der Film bleibt unverändert.
+- **FilmtitelFehlt (INV-2):** Wenn der Titel leer ist oder nur aus Leerzeichen besteht, dann scheitert es, und der Film bleibt unverändert.
 
 ### VerleihvorgabeErfassen
 - **Erfolg:** Gegeben ist ein Film mit einer Vorgabe. Wenn „mindestens zwei Wochen im größten Saal“ erfasst wird, dann hat der Film beide Vorgaben, und `VerleihvorgabeErfasst` wird gemeldet.

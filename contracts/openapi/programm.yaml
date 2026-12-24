@@ -56,6 +56,48 @@ paths:
                         enum:
                           - urn:problem:programm:ungueltige-laufzeit
                           - urn:problem:programm:filmtitel-fehlt
+  /api/programm/film/{id}/film-korrigieren:
+    post:
+      operationId: filmKorrigieren
+      tags:
+        - WochenplanErstellen
+      description: Ersetzt Titel, Laufzeit und Altersfreigabe. Verleihvorgaben und Werbung bleiben; bereits geplante Vorstellungen behalten
+        Titel, Altersfreigabe und Ende.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: FilmId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmKorrigierenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: UngueltigeLaufzeit, FilmtitelFehlt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:programm:ungueltige-laufzeit
+                          - urn:problem:programm:filmtitel-fehlt
   /api/programm/film/{id}/verleihvorgabe-erfassen:
     post:
       operationId: verleihvorgabeErfassen
@@ -537,6 +579,20 @@ components:
             status: 404
   schemas:
     FilmAnlegenRequest:
+      type: object
+      required:
+        - titel
+        - laufzeit
+        - altersfreigabe
+      properties:
+        titel:
+          type: string
+        laufzeit:
+          type: string
+          format: duration
+        altersfreigabe:
+          $ref: '#/components/schemas/Altersfreigabe'
+    FilmKorrigierenRequest:
       type: object
       required:
         - titel

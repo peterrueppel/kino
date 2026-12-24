@@ -75,6 +75,15 @@ aggregates:
         checks: [INV-1, INV-2]
         emits: [FilmAngelegt]
         failsWith: [UngueltigeLaufzeit, FilmtitelFehlt]
+      - name: FilmKorrigieren
+        description: "Ersetzt Titel, Laufzeit und Altersfreigabe. Verleihvorgaben und Werbung bleiben; bereits geplante Vorstellungen behalten Titel, Altersfreigabe und Ende."
+        params:
+          - { name: titel, type: string }
+          - { name: laufzeit, type: duration }
+          - { name: altersfreigabe, type: Altersfreigabe }
+        checks: [INV-1, INV-2]
+        emits: [FilmKorrigiert]
+        failsWith: [UngueltigeLaufzeit, FilmtitelFehlt]
       - name: VerleihvorgabeErfassen
         params:
           - { name: vorgabe, type: text }
@@ -86,6 +95,10 @@ aggregates:
         emits: [WerbungZugeordnet]
     events:
       - name: FilmAngelegt
+        attributes:
+          - { name: filmId, type: FilmId }
+          - { name: titel, type: string }
+      - name: FilmKorrigiert
         attributes:
           - { name: filmId, type: FilmId }
           - { name: titel, type: string }
@@ -399,7 +412,7 @@ ports:
   driving:
     - name: WochenplanErstellen
       actor: Kinomanager
-      operations: [FilmAnlegen, VerleihvorgabeErfassen, WerbungZuordnen, WochenplanAnlegen, VorstellungPlanen, VorstellungEntfernen, WochenplanFreigeben, VorstellungAbsetzen, ZusatzvorstellungPlanen, WochenplanungAnzeigen, FilmeZurPlanungAnzeigen, SaeleZurPlanungAnzeigen]
+      operations: [FilmAnlegen, FilmKorrigieren, VerleihvorgabeErfassen, WerbungZuordnen, WochenplanAnlegen, VorstellungPlanen, VorstellungEntfernen, WochenplanFreigeben, VorstellungAbsetzen, ZusatzvorstellungPlanen, WochenplanungAnzeigen, FilmeZurPlanungAnzeigen, SaeleZurPlanungAnzeigen]
     - name: WochenplanAnsehen
       actor: Kinobesucher
       operations: [WochenplanAnzeigen]
