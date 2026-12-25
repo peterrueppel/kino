@@ -67,7 +67,6 @@ describe('Seite Filme: Film bearbeiten', () => {
     expect(port.filmplakatZuordnen).toHaveBeenLastCalledWith('f-1', { adresse });
     expect(seite.text).toContain('Das Filmplakat ist gespeichert.');
 
-    await seite.klicke('Pulp Fictoin bearbeiten');
     await seite.fuelle('Adresse des Filmplakats', '');
     await seite.klicke('Filmplakat speichern');
     expect(port.filmplakatZuordnen).toHaveBeenLastCalledWith('f-1', undefined);
@@ -82,6 +81,27 @@ describe('Seite Filme: Film bearbeiten', () => {
       'f-1',
       'mindestens zwei Wochen',
     );
+  });
+
+  it('bleibt nach dem Speichern offen und behält Eingaben in anderen Abschnitten', async () => {
+    await seite.fuelle('Verleihvorgabe', 'mindestens zwei Wochen');
+    await seite.fuelle('Titel', 'Pulp Fiction', 1);
+    seite.knopf('Angaben speichern').focus();
+    await seite.klicke('Angaben speichern');
+    const dialog = seite.element.querySelector('dialog[open]');
+    expect(dialog?.textContent).toContain('Pulp Fiction bearbeiten');
+    expect(dialog?.querySelector('[role=status] p')?.textContent).toBe(
+      'Die Angaben sind gespeichert.',
+    );
+    expect(document.activeElement).toBe(seite.knopf('Angaben speichern'));
+
+    await seite.klicke('Verleihvorgabe ergänzen');
+    expect(port.verleihvorgabeErfassen).toHaveBeenLastCalledWith('f-1', 'mindestens zwei Wochen');
+    expect(dialog?.textContent).toContain('Die Verleihvorgabe ist ergänzt.');
+    expect(dialog?.textContent).not.toContain('Die Angaben sind gespeichert.');
+    expect(dialog?.querySelector('textarea')?.value).toBe('');
+    await seite.klicke('Schließen');
+    expect(seite.text).toContain('Die Verleihvorgabe ist ergänzt.');
   });
 
   it('ordnet Werbung zu und behält die vorhandene', async () => {

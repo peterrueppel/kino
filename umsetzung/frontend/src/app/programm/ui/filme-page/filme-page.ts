@@ -19,7 +19,7 @@ import { FilmAnlegenForm } from '../components/film-anlegen-form';
 import { FilmBearbeitenDialog } from '../components/film-bearbeiten-dialog';
 import { Filmliste } from '../components/filmliste';
 
-import { FEHLERTEXTE } from '../fehlertexte';
+import { Abschnitt, FEHLERTEXTE, FILM_GESPEICHERT } from '../fehlertexte';
 
 @Component({
   selector: 'app-filme-page',
@@ -90,21 +90,12 @@ import { FEHLERTEXTE } from '../fehlertexte';
         [laedt]="facade.filmBearbeiten.laedt()"
         [fehler]="facade.filmBearbeiten.fehler()"
         (abgesendet)="facade.filmBearbeiten.fehlerVerwerfen()"
-        (korrigieren)="
-          aendern((id) => facade.filmKorrigieren(id, $event), 'Die Angaben sind gespeichert.')
-        "
-        (filmplakatZuordnen)="
-          aendern((id) => facade.filmplakatZuordnen(id, $event), 'Das Filmplakat ist gespeichert.')
-        "
+        (korrigieren)="aendern((id) => facade.filmKorrigieren(id, $event), 'angaben')"
+        (filmplakatZuordnen)="aendern((id) => facade.filmplakatZuordnen(id, $event), 'filmplakat')"
         (verleihvorgabeErfassen)="
-          aendern(
-            (id) => facade.verleihvorgabeErfassen(id, $event),
-            'Die Verleihvorgabe ist ergänzt.'
-          )
+          aendern((id) => facade.verleihvorgabeErfassen(id, $event), 'verleihvorgabe')
         "
-        (werbungZuordnen)="
-          aendern((id) => facade.werbungZuordnen(id, $event), 'Die Werbung ist gespeichert.')
-        "
+        (werbungZuordnen)="aendern((id) => facade.werbungZuordnen(id, $event), 'werbung')"
       />
     </main>
   `,
@@ -180,18 +171,20 @@ export class FilmePage {
 
   protected bearbeiten(film: FilmAuswahl): void {
     this.facade.filmBearbeiten.fehlerVerwerfen();
+    this.geaendert.set('');
+    this.geaenderterFilm.set(undefined);
     this.bearbeiteterFilm = film.filmId;
     this.bearbeitenDialog().oeffnen(film);
   }
 
   protected async aendern(
     command: (id: FilmId) => Promise<boolean>,
-    meldung: string,
+    abschnitt: Abschnitt,
   ): Promise<void> {
     if (this.bearbeiteterFilm && (await command(this.bearbeiteterFilm))) {
-      this.bearbeitenDialog().schliessen();
+      this.bearbeitenDialog().bestaetigen(abschnitt);
       this.facade.bestaetigungVerwerfen();
-      this.geaendert.set(meldung);
+      this.geaendert.set(FILM_GESPEICHERT[abschnitt]);
       this.geaenderterFilm.set(this.bearbeiteterFilm);
       void this.facade.ladeFilmeZurPlanungAnzeigen();
     }

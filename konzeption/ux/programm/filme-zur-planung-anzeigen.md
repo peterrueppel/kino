@@ -1,5 +1,6 @@
 ---
-status: entwurf
+status: freigegeben
+freigegeben: 2026-12-25
 ---
 
 # FilmeZurPlanungAnzeigen
@@ -18,6 +19,7 @@ status: entwurf
 | Element | Quelle im Modell | Beschriftung | Darstellung, Vorbelegung, Hilfe |
 |---|---|---|---|
 | Titel | `FilmAuswahl.titel` | Titel | Zeilenüberschrift |
+| Filmplakat | `FilmAuswahl.filmplakat` | | klein vor dem Titel, für Screenreader nicht angesagt. Fehlt es oder lädt es nicht, steht dort eine leere Fläche |
 | Laufzeit | `FilmAuswahl.laufzeit` | Laufzeit | „154 Min.“ |
 | Altersfreigabe | `FilmAuswahl.altersfreigabe` | Altersfreigabe | „FSK 16“ |
 | Dauer als Filmvorstellung | `FilmAuswahl.dauerAlsFilmvorstellung` | Dauer als Filmvorstellung | „180 Min.“, mit Sekunden „117 Min. 15 Sek.“. Hinweis unter der Liste: „Dauer als Filmvorstellung: Werbung, Eisverkauf und Laufzeit zusammen.“ |

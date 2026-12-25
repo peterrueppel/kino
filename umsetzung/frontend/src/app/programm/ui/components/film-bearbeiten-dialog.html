@@ -35,6 +35,11 @@
       </mat-form-field>
     </div>
     <p class="hilfe">Bereits geplante Vorstellungen bleiben unverändert.</p>
+    <div role="status">
+      @if (gespeichert() === 'angaben') {
+        <p class="gespeichert">{{ bestaetigung.angaben }}</p>
+      }
+    </div>
     <div class="aktionen">
       <button matButton="filled" type="submit" [disabled]="laedt()">Angaben speichern</button>
     </div>
@@ -61,6 +66,11 @@
       Beginnt mit https://. Leer lassen, um das Filmplakat zu entfernen. Bereits geplante
       Vorstellungen bleiben unverändert.
     </p>
+    <div role="status">
+      @if (gespeichert() === 'filmplakat') {
+        <p class="gespeichert">{{ bestaetigung.filmplakat }}</p>
+      }
+    </div>
     <div class="aktionen">
       <button matButton="outlined" type="submit" [disabled]="laedt()">Filmplakat speichern</button>
     </div>
@@ -81,6 +91,11 @@
       ></textarea>
       <mat-error>{{ feldfehler().vorgabe }}</mat-error>
     </mat-form-field>
+    <div role="status">
+      @if (gespeichert() === 'verleihvorgabe') {
+        <p class="gespeichert">{{ bestaetigung.verleihvorgabe }}</p>
+      }
+    </div>
     <div class="aktionen">
       <button matButton="outlined" type="submit" [disabled]="laedt()">
         Verleihvorgabe ergänzen
@@ -138,6 +153,11 @@
         </div>
       }
     </ng-container>
+    <div role="status">
+      @if (gespeichert() === 'werbung') {
+        <p class="gespeichert">{{ bestaetigung.werbung }}</p>
+      }
+    </div>
     <div class="aktionen">
       <button matButton="outlined" type="submit" [disabled]="laedt()">Werbung speichern</button>
       <button matButton type="button" (click)="spotHinzufuegen()">Werbespot hinzufügen</button>

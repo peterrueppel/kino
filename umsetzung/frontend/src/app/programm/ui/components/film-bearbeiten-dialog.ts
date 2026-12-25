@@ -1,8 +1,11 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  inject,
+  Injector,
   input,
   output,
   signal,
@@ -29,7 +32,7 @@ import {
   sekundenVon,
   Werbespot,
 } from '../../domain/film';
-import { FILM_BEARBEITEN_FEHLER } from '../fehlertexte';
+import { Abschnitt, FILM_BEARBEITEN_FEHLER, FILM_GESPEICHERT } from '../fehlertexte';
 
 const werbespot = (titel = '', minuten: number | null = null, sekunden: number | null = 0) =>
   new FormGroup({
@@ -37,8 +40,6 @@ const werbespot = (titel = '', minuten: number | null = null, sekunden: number |
     minuten: new FormControl(minuten),
     sekunden: new FormControl(sekunden),
   });
-
-type Abschnitt = 'angaben' | 'filmplakat' | 'verleihvorgabe' | 'werbung';
 
 type Feld = 'titel' | 'laufzeit' | 'filmplakat' | 'vorgabe';
 
@@ -56,7 +57,7 @@ interface Spotfehler {
   readonly dauer?: string;
 }
 
-/** Dialog für FilmKorrigieren, FilmplakatZuordnen, VerleihvorgabeErfassen und WerbungZuordnen. Jeder Abschnitt wird für sich gespeichert. */
+/** Dialog für FilmKorrigieren, FilmplakatZuordnen, VerleihvorgabeErfassen und WerbungZuordnen. Jeder Abschnitt wird für sich gespeichert, der Dialog bleibt dabei offen. */
 @Component({
   selector: 'app-film-bearbeiten-dialog',
   imports: [
@@ -75,6 +76,17 @@ interface Spotfehler {
     h3 {
       margin: 1.5rem 0 1rem;
       font: var(--mat-sys-title-medium);
+    }
+    /* Bleibt für Screenreader im Dokument, soll leer aber keinen Abstand erzeugen. */
+    [role='status']:empty {
+      margin-top: -1rem;
+    }
+    .gespeichert {
+      margin: 0;
+      padding: 0.75rem 1rem;
+      border-radius: var(--mat-sys-corner-medium);
+      color: var(--mat-sys-on-primary-container);
+      background: var(--mat-sys-primary-container);
     }
     .spot {
       display: grid;
@@ -106,11 +118,17 @@ export class FilmBearbeitenDialog {
   readonly verleihvorgabeErfassen = output<string>();
   readonly werbungZuordnen = output<readonly Werbespot[]>();
 
+  private readonly injector = inject(Injector);
+
   protected readonly texte = FILM_BEARBEITEN_FEHLER;
   protected readonly altersfreigaben = ALTERSFREIGABEN;
   protected readonly formatiere = formatiereAltersfreigabe;
   protected readonly film = signal<FilmAuswahl | undefined>(undefined);
   protected readonly abschnitt = signal<Abschnitt>('angaben');
+  /** Bestätigung im zuletzt gespeicherten Abschnitt. */
+  protected readonly gespeichert = signal<Abschnitt | undefined>(undefined);
+  protected readonly bestaetigung = FILM_GESPEICHERT;
+  private ausloeser: Element | null = null;
   private readonly eingabefehler = signal<Fehlerart | undefined>(undefined);
   private readonly angezeigt = computed(() => {
     const fehler = this.eingabefehler() ?? this.fehler();
@@ -156,6 +174,7 @@ export class FilmBearbeitenDialog {
 
   oeffnen(film: FilmAuswahl): void {
     this.film.set(film);
+    this.gespeichert.set(undefined);
     this.spotfehler.set([]);
     this.eingabefehler.set(undefined);
     this.angaben.setValue({
@@ -175,6 +194,22 @@ export class FilmBearbeitenDialog {
       ),
     );
     this.dialog().oeffnen();
+  }
+
+  /** Eingaben in den anderen Abschnitten bleiben stehen. */
+  bestaetigen(abschnitt: Abschnitt): void {
+    this.gespeichert.set(abschnitt);
+    if (abschnitt === 'angaben') {
+      const { titel } = this.angaben.getRawValue();
+      this.film.update((film) => film && { ...film, titel });
+    } else if (abschnitt === 'verleihvorgabe') {
+      this.vorgabe.reset();
+    }
+    // Der Knopf war beim Speichern gesperrt und hat dabei den Fokus verloren.
+    const ausloeser = this.ausloeser;
+    if (ausloeser instanceof HTMLElement) {
+      afterNextRender({ write: () => ausloeser.focus() }, { injector: this.injector });
+    }
   }
 
   schliessen(): void {
@@ -241,6 +276,8 @@ export class FilmBearbeitenDialog {
   private beginne(abschnitt: Abschnitt, fehler: Fehlerart | undefined, senden: () => void): void {
     this.abgesendet.emit();
     this.abschnitt.set(abschnitt);
+    this.gespeichert.set(undefined);
+    this.ausloeser = document.activeElement;
     this.eingabefehler.set(fehler);
     this.spotfehler.set([]);
     if (fehler) {

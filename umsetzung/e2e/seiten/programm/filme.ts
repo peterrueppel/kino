@@ -54,17 +54,13 @@ export class FilmeSeite {
     await dialog.getByLabel("Titel", { exact: true }).fill(titel);
     await dialog.getByLabel("Laufzeit in Minuten").fill(String(minuten));
     await dialog.getByLabel("Altersfreigabe").selectOption(altersfreigabe);
-    await dialog.getByRole("button", { name: "Angaben speichern" }).click();
-    await rueckmeldung(this.page);
+    await this.speichern(dialog, "Angaben speichern");
   }
 
   async verleihvorgabeErfassen(titel: string, vorgabe: string): Promise<void> {
     const dialog = await this.bearbeiten(titel);
     await dialog.getByLabel("Verleihvorgabe").fill(vorgabe);
-    await dialog
-      .getByRole("button", { name: "Verleihvorgabe ergänzen" })
-      .click();
-    await rueckmeldung(this.page);
+    await this.speichern(dialog, "Verleihvorgabe ergänzen");
   }
 
   /** Ersetzt die vorhandene Werbung durch einen Werbespot. */
@@ -83,16 +79,22 @@ export class FilmeSeite {
     const spot = dialog.getByRole("group", { name: "Werbespot 1" });
     await spot.getByRole("textbox", { name: "Werbespot" }).fill(werbespot);
     await spot.getByLabel("Minuten").fill(String(minuten));
-    await dialog.getByRole("button", { name: "Werbung speichern" }).click();
-    await rueckmeldung(this.page);
+    await this.speichern(dialog, "Werbung speichern");
   }
 
   /** Ohne Adresse wird das Filmplakat entfernt. */
   async filmplakatZuordnen(titel: string, adresse = ""): Promise<void> {
     const dialog = await this.bearbeiten(titel);
     await dialog.getByLabel("Adresse des Filmplakats").fill(adresse);
-    await dialog.getByRole("button", { name: "Filmplakat speichern" }).click();
+    await this.speichern(dialog, "Filmplakat speichern");
+  }
+
+  /** Nach dem Speichern bleibt der Dialog offen. Bei einem Fehler auch hier, damit der Dann-Schritt ihn sieht. */
+  private async speichern(dialog: Locator, knopf: string): Promise<void> {
+    await dialog.getByRole("button", { name: knopf }).click();
     await rueckmeldung(this.page);
+    if (await dialog.getByRole("status").filter({ hasText: /\S/ }).count())
+      await dialog.getByRole("button", { name: "Schließen" }).click();
   }
 
   private async bearbeiten(titel: string): Promise<Locator> {

@@ -21,6 +21,16 @@ export const FILM_BEARBEITEN_FEHLER = {
   technisch: 'Die Änderung konnte nicht gespeichert werden. Deine Eingaben bleiben erhalten.',
 } as const;
 
+/** Bestätigung je Abschnitt des Dialogs. */
+export const FILM_GESPEICHERT = {
+  angaben: 'Die Angaben sind gespeichert.',
+  filmplakat: 'Das Filmplakat ist gespeichert.',
+  verleihvorgabe: 'Die Verleihvorgabe ist ergänzt.',
+  werbung: 'Die Werbung ist gespeichert.',
+} as const;
+
+export type Abschnitt = keyof typeof FILM_GESPEICHERT;
+
 export const PLANUNG_FEHLER = {
   WochenplanBereitsFreigegeben: 'Der Wochenplan ist inzwischen freigegeben. Lade die Seite neu.',
   WochenplanNichtFreigegeben: 'Der Wochenplan ist noch nicht freigegeben.',
@@ -53,6 +63,12 @@ export const PLANUNG_FEHLER = {
   UhrzeitFehlt: 'Gib die Uhrzeit an.',
   SaalFehlt: 'Wähle einen Saal.',
   technisch: 'Das hat nicht geklappt. Deine Eingaben bleiben erhalten, versuche es noch einmal.',
+} as const;
+
+/** Für Freigeben, Absetzen, Entfernen und Anlegen: Dort gibt es keine Eingaben. */
+export const PLANUNG_FEHLER_OHNE_EINGABEN = {
+  ...PLANUNG_FEHLER,
+  technisch: 'Das hat nicht geklappt. Versuche es noch einmal.',
 } as const;
 
 export const AUSWAHL_LADEFEHLER = {
