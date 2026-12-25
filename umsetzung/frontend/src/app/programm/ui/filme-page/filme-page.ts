@@ -72,7 +72,7 @@ import { FEHLERTEXTE } from '../fehlertexte';
         @if (filme.length > 0) {
           <app-filmliste
             [filme]="filme"
-            [angelegterFilm]="facade.angelegterFilm()"
+            [hervorgehoben]="facade.angelegterFilm() ?? geaenderterFilm()"
             (bearbeiten)="bearbeiten($event)"
           />
         } @else if (!facade.filmeLaden()) {
@@ -149,6 +149,7 @@ export class FilmePage {
   protected readonly texte = FEHLERTEXTE;
 
   protected readonly geaendert = signal('');
+  protected readonly geaenderterFilm = signal<FilmId | undefined>(undefined);
   private bearbeiteterFilm?: FilmId;
   private readonly bearbeitenDialog = viewChild.required(FilmBearbeitenDialog);
   private readonly form = viewChild.required(FilmAnlegenForm);
@@ -166,6 +167,7 @@ export class FilmePage {
   protected neuenFilmBeginnen(): void {
     this.facade.fehlerVerwerfen();
     this.geaendert.set('');
+    this.geaenderterFilm.set(undefined);
     this.form().oeffnen();
   }
 
@@ -190,6 +192,7 @@ export class FilmePage {
       this.bearbeitenDialog().schliessen();
       this.facade.bestaetigungVerwerfen();
       this.geaendert.set(meldung);
+      this.geaenderterFilm.set(this.bearbeiteterFilm);
       void this.facade.ladeFilmeZurPlanungAnzeigen();
     }
   }

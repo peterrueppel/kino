@@ -15,8 +15,8 @@ import { FilmplakatBild } from './filmplakat-bild';
 })
 export class Filmliste {
   readonly filme = input.required<readonly FilmAuswahl[]>();
-  /** Gerade angelegter Film, wird hervorgehoben. */
-  readonly angelegterFilm = input<FilmId | undefined>(undefined);
+  /** Gerade angelegter oder geänderter Film. */
+  readonly hervorgehoben = input<FilmId | undefined>(undefined);
   readonly bearbeiten = output<FilmAuswahl>();
 
   /** Nach jedem Laden sind alle Einzelheiten zugeklappt. */

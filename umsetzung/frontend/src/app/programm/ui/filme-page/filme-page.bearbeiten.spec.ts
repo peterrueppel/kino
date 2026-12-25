@@ -36,7 +36,8 @@ describe('Seite Filme: Film bearbeiten', () => {
     port.filmKorrigieren.mockRejectedValueOnce(problem('programm:filmtitel-fehlt'));
     await seite.fuelle('Titel', '', 1);
     await seite.klicke('Angaben speichern');
-    expect(seite.text).toContain('Der Titel fehlt.');
+    expect(seite.fehlerAm('Titel', 1)).toContain('Der Titel fehlt.');
+    expect(seite.fokus).toBe('Titel');
 
     await seite.fuelle('Titel', 'Pulp Fiction', 1);
     await seite.fuelle('Laufzeit in Minuten', '154', 1);
@@ -47,13 +48,14 @@ describe('Seite Filme: Film bearbeiten', () => {
       altersfreigabe: 'FSK12',
     });
     expect(seite.text).toContain('Die Angaben sind gespeichert.');
+    expect(seite.hervorgehoben).toHaveLength(1);
   });
 
   it('ordnet ein Filmplakat zu und entfernt es', async () => {
     const adresse = 'https://filmplakate.example/a.jpg';
     await seite.fuelle('Adresse des Filmplakats', 'http://filmplakate.example/a.jpg');
     await seite.klicke('Filmplakat speichern');
-    expect(seite.text).toContain('mit https:// beginnen');
+    expect(seite.fehlerAm('Adresse des Filmplakats')).toContain('mit https:// beginnen');
     expect(port.filmplakatZuordnen).not.toHaveBeenCalled();
 
     port.filmplakatZuordnen.mockRejectedValueOnce(problem('validation'));
@@ -73,7 +75,7 @@ describe('Seite Filme: Film bearbeiten', () => {
 
   it('ergänzt eine Verleihvorgabe', async () => {
     await seite.klicke('Verleihvorgabe ergänzen');
-    expect(seite.text).toContain('Gib die Verleihvorgabe ein.');
+    expect(seite.fehlerAm('Verleihvorgabe')).toBe('Gib die Verleihvorgabe ein.');
     await seite.fuelle('Verleihvorgabe', 'mindestens zwei Wochen');
     await seite.klicke('Verleihvorgabe ergänzen');
     expect(port.verleihvorgabeErfassen).toHaveBeenCalledExactlyOnceWith(
@@ -86,7 +88,8 @@ describe('Seite Filme: Film bearbeiten', () => {
     await seite.klicke('Werbespot hinzufügen');
     await seite.fuelle('Werbespot', 'Popcorn', 1);
     await seite.klicke('Werbung speichern');
-    expect(seite.text).toContain('Jeder Werbespot braucht');
+    expect(seite.fehlerAm('Werbespot', 1)).toBeUndefined();
+    expect(seite.fehlerAm('Minuten', 1)).toBe('Mindestens 1 Sekunde.');
     await seite.fuelle('Sekunden', '45', 1);
     await seite.klicke('Werbung speichern');
     expect(port.werbungZuordnen).toHaveBeenCalledExactlyOnceWith('f-1', [

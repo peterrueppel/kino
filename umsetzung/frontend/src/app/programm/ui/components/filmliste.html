@@ -12,7 +12,7 @@
     </thead>
     <tbody>
       @for (film of filme(); track film.filmId) {
-        <tr [class.neu]="film.filmId === angelegterFilm()">
+        <tr [class.neu]="film.filmId === hervorgehoben()">
           <th scope="row">
             <span class="film">
               <app-filmplakat-bild

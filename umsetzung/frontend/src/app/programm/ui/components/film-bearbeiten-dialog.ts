@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   input,
   output,
   signal,
@@ -9,11 +10,12 @@ import {
 } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
 import { Dialog } from '../../../shared/ui/dialog';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
+import { fehlerfokus, Feldfehler } from '../../../shared/ui/feldfehler';
 import { Fehlerart } from '../../../shared/vorgang';
 import { FilmKorrigieren } from '../../application/wochenplan-erstellen.port';
 import {
@@ -38,13 +40,31 @@ const werbespot = (titel = '', minuten: number | null = null, sekunden: number |
 
 type Abschnitt = 'angaben' | 'filmplakat' | 'verleihvorgabe' | 'werbung';
 
+type Feld = 'titel' | 'laufzeit' | 'filmplakat' | 'vorgabe';
+
+/** Feld, an dem ein Fehler steht. Alle anderen stehen über dem Formular des Abschnitts. */
+const FELD: Readonly<Record<string, Feld>> = {
+  FilmtitelFehlt: 'titel',
+  UngueltigeLaufzeit: 'laufzeit',
+  laufzeitKeineGanzeZahl: 'laufzeit',
+  filmplakatUngueltig: 'filmplakat',
+  verleihvorgabeFehlt: 'vorgabe',
+};
+
+interface Spotfehler {
+  readonly titel?: string;
+  readonly dauer?: string;
+}
+
 /** Dialog für FilmKorrigieren, FilmplakatZuordnen, VerleihvorgabeErfassen und WerbungZuordnen. Jeder Abschnitt wird für sich gespeichert. */
 @Component({
   selector: 'app-film-bearbeiten-dialog',
   imports: [
     Dialog,
     Fehlermeldung,
+    Feldfehler,
     MatButton,
+    MatError,
     MatFormField,
     MatInput,
     MatLabel,
@@ -60,7 +80,7 @@ type Abschnitt = 'angaben' | 'filmplakat' | 'verleihvorgabe' | 'werbung';
       display: grid;
       grid-template-columns: 2fr 1fr 1fr auto;
       gap: 0.5rem;
-      align-items: center;
+      align-items: start;
     }
     @media (max-width: 40rem) {
       .spot {
@@ -92,13 +112,27 @@ export class FilmBearbeitenDialog {
   protected readonly film = signal<FilmAuswahl | undefined>(undefined);
   protected readonly abschnitt = signal<Abschnitt>('angaben');
   private readonly eingabefehler = signal<Fehlerart | undefined>(undefined);
-  protected readonly angezeigt = computed(() => {
+  private readonly angezeigt = computed(() => {
     const fehler = this.eingabefehler() ?? this.fehler();
     // „Eingabe“ meint sonst die Werbespots.
     return fehler === 'Eingabe' && this.abschnitt() === 'filmplakat'
       ? 'filmplakatUngueltig'
       : fehler;
   });
+  protected readonly feldfehler = computed<Partial<Record<Feld, string>>>(() => {
+    const fehler = this.angezeigt();
+    const feld = fehler && FELD[fehler];
+    return feld
+      ? { [feld]: FILM_BEARBEITEN_FEHLER[fehler as keyof typeof FILM_BEARBEITEN_FEHLER] }
+      : {};
+  });
+  protected readonly uebrigerFehler = computed(() => {
+    const fehler = this.angezeigt();
+    return fehler && FELD[fehler] ? undefined : fehler;
+  });
+  /** Je Werbespot, in der Reihenfolge der Zeilen. */
+  protected readonly spotfehler = signal<readonly Spotfehler[]>([]);
+  private readonly fokussiereFehler = fehlerfokus();
   private readonly dialog = viewChild.required(Dialog);
 
   protected readonly angaben = new FormGroup({
@@ -112,8 +146,17 @@ export class FilmBearbeitenDialog {
     spots: new FormArray<ReturnType<typeof werbespot>>([]),
   });
 
+  constructor() {
+    effect(() => {
+      if (this.fehler()) {
+        this.fokussiereFehler();
+      }
+    });
+  }
+
   oeffnen(film: FilmAuswahl): void {
     this.film.set(film);
+    this.spotfehler.set([]);
     this.eingabefehler.set(undefined);
     this.angaben.setValue({
       titel: film.titel,
@@ -144,6 +187,8 @@ export class FilmBearbeitenDialog {
 
   protected spotEntfernen(index: number): void {
     this.werbung.controls.spots.removeAt(index);
+    // Die Texte gehören zu den bisherigen Zeilen.
+    this.spotfehler.set([]);
   }
 
   protected angabenSpeichern(): void {
@@ -180,18 +225,38 @@ export class FilmBearbeitenDialog {
       titel: titel.trim(),
       sekunden: (minuten ?? 0) * 60 + (sekunden ?? 0),
     }));
-    const gueltig = spots.every((s) => s.titel && Number.isInteger(s.sekunden) && s.sekunden > 0);
-    this.beginne('werbung', gueltig ? undefined : 'Eingabe', () =>
-      this.werbungZuordnen.emit(spots.map((s) => ({ titel: s.titel, dauer: `PT${s.sekunden}S` }))),
-    );
+    this.beginne('werbung', undefined, () => {
+      const fehler = spots.map(pruefeSpot);
+      this.spotfehler.set(fehler);
+      if (fehler.some((f) => f.titel || f.dauer)) {
+        this.fokussiereFehler();
+      } else {
+        this.werbungZuordnen.emit(
+          spots.map((s) => ({ titel: s.titel, dauer: `PT${s.sekunden}S` })),
+        );
+      }
+    });
   }
 
   private beginne(abschnitt: Abschnitt, fehler: Fehlerart | undefined, senden: () => void): void {
     this.abgesendet.emit();
     this.abschnitt.set(abschnitt);
     this.eingabefehler.set(fehler);
-    if (!fehler) {
+    this.spotfehler.set([]);
+    if (fehler) {
+      this.fokussiereFehler();
+    } else {
       senden();
     }
   }
+}
+
+function pruefeSpot({ titel, sekunden }: { titel: string; sekunden: number }): Spotfehler {
+  return {
+    titel: titel ? undefined : FILM_BEARBEITEN_FEHLER.WerbespotTitelFehlt,
+    dauer:
+      Number.isInteger(sekunden) && sekunden > 0
+        ? undefined
+        : FILM_BEARBEITEN_FEHLER.WerbespotDauerFehlt,
+  };
 }

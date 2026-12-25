@@ -15,6 +15,8 @@ export const FILM_BEARBEITEN_FEHLER = {
   filmplakatUngueltig:
     'Die Adresse des Filmplakats muss vollständig sein und mit https:// beginnen.',
   verleihvorgabeFehlt: 'Gib die Verleihvorgabe ein.',
+  WerbespotTitelFehlt: 'Gib den Titel ein.',
+  WerbespotDauerFehlt: 'Mindestens 1 Sekunde.',
   Eingabe: 'Jeder Werbespot braucht einen Titel und eine Dauer von mindestens 1 Sekunde.',
   technisch: 'Die Änderung konnte nicht gespeichert werden. Deine Eingaben bleiben erhalten.',
 } as const;
