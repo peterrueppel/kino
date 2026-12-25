@@ -47,7 +47,12 @@ When('der Kinoadmin die Kinowoche ab {string} abrechnet', async ({ page }, ab: s
   await oeffneAls(page, 'kinoadmin', '/abrechnung/wochenabrechnung');
   await page.getByLabel('Erster Tag der Kinowoche').fill(isoTag(ab));
   await page.getByRole('button', { name: 'Abrechnen', exact: true }).click();
-  await page.getByRole('button', { name: 'Verbindlich abrechnen' }).click();
+  // Einen falschen Tag lehnt die Seite schon vor der Rückfrage ab.
+  const bestaetigen = page.getByRole('button', { name: 'Verbindlich abrechnen' });
+  await expect(bestaetigen.or(page.locator('mat-error'))).toBeVisible();
+  if (await bestaetigen.isVisible()) {
+    await bestaetigen.click();
+  }
 });
 
 Then(

@@ -38,7 +38,7 @@ describe('Seite Auslastung', () => {
     await seite.fuelle('Bis', '2027-01-13');
     await seite.klicke('Anzeigen');
     expect(auslastungAnzeigen).toHaveBeenLastCalledWith('2027-01-07', '2027-01-13');
-    expect(seite.text).toContain('Pulp Fiction 08.01.2027, 20:0021513,3 %22,00 €');
+    expect(seite.text).toMatch(/Pulp Fiction 08\.01\.2027, 20:00 ?2 ?15 ?13,3 % ?22,00 €/);
     expect(seite.text).toContain('Heat Abgesetzt');
     expect(seite.text).not.toContain('Pulp Fiction Abgesetzt');
   });
@@ -54,6 +54,23 @@ describe('Seite Auslastung', () => {
     expect(seite.fokus).toBe('Von');
     expect(auslastungAnzeigen).not.toHaveBeenCalled();
   });
+
+  it('ohne Tag verschwinden die Zahlen des vorigen Zeitraums', async () => {
+    auslastungAnzeigen.mockResolvedValueOnce([]);
+    const seite = await Seite.oeffne(AuslastungPage, providers);
+    expect(seite.text).toContain('In diesem Zeitraum gibt es keine Vorstellungen.');
+    await seite.fuelle('Bis', '');
+    await seite.klicke('Anzeigen');
+    expect(seite.text).not.toContain('In diesem Zeitraum');
+  });
+
+  it('lädt nach einem technischen Fehler erneut', async () => {
+    auslastungAnzeigen.mockRejectedValueOnce(new Error('Netz weg')).mockResolvedValueOnce([]);
+    const seite = await Seite.oeffne(AuslastungPage, providers);
+    expect(seite.text).toContain('Die Auslastung konnte nicht geladen werden.');
+    await seite.klicke('Erneut versuchen');
+    expect(seite.text).toContain('In diesem Zeitraum gibt es keine Vorstellungen.');
+  });
 });
 
 describe('Seite Wochenabrechnung', () => {
@@ -65,11 +82,15 @@ describe('Seite Wochenabrechnung', () => {
     await seite.fuelle('Erster Tag der Kinowoche', '2027-01-07');
     await seite.klicke('Abrechnen');
     expect(wochenabrechnungErstellen).not.toHaveBeenCalled();
+    expect(seite.text).toContain('Die Kinowoche vom 07.01. bis 13.01.2027 wird abgerechnet.');
+    expect(seite.text).toContain('Spätere Rückgaben aus schon abgerechneten Kinowochen');
     await seite.klicke('Verbindlich abrechnen');
     return seite;
   }
 
+  afterEach(() => vi.useRealTimers());
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-14T08:00:00Z') });
     wochenabrechnungErstellen.mockReset().mockResolvedValue('w-1');
   });
 
@@ -88,5 +109,24 @@ describe('Seite Wochenabrechnung', () => {
     const seite = await rechneAb();
     expect(seite.fehlerAm('Erster Tag der Kinowoche')).toContain(text);
     expect(seite.fokus).toBe('Erster Tag der Kinowoche');
+  });
+
+  it.each([
+    ['', 'Wähle den ersten Tag der Kinowoche.'],
+    ['2027-01-06', 'Eine Kinowoche beginnt am Donnerstag.'],
+    ['2027-01-14', 'Diese Kinowoche ist noch nicht zu Ende.'],
+  ])('ohne Rückfrage abgelehnt: „%s“', async (tag, text) => {
+    const seite = await Seite.oeffne(WochenabrechnungPage, providers);
+    await seite.fuelle('Erster Tag der Kinowoche', tag);
+    await seite.klicke('Abrechnen');
+    expect(seite.fehlerAm('Erster Tag der Kinowoche')).toContain(text);
+    expect(seite.fokus).toBe('Erster Tag der Kinowoche');
+    expect(seite.element.querySelector('dialog[open]')).toBeNull();
+  });
+
+  it('behauptet nach einem Netzfehler nicht, es sei nichts abgerechnet', async () => {
+    wochenabrechnungErstellen.mockRejectedValue(new Error('Netz weg'));
+    const seite = await rechneAb();
+    expect(seite.text).toContain('Es ist unklar, ob die Kinowoche abgerechnet wurde.');
   });
 });

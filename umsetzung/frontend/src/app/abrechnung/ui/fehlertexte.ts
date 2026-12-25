@@ -12,5 +12,5 @@ export const ABRECHNUNG_FEHLER = {
   KinowocheBereitsAbgerechnet: 'Diese Kinowoche ist schon abgerechnet.',
   Eingabe: 'Wähle den ersten Tag der Kinowoche.',
   technisch:
-    'Die Wochenabrechnung ist gescheitert, es wurde nichts übergeben. Versuche es noch einmal.',
+    'Es ist unklar, ob die Kinowoche abgerechnet wurde. Versuche es noch einmal. Steht dann „schon abgerechnet“, hat es geklappt.',
 } as const;

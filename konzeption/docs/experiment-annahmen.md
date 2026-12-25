@@ -67,7 +67,7 @@
 |---|---|---|
 | V1 | bestätigt | 2026-12-25/E69 |
 | V4 | nur für den jetzigen Stand, künftig wieder ein Commit je Operation | 2026-12-25/E69 |
-| V2, V3 | Tagesübersicht der Kasse umgesetzt und freigegeben, übrige Seiten offen | 2026-12-25/E71, E72, E75 bis E78, E81 |
+| V2, V3 | nachgeholt: Die Übersichten aller fünf Kontexte sind freigegeben | 2026-12-25/E71, E72, E75 bis E78, E81, E129 bis E139 |
 | M1 bis M4 | bestätigt | 2026-12-25/E70 |
 | F1, F3, F4, F6, F10 | bestätigt | 2026-12-25/E82 |
 | F5 | vorerst bestätigt, mit einem echten Bezahlsystem neu entwerfen | 2026-12-25/E83 |

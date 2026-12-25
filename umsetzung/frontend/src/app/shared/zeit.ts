@@ -61,6 +61,13 @@ export function formatiereTag(tag: Tag): string {
   return tag.split('-').reverse().join('.');
 }
 
+/** 07.01. bis 13.01.2027, über den Jahreswechsel 31.12.2026 bis 06.01.2027 */
+export function formatiereZeitraum(von: Tag, bis: Tag): string {
+  const beginn = formatiereTag(von);
+  const gleichesJahr = von.slice(0, 4) === bis.slice(0, 4);
+  return `${gleichesJahr ? beginn.slice(0, 6) : beginn} bis ${formatiereTag(bis)}`;
+}
+
 /** Freitag, 08.01.2027 */
 export function formatiereTagLang(tag: Tag): string {
   return TAG_LANG.format(new Date(tag));

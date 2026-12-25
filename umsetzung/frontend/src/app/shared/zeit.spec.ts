@@ -1,4 +1,12 @@
-import { formatiereTagLang, kinowocheVon, plusTage, tagVon, uhrzeitVon, zeitpunkt } from './zeit';
+import {
+  formatiereTagLang,
+  formatiereZeitraum,
+  kinowocheVon,
+  plusTage,
+  tagVon,
+  uhrzeitVon,
+  zeitpunkt,
+} from './zeit';
 
 describe('Zeit in der Ortszeit des Kinos', () => {
   it.each([
@@ -22,5 +30,7 @@ describe('Zeit in der Ortszeit des Kinos', () => {
   it('rechnet und formatiert Tage', () => {
     expect(plusTage('2027-02-28', 1)).toBe('2027-03-01');
     expect(formatiereTagLang('2027-01-08')).toBe('Freitag, 08.01.2027');
+    expect(formatiereZeitraum('2027-01-07', '2027-01-13')).toBe('07.01. bis 13.01.2027');
+    expect(formatiereZeitraum('2026-12-31', '2027-01-06')).toBe('31.12.2026 bis 06.01.2027');
   });
 });

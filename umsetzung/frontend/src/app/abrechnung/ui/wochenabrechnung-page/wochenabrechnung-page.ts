@@ -15,7 +15,14 @@ import { Dialog } from '../../../shared/ui/dialog';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
 import { fehlerfokus, Feldfehler } from '../../../shared/ui/feldfehler';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
-import { formatiereTag, heute, kinowocheVon, plusTage } from '../../../shared/zeit';
+import {
+  formatiereTag,
+  formatiereZeitraum,
+  heute,
+  kinowocheVon,
+  plusTage,
+  Tag,
+} from '../../../shared/zeit';
 import { WocheAbrechnenFacade } from '../../application/woche-abrechnen.facade';
 import { ABRECHNUNG_FEHLER } from '../fehlertexte';
 
@@ -59,9 +66,10 @@ import { ABRECHNUNG_FEHLER } from '../fehlertexte';
       </form>
       <app-dialog titel="Kinowoche abrechnen" [laedt]="facade.abrechnen.laedt()">
         <p>
-          Die Kinowoche ab {{ tag(ersterTag()) }} wird abgerechnet. Das geht nur einmal und lässt
-          sich nicht zurücknehmen.
+          Die Kinowoche vom {{ zeitraum() }} wird abgerechnet. Das geht nur einmal und lässt sich
+          nicht zurücknehmen.
         </p>
+        <p>Spätere Rückgaben aus schon abgerechneten Kinowochen werden dabei abgezogen.</p>
         <div class="aktionen">
           <button
             matButton="filled"
@@ -88,16 +96,19 @@ import { ABRECHNUNG_FEHLER } from '../fehlertexte';
 export class WochenabrechnungPage {
   protected readonly facade = inject(WocheAbrechnenFacade);
   protected readonly texte = ABRECHNUNG_FEHLER;
-  protected readonly tag = formatiereTag;
   protected readonly eingabe = new FormControl(plusTage(kinowocheVon(heute()), -7), {
     nonNullable: true,
   });
   /** Kinowoche, die nach der Rückfrage abgerechnet wird. */
   protected readonly ersterTag = signal(this.eingabe.value);
-  private readonly tagFehlt = signal(false);
+  protected readonly zeitraum = computed(() =>
+    formatiereZeitraum(this.ersterTag(), plusTage(this.ersterTag(), 6)),
+  );
+  /** Schon vor der Rückfrage erkannt. */
+  private readonly eingabeFehler = signal<keyof typeof ABRECHNUNG_FEHLER | undefined>(undefined);
   /** Jeder fachliche Fehler liegt am gewählten Tag. */
   protected readonly tagFehler = computed(() => {
-    const fehler = this.tagFehlt() ? 'Eingabe' : this.facade.abrechnen.fehler();
+    const fehler = this.eingabeFehler() ?? this.facade.abrechnen.fehler();
     return fehler && fehler !== 'technisch'
       ? ABRECHNUNG_FEHLER[fehler as keyof typeof ABRECHNUNG_FEHLER]
       : undefined;
@@ -110,8 +121,8 @@ export class WochenabrechnungPage {
     const ersterTag = this.eingabe.value;
     this.facade.abrechnen.fehlerVerwerfen();
     this.meldung.set('');
-    this.tagFehlt.set(!ersterTag);
-    if (this.tagFehlt()) {
+    this.eingabeFehler.set(pruefe(ersterTag));
+    if (this.eingabeFehler()) {
       this.fokussiereFehler();
     } else {
       this.ersterTag.set(ersterTag);
@@ -127,4 +138,15 @@ export class WochenabrechnungPage {
     this.dialog().schliessen();
     this.fokussiereFehler();
   }
+}
+
+/** Erspart nur die Rückfrage. Durchgesetzt werden INV-1 und INV-2 im Backend. */
+function pruefe(ersterTag: Tag): keyof typeof ABRECHNUNG_FEHLER | undefined {
+  if (!ersterTag) {
+    return 'Eingabe';
+  }
+  if (kinowocheVon(ersterTag) !== ersterTag) {
+    return 'KinowocheBeginntNichtAmDonnerstag';
+  }
+  return heute() < plusTage(ersterTag, 7) ? 'KinowocheNichtBeendet' : undefined;
 }
