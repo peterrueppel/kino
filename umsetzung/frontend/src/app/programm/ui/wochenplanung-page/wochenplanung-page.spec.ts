@@ -58,6 +58,8 @@ describe('Seite Wochenplanung', () => {
   beforeEach(() => {
     Object.values(port).forEach((m) => m.mockReset());
     port.wochenplanungAnzeigen.mockResolvedValue(entwurf);
+    port.vorstellungPlanen.mockResolvedValue('v-1');
+    port.zusatzvorstellungPlanen.mockResolvedValue('v-2');
     port.filmeZurPlanungAnzeigen.mockResolvedValue([film]);
     port.saeleZurPlanungAnzeigen.mockResolvedValue([
       { saalId: 's-1', name: 'Saal 1', platzanzahl: 200 },
@@ -132,17 +134,28 @@ describe('Seite Wochenplanung', () => {
   it('plant eine Filmvorstellung in der Ortszeit des Kinos', async () => {
     const seite = await oeffne();
     await seite.klicke('Vorstellung planen');
+    await seite.fuelle('Tag', '');
+    await seite.klicke('Planen');
+    expect(seite.fehlerAm('Film')).toBe('Eine Filmvorstellung braucht einen Film.');
+    expect(seite.fehlerAm('Tag')).toBe('Wähle einen Tag.');
+    expect(seite.fehlerAm('Uhrzeit')).toBeUndefined();
+    expect(seite.fehlerAm('Saal')).toBe('Wähle einen Saal.');
+    expect(seite.fehlerAm('Kartenpreis in Euro')).toBe('Gib den Kartenpreis an.');
+    expect(seite.fokus).toBe('Film');
     await seite.fuelle('Tag', '2027-01-08');
     await seite.fuelle('Saal', 's-1');
     await seite.fuelle('Kartenpreis in Euro', '11,00');
-    await seite.klicke('Planen');
-    expect(seite.text).toContain('Eine Filmvorstellung braucht einen Film.');
     expect(port.vorstellungPlanen).not.toHaveBeenCalled();
 
     await seite.fuelle('Film', 'f-1');
     port.vorstellungPlanen.mockRejectedValueOnce(problem('programm:saal-belegt'));
     await seite.klicke('Planen');
-    expect(seite.text).toContain('Der Saal ist zu dieser Zeit belegt.');
+    expect(seite.fehlerAm('Saal')).toContain('Der Saal ist zu dieser Zeit belegt.');
+    expect(seite.fokus).toBe('Saal');
+    port.vorstellungPlanen.mockRejectedValueOnce(problem('programm:kartenpreis-unzulaessig'));
+    await seite.klicke('Planen');
+    expect(seite.fehlerAm('Saal')).toBeUndefined();
+    expect(seite.text).toContain('Geschlossene Veranstaltungen haben keinen Kartenpreis.');
     await seite.klicke('Planen');
     expect(port.vorstellungPlanen).toHaveBeenLastCalledWith('w-1', {
       art: 'FILMVORSTELLUNG',
@@ -152,6 +165,7 @@ describe('Seite Wochenplanung', () => {
       kartenpreis: { betrag: '11.00', waehrung: 'EUR' },
     });
     expect(seite.text).toContain('Die Vorstellung ist geplant.');
+    expect(seite.hervorgehoben).toEqual(['Pulp Fiction']);
   });
 
   it('eine Firmenveranstaltung hat Titel und Dauer, aber keinen Kartenpreis', async () => {
@@ -159,6 +173,10 @@ describe('Seite Wochenplanung', () => {
     await seite.klicke('Vorstellung planen');
     await seite.fuelle('Art', 'FIRMENVERANSTALTUNG');
     expect(seite.text).not.toContain('Kartenpreis in Euro');
+    await seite.fuelle('Saal', 's-1');
+    await seite.klicke('Planen');
+    expect(seite.fehlerAm('Eigener Titel')).toBe('Gib einen Titel an oder wähle einen Film.');
+    expect(seite.fehlerAm('Dauer in Minuten')).toBe('Gib die Dauer in ganzen Minuten an.');
     await seite.fuelle('Eigener Titel', 'Sommerfest');
     await seite.fuelle('Dauer in Minuten', '90');
     await seite.fuelle('Saal', 's-1');
@@ -200,6 +218,7 @@ describe('Seite Wochenplanung', () => {
     await seite.klicke(`${zeile} absetzen`);
     await seite.klicke('Verbindlich absetzen');
     expect(port.vorstellungAbsetzen).toHaveBeenCalledWith('w-1', 'v-1');
+    expect(seite.hervorgehoben).toHaveLength(1);
 
     await seite.klicke('Zusatzvorstellung planen');
     await seite.fuelle('Film', 'f-1');

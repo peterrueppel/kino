@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   input,
   output,
   signal,
@@ -10,13 +11,14 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 
 import { leseEuro } from '../../../shared/geld';
 import { Dialog } from '../../../shared/ui/dialog';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
+import { fehlerfokus, Feldfehler } from '../../../shared/ui/feldfehler';
 import { Fehlerart } from '../../../shared/vorgang';
 import { Tag, zeitpunkt } from '../../../shared/zeit';
 import { VorstellungPlanen } from '../../application/wochenplan-erstellen.port';
@@ -29,13 +31,30 @@ import {
 } from '../../domain/wochenplan';
 import { AUSWAHL_LADEFEHLER, PLANUNG_FEHLER } from '../fehlertexte';
 
+type Feld = 'filmId' | 'titel' | 'dauer' | 'tag' | 'uhrzeit' | 'saalId' | 'kartenpreis';
+type Feldtexte = Partial<Record<Feld, string>>;
+
+/** Feld, an dem ein Fehler des Backends steht. Alle anderen stehen über dem Formular. */
+const FELD: Readonly<Record<string, Feld>> = {
+  FilmUnbekannt: 'filmId',
+  UngueltigeDauer: 'dauer',
+  BeginnAusserhalbDerKinowoche: 'tag',
+  BeginnNichtInDerZukunft: 'tag',
+  SaalUnbekannt: 'saalId',
+  SaalAmTagNichtVerfuegbar: 'saalId',
+  SaalBelegt: 'saalId',
+  KartenpreisFehlt: 'kartenpreis',
+};
+
 /** Dialog für VorstellungPlanen und ZusatzvorstellungPlanen. Er zeigt nur Angaben, die zur Art passen. */
 @Component({
   selector: 'app-vorstellung-planen-dialog',
   imports: [
     Dialog,
     Fehlermeldung,
+    Feldfehler,
     MatButton,
+    MatError,
     MatFormField,
     MatInput,
     MatLabel,
@@ -54,7 +73,7 @@ import { AUSWAHL_LADEFEHLER, PLANUNG_FEHLER } from '../fehlertexte';
         (erneut)="erneutLaden.emit(form.controls.tag.value)"
       />
       <form class="formular" [formGroup]="form" (ngSubmit)="absenden()">
-        <app-fehlermeldung [fehler]="eingabefehler() ?? fehler()" [texte]="texte" />
+        <app-fehlermeldung [fehler]="uebrigerFehler()" [texte]="texte" />
         <mat-form-field>
           <mat-label>Art</mat-label>
           <select matNativeControl formControlName="art">
@@ -65,7 +84,7 @@ import { AUSWAHL_LADEFEHLER, PLANUNG_FEHLER } from '../fehlertexte';
         </mat-form-field>
         <mat-form-field>
           <mat-label>Film</mat-label>
-          <select matNativeControl formControlName="filmId">
+          <select matNativeControl formControlName="filmId" [appFeldfehler]="feldfehler().filmId">
             <option value="">
               {{ art() === 'FILMVORSTELLUNG' ? 'Bitte wählen' : 'Kein Film, eigener Titel' }}
             </option>
@@ -73,6 +92,7 @@ import { AUSWAHL_LADEFEHLER, PLANUNG_FEHLER } from '../fehlertexte';
               <option [value]="film.filmId">{{ film.titel }}</option>
             }
           </select>
+          <mat-error>{{ feldfehler().filmId }}</mat-error>
         </mat-form-field>
         @if (filme()?.length === 0) {
           <p class="hilfe">
@@ -83,11 +103,24 @@ import { AUSWAHL_LADEFEHLER, PLANUNG_FEHLER } from '../fehlertexte';
           <div class="paar">
             <mat-form-field>
               <mat-label>Eigener Titel</mat-label>
-              <input matInput type="text" autocomplete="off" formControlName="titel" />
+              <input
+                matInput
+                type="text"
+                autocomplete="off"
+                formControlName="titel"
+                [appFeldfehler]="feldfehler().titel"
+              />
+              <mat-error>{{ feldfehler().titel }}</mat-error>
             </mat-form-field>
             <mat-form-field>
               <mat-label>Dauer in Minuten</mat-label>
-              <input matInput type="number" formControlName="dauer" />
+              <input
+                matInput
+                type="number"
+                formControlName="dauer"
+                [appFeldfehler]="feldfehler().dauer"
+              />
+              <mat-error>{{ feldfehler().dauer }}</mat-error>
             </mat-form-field>
           </div>
         }
@@ -99,22 +132,31 @@ import { AUSWAHL_LADEFEHLER, PLANUNG_FEHLER } from '../fehlertexte';
               matInput
               type="date"
               formControlName="tag"
+              [appFeldfehler]="feldfehler().tag"
               (change)="tagGewaehlt.emit(tagFeld.value)"
             />
+            <mat-error>{{ feldfehler().tag }}</mat-error>
           </mat-form-field>
           <mat-form-field>
             <mat-label>Uhrzeit</mat-label>
-            <input matInput type="time" formControlName="uhrzeit" />
+            <input
+              matInput
+              type="time"
+              formControlName="uhrzeit"
+              [appFeldfehler]="feldfehler().uhrzeit"
+            />
+            <mat-error>{{ feldfehler().uhrzeit }}</mat-error>
           </mat-form-field>
         </div>
         <mat-form-field>
           <mat-label>Saal</mat-label>
-          <select matNativeControl formControlName="saalId">
+          <select matNativeControl formControlName="saalId" [appFeldfehler]="feldfehler().saalId">
             <option value="">Bitte wählen</option>
             @for (saal of saele(); track saal.saalId) {
               <option [value]="saal.saalId">{{ saal.name }} ({{ saal.platzanzahl }} Plätze)</option>
             }
           </select>
+          <mat-error>{{ feldfehler().saalId }}</mat-error>
         </mat-form-field>
         @if (mitPreis()) {
           <mat-form-field>
@@ -125,7 +167,9 @@ import { AUSWAHL_LADEFEHLER, PLANUNG_FEHLER } from '../fehlertexte';
               inputmode="decimal"
               autocomplete="off"
               formControlName="kartenpreis"
+              [appFeldfehler]="feldfehler().kartenpreis"
             />
+            <mat-error>{{ feldfehler().kartenpreis }}</mat-error>
           </mat-form-field>
         }
         <div class="aktionen">
@@ -155,11 +199,25 @@ export class VorstellungPlanenDialog {
   /** Filme und Säle zum gewählten Tag noch einmal laden. */
   readonly erneutLaden = output<Tag>();
   readonly planen = output<VorstellungPlanen>();
+  /** Jedes Absenden, ein alter Fehler gilt dann nicht mehr. */
+  readonly abgesendet = output<void>();
 
   protected readonly texte = PLANUNG_FEHLER;
   protected readonly ladefehler = AUSWAHL_LADEFEHLER;
   protected readonly arten = Object.entries(VERANSTALTUNGSARTEN);
-  protected readonly eingabefehler = signal<Fehlerart | undefined>(undefined);
+  private readonly eingabefehler = signal<Feldtexte>({});
+  protected readonly feldfehler = computed<Feldtexte>(() => {
+    const fehler = this.fehler();
+    const feld = fehler && FELD[fehler];
+    return feld
+      ? { [feld]: PLANUNG_FEHLER[fehler as keyof typeof PLANUNG_FEHLER] }
+      : this.eingabefehler();
+  });
+  protected readonly uebrigerFehler = computed(() => {
+    const fehler = this.fehler();
+    return fehler && FELD[fehler] ? undefined : fehler;
+  });
+  private readonly fokussiereFehler = fehlerfokus();
   private readonly dialog = viewChild.required(Dialog);
 
   protected readonly form = new FormGroup({
@@ -181,8 +239,16 @@ export class VorstellungPlanenDialog {
   );
   protected readonly mitPreis = computed(() => istOeffentlich(this.art()));
 
+  constructor() {
+    effect(() => {
+      if (this.fehler()) {
+        this.fokussiereFehler();
+      }
+    });
+  }
+
   oeffnen(tag: Tag): void {
-    this.eingabefehler.set(undefined);
+    this.eingabefehler.set({});
     this.form.reset({ tag });
     this.dialog().oeffnen();
   }
@@ -197,25 +263,30 @@ export class VorstellungPlanenDialog {
     const saalId = this.saele().find((saal) => saal.saalId === w.saalId)?.saalId;
     const film = this.filme()?.find((f) => f.filmId === w.filmId);
     const kartenpreis = this.mitPreis() ? leseEuro(w.kartenpreis) : undefined;
-    if (!w.tag || !w.uhrzeit || !saalId) {
-      this.eingabefehler.set('AngabenFehlen');
-    } else if (!film && (w.art === 'FILMVORSTELLUNG' || !w.titel.trim() || w.dauer === null)) {
-      this.eingabefehler.set('FilmOderTitelFehlt');
-    } else if (w.dauer !== null && !film && !Number.isInteger(w.dauer)) {
-      this.eingabefehler.set('UngueltigeDauer');
-    } else if (this.mitPreis() && !kartenpreis) {
-      this.eingabefehler.set('KartenpreisFehlt');
-    } else {
-      this.eingabefehler.set(undefined);
-      this.planen.emit({
-        art: w.art,
-        saalId,
-        beginn: zeitpunkt(w.tag, w.uhrzeit),
-        ...(film
-          ? { filmId: film.filmId }
-          : { titel: w.titel, dauer: laufzeitAusMinuten(w.dauer ?? 0) }),
-        ...(kartenpreis && { kartenpreis }),
-      });
+    const mitTitel = this.mitTitel();
+    const eingabefehler: Feldtexte = {
+      ...(!film && !mitTitel && { filmId: PLANUNG_FEHLER.FilmFehlt }),
+      ...(mitTitel && !w.titel.trim() && { titel: PLANUNG_FEHLER.TitelFehlt }),
+      ...(mitTitel && !Number.isInteger(w.dauer) && { dauer: PLANUNG_FEHLER.DauerFehlt }),
+      ...(!w.tag && { tag: PLANUNG_FEHLER.TagFehlt }),
+      ...(!w.uhrzeit && { uhrzeit: PLANUNG_FEHLER.UhrzeitFehlt }),
+      ...(!saalId && { saalId: PLANUNG_FEHLER.SaalFehlt }),
+      ...(this.mitPreis() && !kartenpreis && { kartenpreis: PLANUNG_FEHLER.KartenpreisFehlt }),
+    };
+    this.abgesendet.emit();
+    this.eingabefehler.set(eingabefehler);
+    if (Object.keys(eingabefehler).length > 0 || !saalId) {
+      this.fokussiereFehler();
+      return;
     }
+    this.planen.emit({
+      art: w.art,
+      saalId,
+      beginn: zeitpunkt(w.tag, w.uhrzeit),
+      ...(film
+        ? { filmId: film.filmId }
+        : { titel: w.titel, dauer: laufzeitAusMinuten(w.dauer ?? 0) }),
+      ...(kartenpreis && { kartenpreis }),
+    });
   }
 }

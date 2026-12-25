@@ -43,7 +43,7 @@ Im Experiment knapp beschrieben, die laufende Oberfläche dient als Entwurf (`ko
 | `ZusatzvorstellungPlanen` | „Zusatzvorstellung planen“, nur solange Ersatz offen ist | derselbe Dialog wie beim Planen. Lassen sich Filme oder Säle nicht laden, steht das im Dialog mit „Erneut versuchen“ | „Die Zusatzvorstellung ist geplant.“ |
 | `WochenplanAnzeigen` | Seite Wochenplan | Je Tag eine Tabelle, „Kaufen“ in der Zeile. Darüber die Filmplakate der Kinowoche, jeder Film einmal, mit Titel und Altersfreigabe. Fehlt das Bild oder lädt es nicht, steht dort eine Fläche mit dem Titel. Die Kasse hat eine eigene Übersicht in *Kartenverkauf* | |
 
-Die Texte zu allen fachlichen Fehlern stehen in `umsetzung/frontend/src/app/programm/ui/fehlertexte.ts`. Sie erscheinen über dem Formular oder in der Rückfrage.
+Die Texte zu allen fachlichen Fehlern stehen in `umsetzung/frontend/src/app/programm/ui/fehlertexte.ts`. Sie erscheinen am betroffenen Feld, sonst über dem Formular oder in der Rückfrage. Fehlen mehrere Angaben, steht an jedem Feld ein eigener Text, das erste fehlerhafte Feld erhält den Fokus.
 
 ## Gemeinsame Muster
 - **Bedienung:** Alles geht mit Tastatur und mit Berührung. Keine Funktion hängt am Überfahren mit der Maus, Ziele sind mindestens 44 × 44 Pixel.

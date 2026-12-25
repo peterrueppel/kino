@@ -17,7 +17,12 @@ import { Kopfzeile } from '../../../shared/ui/kopfzeile';
 import { formatiereTagLang, tagVon, uhrzeitVon } from '../../../shared/zeit';
 import { WochenplanErstellenFacade } from '../../application/wochenplan-erstellen.facade';
 import { VorstellungPlanen } from '../../application/wochenplan-erstellen.port';
-import { jeTag, PlanungsEintrag, VERANSTALTUNGSARTEN } from '../../domain/wochenplan';
+import {
+  jeTag,
+  PlanungsEintrag,
+  VERANSTALTUNGSARTEN,
+  VorstellungId,
+} from '../../domain/wochenplan';
 import { kinowocheAusAdresse } from '../components/kinowoche-aus-adresse';
 import { KinowocheWahl } from '../components/kinowoche-wahl';
 import { VorstellungPlanenDialog } from '../components/vorstellung-planen-dialog';
@@ -55,6 +60,8 @@ export class WochenplanungPage {
   });
   protected readonly tage = computed(() => jeTag(this.wochenplan()?.eintraege ?? []));
   protected readonly meldung = signal('');
+  /** Gerade geplante oder abgesetzte Vorstellung. */
+  protected readonly hervorgehoben = signal<VorstellungId | undefined>(undefined);
   /** Fehler einer Änderung erscheinen nur dort, wo sie begonnen wurde. */
   protected readonly ort = signal<'seite' | 'planen' | 'rueckfrage'>('seite');
   /** Vorstellung, die abgesetzt werden soll, undefined beim Freigeben. */
@@ -124,13 +131,14 @@ export class WochenplanungPage {
       return;
     }
     const zusatz = wochenplan.status === 'FREIGEGEBEN';
-    const gelungen = zusatz
+    const vorstellungId = zusatz
       ? await this.facade.zusatzvorstellungPlanen(wochenplan.wochenplanId, command)
       : await this.facade.vorstellungPlanen(wochenplan.wochenplanId, command);
-    if (gelungen) {
+    if (vorstellungId) {
       this.gelungen(
         wochenplan.ersterTag,
         zusatz ? 'Die Zusatzvorstellung ist geplant.' : 'Die Vorstellung ist geplant.',
+        vorstellungId,
       );
     }
   }
@@ -165,6 +173,7 @@ export class WochenplanungPage {
       this.gelungen(
         wochenplan.ersterTag,
         absetzung ? 'Die Vorstellung ist abgesetzt.' : 'Der Wochenplan ist freigegeben.',
+        absetzung?.vorstellungId,
       );
     }
   }
@@ -177,18 +186,20 @@ export class WochenplanungPage {
   private beginne(ort: 'seite' | 'planen' | 'rueckfrage'): void {
     this.facade.planAendern.fehlerVerwerfen();
     this.meldung.set('');
+    this.hervorgehoben.set(undefined);
     this.ort.set(ort);
     this.begonnenIn.set(this.kinowoche.ersterTag());
   }
 
   /** Wurde inzwischen geblättert, gehört die Meldung nicht zur angezeigten Kinowoche. */
-  private gelungen(woche: string, meldung: string): void {
+  private gelungen(woche: string, meldung: string, vorstellungId?: VorstellungId): void {
     if (woche !== this.kinowoche.ersterTag()) {
       return;
     }
     this.planenDialog().schliessen();
     this.rueckfrage().schliessen();
     this.meldung.set(meldung);
+    this.hervorgehoben.set(vorstellungId);
     this.laden();
   }
 }

@@ -105,7 +105,7 @@ export class WochenplanErstellenFacade {
     this._angelegterFilm.set(undefined);
   }
 
-  // Die folgenden Commands liefern true, wenn sie gelungen sind.
+  // Die folgenden Commands liefern true oder die neue Kennung, wenn sie gelungen sind.
 
   async filmKorrigieren(filmId: FilmId, command: FilmKorrigieren): Promise<boolean> {
     return !!(await this.filmBearbeiten.ausfuehren(() =>
@@ -146,19 +146,21 @@ export class WochenplanErstellenFacade {
   async vorstellungPlanen(
     wochenplanId: WochenplanId,
     command: VorstellungPlanen,
-  ): Promise<boolean> {
-    return !!(await this.planAendern.ausfuehren(() =>
-      this.port.vorstellungPlanen(wochenplanId, command),
-    ));
+  ): Promise<VorstellungId | undefined> {
+    return (
+      await this.planAendern.ausfuehren(() => this.port.vorstellungPlanen(wochenplanId, command))
+    )?.wert;
   }
 
   async zusatzvorstellungPlanen(
     wochenplanId: WochenplanId,
     command: VorstellungPlanen,
-  ): Promise<boolean> {
-    return !!(await this.planAendern.ausfuehren(() =>
-      this.port.zusatzvorstellungPlanen(wochenplanId, command),
-    ));
+  ): Promise<VorstellungId | undefined> {
+    return (
+      await this.planAendern.ausfuehren(() =>
+        this.port.zusatzvorstellungPlanen(wochenplanId, command),
+      )
+    )?.wert;
   }
 
   async vorstellungEntfernen(

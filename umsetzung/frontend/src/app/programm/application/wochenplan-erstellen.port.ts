@@ -54,11 +54,14 @@ export abstract class WochenplanErstellenPort {
   abstract wochenplanungAnzeigen(tag: Tag): Promise<PlanungsAnsicht>;
 
   abstract wochenplanAnlegen(ersterTag: Tag): Promise<WochenplanId>;
-  abstract vorstellungPlanen(wochenplanId: WochenplanId, command: VorstellungPlanen): Promise<void>;
+  abstract vorstellungPlanen(
+    wochenplanId: WochenplanId,
+    command: VorstellungPlanen,
+  ): Promise<VorstellungId>;
   abstract zusatzvorstellungPlanen(
     wochenplanId: WochenplanId,
     command: VorstellungPlanen,
-  ): Promise<void>;
+  ): Promise<VorstellungId>;
   abstract vorstellungEntfernen(
     wochenplanId: WochenplanId,
     vorstellungId: VorstellungId,

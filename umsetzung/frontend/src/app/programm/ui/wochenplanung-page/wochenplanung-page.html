@@ -79,7 +79,10 @@
           </thead>
           <tbody>
             @for (v of t.eintraege; track v.vorstellungId) {
-              <tr [class.abgesetzt]="v.absetzungsgrund">
+              <tr
+                [class.abgesetzt]="v.absetzungsgrund"
+                [class.neu]="v.vorstellungId === hervorgehoben()"
+              >
                 <th scope="row">{{ v.titel }}</th>
                 <td>{{ arten[v.art] }}</td>
                 <td>{{ v.saalName }}</td>
@@ -131,6 +134,7 @@
     [fehler]="ort() === 'planen' ? aenderungsfehler() : undefined"
     (tagGewaehlt)="saeleLaden($event)"
     (erneutLaden)="auswahlLaden($event)"
+    (abgesendet)="facade.planAendern.fehlerVerwerfen()"
     (planen)="planen($event)"
   />
 

@@ -46,7 +46,12 @@ export const PLANUNG_FEHLER = {
   VorstellungBereitsAbgesetzt: 'Die Vorstellung ist schon abgesetzt.',
   VorstellungBereitsBegonnen:
     'Die Vorstellung hat schon begonnen und kann nicht mehr abgesetzt werden.',
-  AngabenFehlen: 'Gib Tag, Uhrzeit und Saal an.',
+  FilmFehlt: 'Eine Filmvorstellung braucht einen Film.',
+  TitelFehlt: 'Gib einen Titel an oder wähle einen Film.',
+  DauerFehlt: 'Gib die Dauer in ganzen Minuten an.',
+  TagFehlt: 'Wähle einen Tag.',
+  UhrzeitFehlt: 'Gib die Uhrzeit an.',
+  SaalFehlt: 'Wähle einen Saal.',
   technisch: 'Das hat nicht geklappt. Deine Eingaben bleiben erhalten, versuche es noch einmal.',
 } as const;
 

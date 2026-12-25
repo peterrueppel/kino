@@ -86,17 +86,21 @@ export class WochenplanErstellenHttpAdapter extends WochenplanErstellenPort {
     return (await this.api.sende<Angelegt>(PFADE.wochenplan, request)).id;
   }
 
-  async vorstellungPlanen(wochenplanId: WochenplanId, command: VorstellungPlanen): Promise<void> {
+  async vorstellungPlanen(
+    wochenplanId: WochenplanId,
+    command: VorstellungPlanen,
+  ): Promise<VorstellungId> {
     const request: Schemas['VorstellungPlanenRequest'] = command;
-    await this.api.sende(PFADE.planen, request, wochenplanId);
+    return (await this.api.sende<{ result: string }>(PFADE.planen, request, wochenplanId)).result;
   }
 
   async zusatzvorstellungPlanen(
     wochenplanId: WochenplanId,
     command: VorstellungPlanen,
-  ): Promise<void> {
+  ): Promise<VorstellungId> {
     const request: Schemas['ZusatzvorstellungPlanenRequest'] = command;
-    await this.api.sende(PFADE.zusatzPlanen, request, wochenplanId);
+    return (await this.api.sende<{ result: string }>(PFADE.zusatzPlanen, request, wochenplanId))
+      .result;
   }
 
   vorstellungEntfernen(wochenplanId: WochenplanId, vorstellungId: VorstellungId): Promise<void> {
