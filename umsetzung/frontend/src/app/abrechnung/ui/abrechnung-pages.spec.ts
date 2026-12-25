@@ -46,7 +46,13 @@ describe('Seite Auslastung', () => {
   it('ungültiger Zeitraum', async () => {
     auslastungAnzeigen.mockRejectedValueOnce(problem('validation', 400));
     const seite = await Seite.oeffne(AuslastungPage, providers);
-    expect(seite.text).toContain('Das Ende darf nicht vor dem Beginn liegen.');
+    expect(seite.fehlerAm('Bis')).toContain('Das Ende darf nicht vor dem Beginn liegen.');
+    auslastungAnzeigen.mockClear();
+    await seite.fuelle('Von', '');
+    await seite.klicke('Anzeigen');
+    expect(seite.fehlerAm('Von')).toBe('Wähle einen Tag.');
+    expect(seite.fokus).toBe('Von');
+    expect(auslastungAnzeigen).not.toHaveBeenCalled();
   });
 });
 
@@ -79,6 +85,8 @@ describe('Seite Wochenabrechnung', () => {
     ['kinowoche-bereits-abgerechnet', 'Diese Kinowoche ist schon abgerechnet.'],
   ])('%s', async (type, text) => {
     wochenabrechnungErstellen.mockRejectedValue(problem(`abrechnung:${type}`));
-    expect((await rechneAb()).text).toContain(text);
+    const seite = await rechneAb();
+    expect(seite.fehlerAm('Erster Tag der Kinowoche')).toContain(text);
+    expect(seite.fokus).toBe('Erster Tag der Kinowoche');
   });
 });

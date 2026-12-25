@@ -1,10 +1,19 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
 import { formatiereGeld } from '../../../shared/geld';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
+import { fehlerfokus, Feldfehler } from '../../../shared/ui/feldfehler';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
 import {
   formatiereTag,
@@ -20,23 +29,32 @@ import { AUSLASTUNG_FEHLER } from '../fehlertexte';
 /** Verkaufte Kinokarten, Einnahmen und Auslastung je Vorstellung, zuerst für die laufende Kinowoche. */
 @Component({
   selector: 'app-auslastung-page',
-  imports: [Fehlermeldung, Kopfzeile, MatButton, MatFormField, MatInput, MatLabel],
+  imports: [
+    Fehlermeldung,
+    Feldfehler,
+    Kopfzeile,
+    MatButton,
+    MatError,
+    MatFormField,
+    MatInput,
+    MatLabel,
+    ReactiveFormsModule,
+  ],
   providers: [AuswertenFacade],
   template: `
     <app-kopfzeile />
     <main class="seite">
       <div class="kopf"><h1>Auslastung</h1></div>
-      <form
-        class="formular zeile"
-        (submit)="$event.preventDefault(); laden(vonFeld.value, bisFeld.value)"
-      >
+      <form class="formular zeile" (submit)="$event.preventDefault(); laden()">
         <mat-form-field>
           <mat-label>Von</mat-label>
-          <input #vonFeld matInput type="date" required [value]="von" />
+          <input matInput type="date" [formControl]="von" [appFeldfehler]="vonFehler()" />
+          <mat-error>{{ vonFehler() }}</mat-error>
         </mat-form-field>
         <mat-form-field>
           <mat-label>Bis</mat-label>
-          <input #bisFeld matInput type="date" required [value]="bis" />
+          <input matInput type="date" [formControl]="bis" [appFeldfehler]="bisFehler()" />
+          <mat-error>{{ bisFehler() }}</mat-error>
         </mat-form-field>
         <button matButton="filled" type="submit">Anzeigen</button>
       </form>
@@ -45,7 +63,7 @@ import { AUSLASTUNG_FEHLER } from '../fehlertexte';
           <p>Auslastung wird geladen …</p>
         }
       </div>
-      <app-fehlermeldung [fehler]="facade.auslastung.fehler()" [texte]="texte" />
+      <app-fehlermeldung [fehler]="uebrigerFehler()" [texte]="texte" />
       @if (facade.auslastung.daten(); as vorstellungen) {
         @if (vorstellungen.length > 0) {
           <div class="tabelle">
@@ -96,15 +114,35 @@ export class AuslastungPage {
   protected readonly facade = inject(AuswertenFacade);
   protected readonly texte = AUSLASTUNG_FEHLER;
   protected readonly geld = formatiereGeld;
-  protected readonly von = kinowocheVon(heute());
-  protected readonly bis = plusTage(this.von, 6);
+  protected readonly von = new FormControl(kinowocheVon(heute()), { nonNullable: true });
+  protected readonly bis = new FormControl(plusTage(this.von.value, 6), { nonNullable: true });
+  private readonly fehlt = signal<readonly ('von' | 'bis')[]>([]);
+  private readonly fokussiereFehler = fehlerfokus();
+
+  protected readonly vonFehler = computed(() =>
+    this.fehlt().includes('von') ? AUSLASTUNG_FEHLER.TagFehlt : undefined,
+  );
+  protected readonly bisFehler = computed(() => {
+    if (this.fehlt().includes('bis')) {
+      return AUSLASTUNG_FEHLER.TagFehlt;
+    }
+    return this.facade.auslastung.fehler() === 'Eingabe' ? AUSLASTUNG_FEHLER.Eingabe : undefined;
+  });
+  protected readonly uebrigerFehler = computed(() =>
+    this.facade.auslastung.fehler() === 'Eingabe' ? undefined : this.facade.auslastung.fehler(),
+  );
 
   constructor() {
-    afterNextRender(() => this.laden(this.von, this.bis));
+    afterNextRender(() => void this.laden());
   }
 
-  protected laden(von: string, bis: string): void {
-    void this.facade.ladeAuslastungAnzeigen(von, bis);
+  protected async laden(): Promise<void> {
+    const [von, bis] = [this.von.value, this.bis.value];
+    this.fehlt.set([...(von ? [] : ['von' as const]), ...(bis ? [] : ['bis' as const])]);
+    if (von && bis) {
+      await this.facade.ladeAuslastungAnzeigen(von, bis);
+    }
+    this.fokussiereFehler();
   }
 
   protected beginn(zeitpunkt: string): string {

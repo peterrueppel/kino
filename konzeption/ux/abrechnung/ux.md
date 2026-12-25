@@ -23,7 +23,7 @@ status: entwurf
 | `WochenabrechnungErstellen` | „Abrechnen“ | Erster Tag vorbelegt mit der zuletzt beendeten Kinowoche, danach Rückfrage. Spätere Rückgaben früherer Wochen werden ohne Hinweis mit abgezogen | „Die Kinowoche ab 07.01.2027 ist abgerechnet.“ |
 
 ## Zustände und Fehler
-Alle Texte stehen in `umsetzung/frontend/src/app/abrechnung/ui/fehlertexte.ts`. Ohne Vorstellungen zeigt die Auslastung „In diesem Zeitraum gibt es keine Vorstellungen.“
+Alle Texte stehen in `umsetzung/frontend/src/app/abrechnung/ui/fehlertexte.ts`. Sie stehen am betroffenen Datumsfeld, das den Fokus erhält, technische Fehler über dem Formular. Ohne Vorstellungen zeigt die Auslastung „In diesem Zeitraum gibt es keine Vorstellungen.“
 
 ## Offen
 - Es gibt keine Übersicht der schon abgerechneten Kinowochen, das Modell hat dafür keine Abfrage.

@@ -1,5 +1,6 @@
 /** Texte aus konzeption/ux/abrechnung/ux.md. */
 export const AUSLASTUNG_FEHLER = {
+  TagFehlt: 'Wähle einen Tag.',
   Eingabe: 'Der Zeitraum ist ungültig. Das Ende darf nicht vor dem Beginn liegen.',
   technisch: 'Die Auslastung konnte nicht geladen werden.',
 } as const;

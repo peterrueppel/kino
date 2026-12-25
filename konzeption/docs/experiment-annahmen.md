@@ -76,7 +76,10 @@
 | F9 | **geändert und umgesetzt:** Rückgaben nach der Wochenabrechnung erscheinen als Abzug in der nächsten | 2026-12-25/E87 |
 | T8, T9 | **vor dem Merge umsetzen:** Outbox, Anmeldung mit Rollen | 2026-12-25/E88 |
 | T1 bis T7, T10 | für den lokalen Stand bestätigt. Vor echtem Betrieb: T2, T5, T6 | 2026-12-25/E89 |
-| U3, U4, U5, U6 | **ändern:** Uhrzeit der Reservierung vom Backend, Auftragsnummer bis zum Schließen des Tabs merken, Fehler am Feld und geänderte Zeile hervorheben, Einlass auch mit Kamera | 2026-12-25/E90 |
+| U3 | **geändert und umgesetzt:** Bis wann reserviert ist, kommt vom Backend | 2026-12-25/E90, E103 |
+| U4 | **geändert und umgesetzt:** Der Browser merkt sich die Auftragsnummer bis zum Schließen des Tabs, nicht an der Kasse | 2026-12-25/E90, E104, E105 |
+| U5 | **geändert und umgesetzt:** Fehler stehen am Feld, geänderte Zeilen sind hervorgehoben | 2026-12-25/E90, E106, E107 |
+| U6 | **ändern:** Einlass auch mit Kamera | 2026-12-25/E90 |
 | U1, U2, U7 | bestätigt | 2026-12-25/E89 |
 
 Die mit **ändern** und **vor dem Merge umsetzen** markierten Punkte sind noch nicht umgesetzt.

@@ -1,10 +1,19 @@
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
 import { Dialog } from '../../../shared/ui/dialog';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
+import { fehlerfokus, Feldfehler } from '../../../shared/ui/feldfehler';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
 import { formatiereTag, heute, kinowocheVon, plusTage } from '../../../shared/zeit';
 import { WocheAbrechnenFacade } from '../../application/woche-abrechnen.facade';
@@ -13,7 +22,18 @@ import { ABRECHNUNG_FEHLER } from '../fehlertexte';
 /** Kinowoche abrechnen, vorbelegt mit der zuletzt beendeten. */
 @Component({
   selector: 'app-wochenabrechnung-page',
-  imports: [Dialog, Fehlermeldung, Kopfzeile, MatButton, MatFormField, MatInput, MatLabel],
+  imports: [
+    Dialog,
+    Fehlermeldung,
+    Feldfehler,
+    Kopfzeile,
+    MatButton,
+    MatError,
+    MatFormField,
+    MatInput,
+    MatLabel,
+    ReactiveFormsModule,
+  ],
   providers: [WocheAbrechnenFacade],
   template: `
     <app-kopfzeile />
@@ -25,11 +45,15 @@ import { ABRECHNUNG_FEHLER } from '../fehlertexte';
           <p class="meldung">{{ meldung() }}</p>
         }
       </div>
-      <app-fehlermeldung [fehler]="facade.abrechnen.fehler()" [texte]="texte" />
-      <form class="formular zeile" (submit)="$event.preventDefault(); fragen(tagFeld.value)">
+      <app-fehlermeldung
+        [fehler]="tagFehler() ? undefined : facade.abrechnen.fehler()"
+        [texte]="texte"
+      />
+      <form class="formular zeile" (submit)="$event.preventDefault(); fragen()">
         <mat-form-field>
           <mat-label>Erster Tag der Kinowoche</mat-label>
-          <input #tagFeld matInput type="date" required [value]="vorbelegung" />
+          <input matInput type="date" [formControl]="eingabe" [appFeldfehler]="tagFehler()" />
+          <mat-error>{{ tagFehler() }}</mat-error>
         </mat-form-field>
         <button matButton="filled" type="submit">Abrechnen</button>
       </form>
@@ -65,15 +89,31 @@ export class WochenabrechnungPage {
   protected readonly facade = inject(WocheAbrechnenFacade);
   protected readonly texte = ABRECHNUNG_FEHLER;
   protected readonly tag = formatiereTag;
-  protected readonly vorbelegung = plusTage(kinowocheVon(heute()), -7);
-  protected readonly ersterTag = signal(this.vorbelegung);
+  protected readonly eingabe = new FormControl(plusTage(kinowocheVon(heute()), -7), {
+    nonNullable: true,
+  });
+  /** Kinowoche, die nach der Rückfrage abgerechnet wird. */
+  protected readonly ersterTag = signal(this.eingabe.value);
+  private readonly tagFehlt = signal(false);
+  /** Jeder fachliche Fehler liegt am gewählten Tag. */
+  protected readonly tagFehler = computed(() => {
+    const fehler = this.tagFehlt() ? 'Eingabe' : this.facade.abrechnen.fehler();
+    return fehler && fehler !== 'technisch'
+      ? ABRECHNUNG_FEHLER[fehler as keyof typeof ABRECHNUNG_FEHLER]
+      : undefined;
+  });
+  private readonly fokussiereFehler = fehlerfokus();
   protected readonly meldung = signal('');
   protected readonly dialog = viewChild.required(Dialog);
 
-  protected fragen(ersterTag: string): void {
-    if (ersterTag) {
-      this.facade.abrechnen.fehlerVerwerfen();
-      this.meldung.set('');
+  protected fragen(): void {
+    const ersterTag = this.eingabe.value;
+    this.facade.abrechnen.fehlerVerwerfen();
+    this.meldung.set('');
+    this.tagFehlt.set(!ersterTag);
+    if (this.tagFehlt()) {
+      this.fokussiereFehler();
+    } else {
       this.ersterTag.set(ersterTag);
       this.dialog().oeffnen();
     }
@@ -85,5 +125,6 @@ export class WochenabrechnungPage {
     }
     // Fehler stehen auf der Seite, dort lässt sich der Tag ändern.
     this.dialog().schliessen();
+    this.fokussiereFehler();
   }
 }
