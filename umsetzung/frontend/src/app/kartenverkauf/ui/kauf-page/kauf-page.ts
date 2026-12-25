@@ -9,12 +9,13 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { ActivatedRoute } from '@angular/router';
 
 import { formatiereGeld, mal } from '../../../shared/geld';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
+import { fehlerfokus, Feldfehler } from '../../../shared/ui/feldfehler';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
 import { formatiereTagLang, tagVon, uhrzeitVon } from '../../../shared/zeit';
 import { KinokartenKaufenFacade } from '../../application/kinokarten-kaufen.facade';
@@ -51,8 +52,10 @@ interface Reservierung {
   imports: [
     Auftrag,
     Fehlermeldung,
+    Feldfehler,
     Kopfzeile,
     MatButton,
+    MatError,
     MatFormField,
     MatInput,
     MatLabel,
@@ -106,7 +109,18 @@ export class KaufPage {
   protected readonly gesperrt = computed(
     () => this.facade.vorschlag.laedt() || this.facade.kauf.laedt(),
   );
-  protected readonly fehler = computed(() => this.eingabefehler() ?? this.facade.kauf.fehler());
+  private readonly fehler = computed(() => this.eingabefehler() ?? this.facade.kauf.fehler());
+  /** „Eingabe“ heißt beim Bezahlen, dass die E-Mail-Adresse ungültig ist. */
+  protected readonly emailFehler = computed(() => {
+    const fehler = this.fehler();
+    return this.reservierung() && (fehler === 'EmailFehlt' || fehler === 'Eingabe')
+      ? KAUF_FEHLER[fehler]
+      : undefined;
+  });
+  protected readonly uebrigerFehler = computed(() =>
+    this.emailFehler() ? undefined : this.fehler(),
+  );
+  private readonly fokussiereFehler = fehlerfokus();
 
   protected readonly anzahl = new FormControl(2, { nonNullable: true });
   protected readonly zahlung = new FormGroup({
@@ -176,6 +190,7 @@ export class KaufPage {
       this.vertriebsweg === 'ONLINE' && !email.trim() ? 'EmailFehlt' : undefined,
     );
     if (!reservierung || this.eingabefehler()) {
+      this.fokussiereFehler();
       return;
     }
     const auftragsnummer = await this.facade.kaufAbschliessen(this.vorstellungId(), {
@@ -187,6 +202,7 @@ export class KaufPage {
     if (auftragsnummer) {
       this.auftragsnummer.set(auftragsnummer);
     } else {
+      this.fokussiereFehler();
       this.neuWaehlen();
     }
   }

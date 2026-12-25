@@ -75,7 +75,8 @@ describe('Seite Kinokarten kaufen', () => {
     expect(seite.text).not.toContain('Zahlungsart');
 
     await seite.klicke('Jetzt bezahlen');
-    expect(seite.text).toContain('Gib deine E-Mail-Adresse ein.');
+    expect(seite.fehlerAm('E-Mail-Adresse')).toBe('Gib deine E-Mail-Adresse ein.');
+    expect(seite.fokus).toBe('E-Mail-Adresse');
     expect(port.kaufAbschliessen).not.toHaveBeenCalled();
 
     await seite.fuelle('E-Mail-Adresse', 'b@example.org');
@@ -170,6 +171,17 @@ describe('Seite Kinokarten kaufen', () => {
     await seite.klicke('Jetzt bezahlen');
     expect(seite.text).toContain(text);
     expect(seite.text.includes('Kauf abbrechen')).toBe(nochReserviert);
+  });
+
+  it('eine ungültige E-Mail-Adresse steht am Feld', async () => {
+    const seite = await oeffne('ONLINE');
+    port.kaufAbschliessen.mockRejectedValueOnce(problem('validation', 400));
+    await seite.klicke('Reihe 2, Platz 1, frei');
+    await seite.klicke('Weiter zum Bezahlen');
+    await seite.fuelle('E-Mail-Adresse', 'b');
+    await seite.klicke('Jetzt bezahlen');
+    expect(seite.fehlerAm('E-Mail-Adresse')).toBe('Die E-Mail-Adresse ist ungültig.');
+    expect(seite.element.querySelector('[role=alert]')).toBeNull();
   });
 
   it('Abbrechen gibt die Plätze frei', async () => {

@@ -35,6 +35,7 @@ Die Kasse nutzt die beiden letzten Seiten unter eigener Adresse. Dort gibt es zu
 Alle Texte stehen in `umsetzung/frontend/src/app/kartenverkauf/ui/fehlertexte.ts`.
 - `SitzplatzBereitsVergeben`, `ReservierungAbgelaufen` und `VorstellungNichtBuchbar` führen zurück zum neu geladenen Belegungsplan.
 - Nach `ZahlungAbgelehnt` bleiben Reservierung und Eingaben stehen.
+- Eine fehlende oder ungültige E-Mail-Adresse steht am Feld, das den Fokus erhält. Alles andere steht über dem Formular.
 - Fehler bei der Rückgabe stehen in der Rückfrage.
 
 ## Entscheidungen

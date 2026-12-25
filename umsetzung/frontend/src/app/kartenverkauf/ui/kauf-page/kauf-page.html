@@ -29,7 +29,7 @@
       </div>
       <app-auftrag [auftragsnummer]="nummer" [vertriebsweg]="vertriebsweg" />
     } @else {
-      <app-fehlermeldung [fehler]="fehler()" [texte]="kaufFehler" />
+      <app-fehlermeldung [fehler]="uebrigerFehler()" [texte]="kaufFehler" />
       @if (reservierung(); as reservierung) {
         <section class="bezahlen" aria-labelledby="bezahlen">
           <h2 id="bezahlen">Bezahlen</h2>
@@ -62,7 +62,9 @@
                 inputmode="email"
                 autocomplete="email"
                 formControlName="email"
+                [appFeldfehler]="emailFehler()"
               />
+              <mat-error>{{ emailFehler() }}</mat-error>
             </mat-form-field>
             <p class="hilfe">Die Kinokarten schicken wir zusätzlich an diese Adresse.</p>
             <div class="aktionen">
