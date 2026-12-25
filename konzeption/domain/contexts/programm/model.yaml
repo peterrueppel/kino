@@ -406,7 +406,8 @@ readModels:
 queries:
   - name: WochenplanAnzeigen
     description: >
-      Freigegebener Wochenplan der Kinowoche, in die der Tag fällt, nur öffentliche und nicht abgesetzte Vorstellungen.
+      Freigegebener Wochenplan der Kinowoche, in die der Tag fällt, nur öffentliche Vorstellungen,
+      die weder abgesetzt sind noch begonnen haben.
       Ein Entwurf gilt als unbekannt. Heute liefert den aktuellen, heute plus sieben Tage den kommenden Wochenplan.
     params:
       - { name: tag, type: date }

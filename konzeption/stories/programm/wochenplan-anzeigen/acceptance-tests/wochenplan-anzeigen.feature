@@ -33,3 +33,11 @@ Funktionalität: Wochenplan anzeigen
     Und der Wochenplan ab "07.01.2027" ist freigegeben
     Wenn der Kinobesucher den Wochenplan zum "09.01.2027" ansieht
     Dann sieht er zum Film "Pulp Fiction" kein Filmplakat
+
+  Szenario: Begonnene Vorstellungen fehlen
+    Angenommen der Film "Pulp Fiction" ist am "08.01.2027 20:00" in "Saal 1" geplant
+    Und der Film "Pulp Fiction" ist am "09.01.2027 20:00" in "Saal 1" geplant
+    Und der Wochenplan ab "07.01.2027" ist freigegeben
+    Und es ist der "08.01.2027 20:00"
+    Wenn der Kinobesucher den Wochenplan zum "08.01.2027" ansieht
+    Dann sieht er im öffentlichen Wochenplan 1 Vorstellungen

@@ -34,8 +34,8 @@ export function heute(): Tag {
 }
 
 /** Nur für die Anzeige, nach der Uhr des Browsers. Die Regeln prüft das Backend. */
-export function hatBegonnen(beginn: Zeitpunkt): boolean {
-  return Date.parse(beginn) <= Date.now();
+export function hatBegonnen(beginn: Zeitpunkt, jetzt = Date.now()): boolean {
+  return Date.parse(beginn) <= jetzt;
 }
 
 /** Zeitpunkt zu Tag und Uhrzeit in der Ortszeit des Kinos. */

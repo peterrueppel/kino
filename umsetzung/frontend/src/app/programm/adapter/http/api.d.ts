@@ -245,7 +245,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Freigegebener Wochenplan der Kinowoche, in die der Tag fällt, nur öffentliche und nicht abgesetzte Vorstellungen. Ein Entwurf gilt als unbekannt. Heute liefert den aktuellen, heute plus sieben Tage den kommenden Wochenplan. */
+        /** @description Freigegebener Wochenplan der Kinowoche, in die der Tag fällt, nur öffentliche Vorstellungen, die weder abgesetzt sind noch begonnen haben. Ein Entwurf gilt als unbekannt. Heute liefert den aktuellen, heute plus sieben Tage den kommenden Wochenplan. */
         get: operations["wochenplanAnzeigen"];
         put?: never;
         post?: never;

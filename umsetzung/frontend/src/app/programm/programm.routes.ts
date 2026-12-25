@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 
 import { WochenplanAnsehenHttpAdapter } from './adapter/http/wochenplan-ansehen.http-adapter';
 import { WochenplanErstellenHttpAdapter } from './adapter/http/wochenplan-erstellen.http-adapter';
+import { VorstellungsauslastungHttpAdapter } from './adapter/kartenverkauf/vorstellungsauslastung.http-adapter';
+import { VorstellungsauslastungPort } from './application/vorstellungsauslastung.port';
 import { WochenplanAnsehenPort } from './application/wochenplan-ansehen.port';
 import { WochenplanErstellenPort } from './application/wochenplan-erstellen.port';
 import { nurFuerPersonal } from '../shared/anmeldung/zugang';
@@ -12,6 +14,7 @@ export const programmRoutes: Routes = [
     providers: [
       { provide: WochenplanErstellenPort, useClass: WochenplanErstellenHttpAdapter },
       { provide: WochenplanAnsehenPort, useClass: WochenplanAnsehenHttpAdapter },
+      { provide: VorstellungsauslastungPort, useClass: VorstellungsauslastungHttpAdapter },
     ],
     children: [
       {

@@ -1,6 +1,9 @@
-export type FilmId = string & { readonly __brand: 'FilmId' };
+import { Altersfreigabe, formatiereAltersfreigabe } from '../../shared/altersfreigabe';
 
-export type Altersfreigabe = 'FSK0' | 'FSK6' | 'FSK12' | 'FSK16' | 'FSK18';
+export { formatiereAltersfreigabe };
+export type { Altersfreigabe };
+
+export type FilmId = string & { readonly __brand: 'FilmId' };
 
 export const ALTERSFREIGABEN: readonly Altersfreigabe[] = [
   'FSK0',
@@ -88,9 +91,4 @@ export function formatiereDauer(dauer: Dauer): string {
     return `${min} Min.`;
   }
   return min === 0 ? `${sek} Sek.` : `${min} Min. ${sek} Sek.`;
-}
-
-/** FSK16 wird zu „FSK 16“. */
-export function formatiereAltersfreigabe(altersfreigabe: Altersfreigabe): string {
-  return altersfreigabe.replace('FSK', 'FSK ');
 }

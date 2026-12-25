@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
-import { MatButton } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
 
-import { formatiereGeld } from '../../../shared/geld';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
-import { formatiereTagLang, hatBegonnen, uhrzeitVon } from '../../../shared/zeit';
+import { jetztImTakt } from '../../../shared/ui/takt';
+import { Vorstellungstabelle } from '../../../shared/ui/vorstellungstabelle';
+import { formatiereTagLang, hatBegonnen, kinowocheVon, Tag, tagVon } from '../../../shared/zeit';
 import { WochenplanAnsehenFacade } from '../../application/wochenplan-ansehen.facade';
-import { formatiereAltersfreigabe } from '../../domain/film';
 import { filmeIm, jeTag } from '../../domain/wochenplan';
 import { Filmplakate } from '../components/filmplakate';
 import { kinowocheAusAdresse } from '../components/kinowoche-aus-adresse';
@@ -17,7 +15,7 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
 /** Öffentlicher Wochenplan mit dem Weg zum Kauf, für Kinobesucher. */
 @Component({
   selector: 'app-wochenplan-page',
-  imports: [Fehlermeldung, Filmplakate, KinowocheWahl, Kopfzeile, MatButton, RouterLink],
+  imports: [Fehlermeldung, Filmplakate, KinowocheWahl, Kopfzeile, Vorstellungstabelle],
   providers: [WochenplanAnsehenFacade],
   template: `
     <app-kopfzeile bereich="kinobesucher" />
@@ -26,8 +24,9 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
         <h1>Wochenplan</h1>
       </div>
       <app-kinowoche-wahl
-        [ersterTag]="kinowoche.ersterTag()"
-        (gewaehlt)="kinowoche.waehlen($event)"
+        [ersterTag]="ersterTag()"
+        [fruehestens]="laufende()"
+        (gewaehlt)="waehlen($event)"
       />
       <div aria-live="polite">
         @if (facade.wochenplan.laedt()) {
@@ -41,7 +40,7 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
           [fehler]="facade.wochenplan.fehler()"
           [texte]="texte"
           [wiederholbar]="true"
-          (erneut)="facade.ladeWochenplanAnzeigen(kinowoche.ersterTag())"
+          (erneut)="laden()"
         />
       }
       @if (facade.wochenplan.daten()) {
@@ -50,50 +49,21 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
         }
         @for (t of tage(); track t.tag) {
           <h2>{{ tagLang(t.tag) }}</h2>
-          <!-- Die Rollen stehen ausdrücklich da, weil die Zeilen auf dem Handy keine Tabelle mehr sind. -->
-          <div class="tabelle bloecke">
-            <table role="table" [attr.aria-label]="tagLang(t.tag)">
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th role="columnheader" scope="col">Vorstellung</th>
-                  <th role="columnheader" scope="col">Beginn</th>
-                  <th role="columnheader" scope="col">Kinokarten</th>
-                  <th role="columnheader" scope="col">Saal</th>
-                  <th role="columnheader" scope="col">Altersfreigabe</th>
-                  <th role="columnheader" scope="col" class="zahl">Kartenpreis</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                @for (v of t.eintraege; track v.vorstellungId) {
-                  <tr role="row" [class.begonnen]="hatBegonnen(v.beginn)">
-                    <th role="rowheader" scope="row">{{ v.titel }}</th>
-                    <td role="cell">{{ uhrzeit(v.beginn) }}</td>
-                    <td role="cell">
-                      @if (hatBegonnen(v.beginn)) {
-                        Hat begonnen
-                      } @else {
-                        <a
-                          matButton="outlined"
-                          [routerLink]="['/kartenverkauf/vorstellung', v.vorstellungId]"
-                          [attr.aria-label]="
-                            'Kinokarten für ' + v.titel + ' um ' + uhrzeit(v.beginn) + ' Uhr kaufen'
-                          "
-                          >Kaufen</a
-                        >
-                      }
-                    </td>
-                    <td role="cell">{{ v.saalName }}</td>
-                    <td role="cell">
-                      {{ v.altersfreigabe ? altersfreigabe(v.altersfreigabe) : '' }}
-                    </td>
-                    <td role="cell" class="zahl">{{ geld(v.kartenpreis) }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <app-vorstellungstabelle
+            [beschriftung]="tagLang(t.tag)"
+            [vorstellungen]="t.eintraege"
+            [mitAuslastung]="!facade.auslastung.fehler()"
+            aktion="Kaufen"
+            ziel="/kartenverkauf/vorstellung"
+          />
         } @empty {
-          <p class="leer">In dieser Kinowoche gibt es keine öffentlichen Vorstellungen.</p>
+          <p class="leer">
+            @if (ersterTag() === laufende()) {
+              In dieser Kinowoche gibt es keine Vorstellungen mehr.
+            } @else {
+              In dieser Kinowoche gibt es keine öffentlichen Vorstellungen.
+            }
+          </p>
         }
       }
     </main>
@@ -102,21 +72,46 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
 })
 export class WochenplanPage {
   protected readonly facade = inject(WochenplanAnsehenFacade);
-  protected readonly kinowoche = kinowocheAusAdresse();
+  private readonly adresse = kinowocheAusAdresse();
+  private readonly jetzt = jetztImTakt();
 
   protected readonly texte = PLAN_LADEFEHLER;
   protected readonly tagLang = formatiereTagLang;
-  protected readonly uhrzeit = uhrzeitVon;
-  protected readonly hatBegonnen = hatBegonnen;
-  protected readonly geld = formatiereGeld;
-  protected readonly altersfreigabe = formatiereAltersfreigabe;
-  protected readonly tage = computed(() => jeTag(this.facade.wochenplan.daten()?.eintraege ?? []));
 
-  protected readonly filme = computed(() =>
-    filmeIm(this.facade.wochenplan.daten()?.eintraege ?? []),
+  protected readonly laufende = computed(() => kinowocheVon(tagVon(new Date(this.jetzt()))));
+  /** Vergangene Kinowochen sehen Kinobesucher nicht, eine alte Adresse führt zur laufenden. */
+  protected readonly ersterTag = computed(() => {
+    const gewaehlt = this.adresse.ersterTag();
+    return gewaehlt < this.laufende() ? this.laufende() : gewaehlt;
+  });
+
+  /** Was beginnt, verschwindet auch auf der offenen Seite. */
+  private readonly kommende = computed(() =>
+    (this.facade.wochenplan.daten()?.eintraege ?? []).filter(
+      (v) => !hatBegonnen(v.beginn, this.jetzt()),
+    ),
   );
+  protected readonly filme = computed(() => filmeIm(this.kommende()));
+  protected readonly tage = computed(() => {
+    const auslastung = this.facade.auslastung.daten();
+    return jeTag(
+      this.kommende().map((v) => ({
+        ...v,
+        buchbar: true,
+        auslastungProzent: auslastung?.get(v.vorstellungId),
+      })),
+    );
+  });
 
   constructor() {
-    effect(() => void this.facade.ladeWochenplanAnzeigen(this.kinowoche.ersterTag()));
+    effect(() => this.laden());
+  }
+
+  protected laden(): void {
+    void this.facade.ladeWochenplanAnzeigen(this.ersterTag());
+  }
+
+  protected waehlen(tag: Tag): void {
+    this.adresse.waehlen(tag);
   }
 }

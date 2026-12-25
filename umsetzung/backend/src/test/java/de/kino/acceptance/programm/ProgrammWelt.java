@@ -31,7 +31,7 @@ public class ProgrammWelt {
         this.ablauf = ablauf;
         wochenplanErstellen = new WochenplanErstellenService(filme, saele, wochenplaene, plan -> { }, gemeldet::addAll,
                 ablauf.uhr);
-        wochenplanAnsehen = new WochenplanAnsehenService(wochenplaene, saele);
+        wochenplanAnsehen = new WochenplanAnsehenService(wochenplaene, saele, ablauf.uhr);
         saalaenderungen = new SaalaenderungenUebernehmenService(saele, wochenplaene, gemeldet::addAll, ablauf.uhr);
     }
 
