@@ -11,6 +11,7 @@ import {
   Auftragsnummer,
   Belegungsplan,
   KinokarteAnsicht,
+  ReservierungAnsicht,
   ReservierungId,
   Sitzplatz,
   VorstellungId,
@@ -51,10 +52,15 @@ export class KinokartenKaufenHttpAdapter extends KinokartenKaufenPort {
   async sitzplaetzeReservieren(
     vorstellungId: VorstellungId,
     sitzplaetze: readonly Sitzplatz[],
-  ): Promise<ReservierungId> {
+  ): Promise<ReservierungAnsicht> {
     const request: Schemas['SitzplaetzeReservierenRequest'] = { sitzplaetze: [...sitzplaetze] };
-    return (await this.api.sende<{ result: string }>(PFADE.reservieren, request, vorstellungId))
-      .result;
+    return (
+      await this.api.sende<{ result: Schemas['ReservierungAnsicht'] }>(
+        PFADE.reservieren,
+        request,
+        vorstellungId,
+      )
+    ).result;
   }
 
   async kaufAbschliessen(

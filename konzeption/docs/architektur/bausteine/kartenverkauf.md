@@ -16,7 +16,7 @@ classDiagram
             VorstellungenZumVerkaufAnzeigen() list~VorstellungZumVerkauf~
             BelegungsplanAnzeigen() Belegungsplan
             PlaetzeVorschlagen() list~Sitzplatz~
-            SitzplaetzeReservieren() ReservierungId
+            SitzplaetzeReservieren() ReservierungAnsicht
             KaufAbschliessen() Auftragsnummer
             KaufAbbrechen()
             KinokartenAnzeigen() list~KinokarteAnsicht~
@@ -53,7 +53,7 @@ classDiagram
             altersfreigabe : Altersfreigabe [0..1]
             buchbarkeit : Buchbarkeit
             VorstellungUebernehmen()
-            SitzplaetzeReservieren() ReservierungId
+            SitzplaetzeReservieren() ReservierungAnsicht
             KaufAbschliessen() Auftragsnummer
             KaufAbbrechen()
             AbgelaufeneReservierungenAufheben()
@@ -199,7 +199,7 @@ Ausgefüllte Raute: Bestandteil. Gestrichelter Pfeil: nutzt oder verweist über 
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `VorstellungenZumVerkaufAnzeigen` | Query | `tag: date` | `list<VorstellungZumVerkauf>` |  |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `BelegungsplanAnzeigen` | Query | `vorstellungId: VorstellungId` | `Belegungsplan` | `VorstellungUnbekannt` |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `PlaetzeVorschlagen` | Query | `vorstellungId: VorstellungId`, `anzahl: integer` | `list<Sitzplatz>` | `VorstellungUnbekannt` |  |
-| `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `SitzplaetzeReservieren` | Command | `sitzplaetze: list<Sitzplatz>` | `ReservierungId` | `SitzplatzBereitsVergeben`, `SitzplatzUnbekannt`, `UngueltigeAnzahlSitzplaetze`, `VorstellungNichtBuchbar` |  |
+| `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `SitzplaetzeReservieren` | Command | `sitzplaetze: list<Sitzplatz>` | `ReservierungAnsicht` | `SitzplatzBereitsVergeben`, `SitzplatzUnbekannt`, `UngueltigeAnzahlSitzplaetze`, `VorstellungNichtBuchbar` |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `KaufAbschliessen` | Command | `reservierungId: ReservierungId`, `vertriebsweg: Vertriebsweg`, `zahlungsart: Zahlungsart`, `email: EMail (optional)` | `Auftragsnummer` | `ReservierungAbgelaufen`, `VorstellungNichtBuchbar`, `BarzahlungNurAnDerKasse`, `EMailFehlt`, `ZahlungAbgelehnt` |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `KaufAbbrechen` | Command | `reservierungId: ReservierungId` |  |  |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `KinokartenAnzeigen` | Query | `auftragsnummer: Auftragsnummer` | `list<KinokarteAnsicht>` | `AuftragUnbekannt` |  |

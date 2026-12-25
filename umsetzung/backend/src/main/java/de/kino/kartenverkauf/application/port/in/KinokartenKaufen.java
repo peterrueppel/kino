@@ -1,7 +1,6 @@
 package de.kino.kartenverkauf.application.port.in;
 
 import de.kino.kartenverkauf.domain.model.Auftragsnummer;
-import de.kino.kartenverkauf.domain.model.ReservierungId;
 import de.kino.kartenverkauf.domain.model.Sitzplatz;
 import java.util.List;
 
@@ -14,7 +13,7 @@ public interface KinokartenKaufen {
 
     List<Sitzplatz> plaetzeVorschlagen(PlaetzeVorschlagenQuery query);
 
-    ReservierungId sitzplaetzeReservieren(SitzplaetzeReservierenCommand command);
+    ReservierungAnsicht sitzplaetzeReservieren(SitzplaetzeReservierenCommand command);
 
     Auftragsnummer kaufAbschliessen(KaufAbschliessenCommand command);
 

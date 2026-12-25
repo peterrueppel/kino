@@ -69,7 +69,7 @@ public class Vorstellung extends AggregateRoot {
     }
 
     /** Command SitzplaetzeReservieren: beginnt einen Kauf und hält die Plätze 10 Minuten (INV-5). */
-    public ReservierungId sitzplaetzeReservieren(List<Sitzplatz> sitzplaetze, Instant jetzt) {
+    public Reservierung sitzplaetzeReservieren(List<Sitzplatz> sitzplaetze, Instant jetzt) {
         pruefeBuchbar(jetzt);
         pruefeAnzahl(sitzplaetze);
         pruefeImSaalplan(sitzplaetze);
@@ -78,7 +78,7 @@ public class Vorstellung extends AggregateRoot {
                 new Reservierung(ReservierungId.neu(), sitzplaetze, jetzt.plus(GUELTIGKEIT_RESERVIERUNG));
         reservierungen.add(neue);
         registriere(new SitzplaetzeReserviert(id, neue.id(), neue.sitzplaetze(), neue.gueltigBis()));
-        return neue.id();
+        return neue;
     }
 
     /**

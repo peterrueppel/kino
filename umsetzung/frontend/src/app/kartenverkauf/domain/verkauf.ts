@@ -45,6 +45,11 @@ export interface VorstellungZumVerkauf {
   readonly auslastungProzent: number;
 }
 
+export interface ReservierungAnsicht {
+  readonly reservierungId: ReservierungId;
+  readonly gueltigBis: Zeitpunkt;
+}
+
 export interface KinokarteAnsicht {
   readonly kartennummer: Kartennummer;
   readonly vorstellungId: VorstellungId;
@@ -56,8 +61,6 @@ export interface KinokarteAnsicht {
 
 /** Nur zur Benutzerführung, durchgesetzt wird INV-3 im Backend. */
 export const HOECHSTENS_SITZPLAETZE = 10;
-/** Nur zur Anzeige, durchgesetzt wird INV-5 im Backend. */
-export const RESERVIERUNG_MINUTEN = 10;
 
 /** Stufe für die farbliche Darstellung der Auslastung. */
 export type Auslastungsstufe = 'unverkauft' | 'frei' | 'voll' | 'ausgebucht';

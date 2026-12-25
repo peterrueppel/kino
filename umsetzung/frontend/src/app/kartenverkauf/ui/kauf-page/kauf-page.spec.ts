@@ -33,7 +33,10 @@ describe('Seite Kinokarten kaufen', () => {
   beforeEach(() => {
     Object.values(port).forEach((m) => m.mockReset());
     port.belegungsplanAnzeigen.mockResolvedValue(plan);
-    port.sitzplaetzeReservieren.mockResolvedValue('r-1');
+    port.sitzplaetzeReservieren.mockResolvedValue({
+      reservierungId: 'r-1',
+      gueltigBis: '2027-01-04T11:10:00Z',
+    });
     port.kaufAbschliessen.mockResolvedValue('a-1');
     port.kaufAbbrechen.mockResolvedValue();
     port.kinokartenAnzeigen.mockResolvedValue([
@@ -58,6 +61,8 @@ describe('Seite Kinokarten kaufen', () => {
     await seite.klicke('Reihe 2, Platz 2, frei');
     expect(seite.text).toContain('2 ausgewählt, 22,00 €');
     await seite.klicke('Weiter zum Bezahlen');
+    // Die Uhrzeit nennt das Backend, gleich was die Uhr des Browsers zeigt.
+    expect(seite.text).toContain('bis 12:10 Uhr reserviert');
     expect(seite.text).not.toContain('Zahlungsart');
 
     await seite.klicke('Jetzt bezahlen');

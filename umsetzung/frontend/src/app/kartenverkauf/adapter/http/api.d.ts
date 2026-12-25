@@ -206,6 +206,16 @@ export interface components {
         EMail: {
             adresse: string;
         };
+        /** @description Laufende Reservierung für den, der gerade kauft */
+        ReservierungAnsicht: {
+            /** Format: uuid */
+            reservierungId: string;
+            /**
+             * Format: date-time
+             * @description Bis dahin muss der Kauf abgeschlossen sein (INV-5)
+             */
+            gueltigBis: string;
+        };
         KinokarteAnsicht: {
             kartennummer: string;
             /**
@@ -398,15 +408,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description ReservierungId */
+            /** @description ReservierungAnsicht */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        /** Format: uuid */
-                        result: string;
+                        result: components["schemas"]["ReservierungAnsicht"];
                     };
                 };
             };

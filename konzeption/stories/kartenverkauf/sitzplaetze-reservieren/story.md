@@ -5,7 +5,7 @@
 **damit** sie mir niemand wegnimmt, während ich bezahle.
 
 ## Beschreibung
-Die Reservierung beginnt den Kauf. Sie hält die Plätze 10 Minuten.
+Die Reservierung beginnt den Kauf. Sie hält die Plätze 10 Minuten. Der Kinobesucher sieht, bis wann.
 
 ## Regeln
 - INV-1: Ein Sitzplatz ist höchstens einmal vergeben.

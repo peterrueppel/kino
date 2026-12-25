@@ -52,8 +52,9 @@ describe('KinokartenKaufenHttpAdapter', () => {
   it('reserviert, schließt ab, bricht ab und gibt zurück', async () => {
     const sitzplaetze = [{ reihe: '2', nummer: 1 }];
     const reservierung = adapter.sitzplaetzeReservieren('v-1', sitzplaetze);
-    antworte('POST', `${VORSTELLUNG}/sitzplaetze-reservieren`, { sitzplaetze }, { result: 'r-1' });
-    expect(await reservierung).toBe('r-1');
+    const result = { reservierungId: 'r-1', gueltigBis: '2027-01-04T11:10:00Z' };
+    antworte('POST', `${VORSTELLUNG}/sitzplaetze-reservieren`, { sitzplaetze }, { result });
+    expect(await reservierung).toEqual(result);
 
     const basis = { reservierungId: 'r-1', vertriebsweg: 'KASSE', zahlungsart: 'BAR' } as const;
     const ohne = adapter.kaufAbschliessen('v-1', { ...basis, email: undefined });

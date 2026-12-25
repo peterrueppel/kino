@@ -119,7 +119,7 @@ async function verkaufe(vorstellungId, anzahl) {
     .sort((a, b) => Number(b.reihe) - Number(a.reihe) || a.nummer - b.nummer)
     .slice(0, anzahl);
   for (let i = 0; i < sitzplaetze.length; i += JE_KAUF) {
-    const { result: reservierungId } = await sende(`${pfad}/sitzplaetze-reservieren`, {
+    const { result: { reservierungId } } = await sende(`${pfad}/sitzplaetze-reservieren`, {
       sitzplaetze: sitzplaetze.slice(i, i + JE_KAUF),
     });
     await sende(`${pfad}/kauf-abschliessen`, {

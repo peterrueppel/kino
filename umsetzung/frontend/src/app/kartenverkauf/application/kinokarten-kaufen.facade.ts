@@ -6,6 +6,7 @@ import {
   Auftragsnummer,
   Belegungsplan,
   KinokarteAnsicht,
+  ReservierungAnsicht,
   ReservierungId,
   Sitzplatz,
   VorstellungId,
@@ -52,7 +53,7 @@ export class KinokartenKaufenFacade {
   async sitzplaetzeReservieren(
     vorstellungId: VorstellungId,
     sitzplaetze: readonly Sitzplatz[],
-  ): Promise<ReservierungId | undefined> {
+  ): Promise<ReservierungAnsicht | undefined> {
     return (
       await this.kauf.ausfuehren(() => this.port.sitzplaetzeReservieren(vorstellungId, sitzplaetze))
     )?.wert;

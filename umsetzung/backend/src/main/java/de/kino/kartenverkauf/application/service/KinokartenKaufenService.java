@@ -10,6 +10,7 @@ import de.kino.kartenverkauf.application.port.in.KinokartenKaufen;
 import de.kino.kartenverkauf.application.port.in.KinokartenZurueckgebenCommand;
 import de.kino.kartenverkauf.application.port.in.PlaetzeVorschlagenQuery;
 import de.kino.kartenverkauf.application.port.in.PlatzBelegung;
+import de.kino.kartenverkauf.application.port.in.ReservierungAnsicht;
 import de.kino.kartenverkauf.application.port.in.SitzplaetzeReservierenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungZumVerkauf;
 import de.kino.kartenverkauf.application.port.in.VorstellungenZumVerkaufAnzeigenQuery;
@@ -22,7 +23,7 @@ import de.kino.kartenverkauf.domain.model.Auftragsnummer;
 import de.kino.kartenverkauf.domain.model.Buchbarkeit;
 import de.kino.kartenverkauf.domain.model.Erstattung;
 import de.kino.kartenverkauf.domain.model.PlatzStatus;
-import de.kino.kartenverkauf.domain.model.ReservierungId;
+import de.kino.kartenverkauf.domain.model.Reservierung;
 import de.kino.kartenverkauf.domain.model.Sitzplatz;
 import de.kino.kartenverkauf.domain.model.Vorstellung;
 import de.kino.kartenverkauf.domain.model.VorstellungId;
@@ -93,11 +94,11 @@ public class KinokartenKaufenService implements KinokartenKaufen {
 
     @Override
     @Transactional
-    public ReservierungId sitzplaetzeReservieren(SitzplaetzeReservierenCommand command) {
+    public ReservierungAnsicht sitzplaetzeReservieren(SitzplaetzeReservierenCommand command) {
         Vorstellung vorstellung = lade(command.vorstellungId());
-        ReservierungId id = vorstellung.sitzplaetzeReservieren(command.sitzplaetze(), uhr.instant());
+        Reservierung reservierung = vorstellung.sitzplaetzeReservieren(command.sitzplaetze(), uhr.instant());
         speichere(vorstellung);
-        return id;
+        return new ReservierungAnsicht(reservierung.id(), reservierung.gueltigBis());
     }
 
     /** Der Zeitpunkt zu Beginn zählt. Die Sperre verhindert, dass die Reservierung während der Zahlung verloren geht. */

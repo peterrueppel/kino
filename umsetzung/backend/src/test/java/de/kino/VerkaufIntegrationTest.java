@@ -238,7 +238,9 @@ class VerkaufIntegrationTest {
     }
 
     private String reserviere(int... nummern) throws Exception {
-        return http.ergebnis(verkauf + "/sitzplaetze-reservieren", plaetze(nummern));
+        String antwort = http.sende(verkauf + "/sitzplaetze-reservieren", plaetze(nummern)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.gueltigBis").exists()).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(antwort, "$.result.reservierungId");
     }
 
     private String kaufe(String reservierung, String vertriebsweg, String zahlungsart, String email) throws Exception {

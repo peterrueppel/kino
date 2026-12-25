@@ -146,7 +146,7 @@ aggregates:
         description: "Beginnt einen Kauf und hält die gewählten Plätze"
         params:
           - { name: sitzplaetze, type: list<Sitzplatz> }
-        returns: ReservierungId
+        returns: ReservierungAnsicht
         checks: [INV-1, INV-2, INV-3, INV-4, INV-5]
         emits: [SitzplaetzeReserviert]
         failsWith: [SitzplatzBereitsVergeben, SitzplatzUnbekannt, UngueltigeAnzahlSitzplaetze, VorstellungNichtBuchbar]
@@ -246,6 +246,11 @@ readModels:
       - { name: kartenpreis, type: Geldbetrag }
       - { name: buchbar, type: boolean, description: "false, sobald die Vorstellung begonnen hat (INV-4)" }
       - { name: auslastungProzent, type: integer, description: "Verkaufte Plätze an allen Plätzen, ohne Reservierungen. Abgerundet, aber mindestens 1, sobald ein Platz verkauft ist: 0 heißt nichts verkauft, 100 heißt ausgebucht" }
+  - name: ReservierungAnsicht
+    description: "Laufende Reservierung für den, der gerade kauft"
+    attributes:
+      - { name: reservierungId, type: ReservierungId }
+      - { name: gueltigBis, type: datetime, description: "Bis dahin muss der Kauf abgeschlossen sein (INV-5)" }
   - name: KinokarteAnsicht
     attributes:
       - { name: kartennummer, type: Kartennummer }

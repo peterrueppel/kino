@@ -25,7 +25,7 @@ Die Kasse nutzt die beiden letzten Seiten unter eigener Adresse. Dort gibt es zu
 | `VorstellungenZumVerkaufAnzeigen` | Öffnen der Kasse | siehe `vorstellungen-zum-verkauf-anzeigen.md` | |
 | `BelegungsplanAnzeigen` | Öffnen der Seite | Leinwand oben, je Reihe eine Zeile, je Platz ein Knopf „Reihe 2, Platz 1, frei“. Zustände unterscheiden sich auch ohne Farbe | |
 | `PlaetzeVorschlagen` | „Plätze vorschlagen“ mit Anzahl | Vorschlag ersetzt die Auswahl und lässt sich ändern. Solange er lädt, sind Platzwahl und „Weiter zum Bezahlen“ gesperrt | „Es gibt keine 6 freien Plätze nebeneinander.“ Scheitert der Vorschlag technisch, bleibt die Auswahl und eine Meldung steht darüber |
-| `SitzplaetzeReservieren` | „Weiter zum Bezahlen“ | höchstens 10 Plätze wählbar | Gesamtpreis und Uhrzeit, bis zu der reserviert ist |
+| `SitzplaetzeReservieren` | „Weiter zum Bezahlen“ | höchstens 10 Plätze wählbar | Gesamtpreis und Uhrzeit, bis zu der reserviert ist (`ReservierungAnsicht.gueltigBis`) |
 | `KaufAbschliessen` | „Jetzt bezahlen“, an der Kasse „Kauf abschließen“ | online mit E-Mail-Adresse und unbar | Auftragsnummer, Gesamtpreis und Kinokarten mit QR-Code |
 | `KaufAbbrechen` | „Kauf abbrechen“ | ohne Rückfrage | Belegungsplan, Plätze wieder frei |
 | `KinokartenAnzeigen` | nach dem Kauf oder mit der Auftragsnummer | je Kinokarte Titel, Beginn, Platz, QR-Code, Kartennummer, „Drucken“ | |

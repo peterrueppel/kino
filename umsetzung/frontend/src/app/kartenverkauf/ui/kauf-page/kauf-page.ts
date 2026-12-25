@@ -23,7 +23,6 @@ import {
   formatiereSitzplatz,
   HOECHSTENS_SITZPLAETZE,
   istGleich,
-  RESERVIERUNG_MINUTEN,
   ReservierungId,
   Sitzplatz,
   Vertriebsweg,
@@ -157,13 +156,13 @@ export class KaufPage {
   protected async reservieren(): Promise<void> {
     this.facade.vorschlag.fehlerVerwerfen();
     const plaetze = this.auswahl();
-    const id = await this.facade.sitzplaetzeReservieren(this.vorstellungId(), plaetze);
-    if (id) {
+    const reservierung = await this.facade.sitzplaetzeReservieren(this.vorstellungId(), plaetze);
+    if (reservierung) {
       this.zahlung.reset();
       this.reservierung.set({
-        id,
+        id: reservierung.reservierungId,
         plaetze,
-        bis: uhrzeitVon(new Date(Date.now() + RESERVIERUNG_MINUTEN * 60_000)),
+        bis: uhrzeitVon(reservierung.gueltigBis),
       });
     } else {
       this.neuWaehlen();

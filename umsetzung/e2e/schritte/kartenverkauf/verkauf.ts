@@ -180,6 +180,9 @@ Then(
 Then('zeigt der Belegungsplan {int} freie Sitzplätze', async ({ page }, anzahl: number) => {
   await expect(new KaufSeite(page).mitStatus('frei')).toHaveCount(anzahl);
 });
+Then('sind sie bis {string} für ihn reserviert', async ({ page }, bis: string) => {
+  await expect(page.getByText(`bis ${bis.split(' ')[1]} Uhr reserviert`)).toBeVisible();
+});
 Then('ist die Vorstellung nicht mehr buchbar', async ({ page }) => {
   await expect(page.getByText('werden keine Kinokarten mehr verkauft')).toBeVisible();
 });

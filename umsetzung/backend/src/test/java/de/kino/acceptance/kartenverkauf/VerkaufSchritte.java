@@ -16,6 +16,7 @@ import de.kino.kartenverkauf.application.port.in.KinokartenZurueckgebenCommand;
 import de.kino.kartenverkauf.application.port.in.PlaetzeVorschlagenQuery;
 import de.kino.kartenverkauf.application.port.in.PlatzBelegung;
 import de.kino.kartenverkauf.application.port.in.SaalUebernehmenCommand;
+import de.kino.kartenverkauf.application.port.in.ReservierungAnsicht;
 import de.kino.kartenverkauf.application.port.in.SitzplaetzeReservierenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungSchliessenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungUebernehmenCommand;
@@ -29,7 +30,6 @@ import de.kino.kartenverkauf.domain.model.Geldbetrag;
 import de.kino.kartenverkauf.domain.model.Kartenstatus;
 import de.kino.kartenverkauf.domain.model.PlatzStatus;
 import de.kino.kartenverkauf.domain.model.Reihe;
-import de.kino.kartenverkauf.domain.model.ReservierungId;
 import de.kino.kartenverkauf.domain.model.SaalId;
 import de.kino.kartenverkauf.domain.model.Saalplan;
 import de.kino.kartenverkauf.domain.model.Sitzplatz;
@@ -59,7 +59,7 @@ public class VerkaufSchritte {
     private List<VorstellungZumVerkauf> anDerKasse;
     private List<Sitzplatz> ausgewaehlt;
     private List<Sitzplatz> vorschlag;
-    private ReservierungId reservierung;
+    private ReservierungAnsicht reservierung;
     private Auftragsnummer auftrag;
 
     public VerkaufSchritte(VerkaufWelt welt) {
@@ -210,7 +210,7 @@ public class VerkaufSchritte {
 
     @Wenn("der Kinobesucher den Kauf abbricht")
     public void brichtAb() {
-        welt.kinokartenKaufen.kaufAbbrechen(new KaufAbbrechenCommand(vorstellung, reservierung));
+        welt.kinokartenKaufen.kaufAbbrechen(new KaufAbbrechenCommand(vorstellung, reservierung.reservierungId()));
     }
 
     @Wenn("der Kinobesucher seine Kinokarten ansieht")
@@ -302,6 +302,11 @@ public class VerkaufSchritte {
         assertThat(welt.absetzungMitgeteilt).containsExactly(email);
     }
 
+    @Dann("sind sie bis {string} für ihn reserviert")
+    public void sindReserviertBis(String bis) {
+        assertThat(reservierung.gueltigBis()).isEqualTo(zeit(bis));
+    }
+
     @Dann("bleibt {int} Reservierung übrig")
     public void bleibtUebrig(int anzahl) {
         assertThat(welt.vorstellungen.finde(vorstellung).orElseThrow().reservierungen()).hasSize(anzahl);
@@ -322,13 +327,14 @@ public class VerkaufSchritte {
         return anDerKasse.stream().filter(v -> v.titel().equals(titel)).findFirst().orElseThrow();
     }
 
-    private ReservierungId reserviere(List<Sitzplatz> plaetze) {
+    private ReservierungAnsicht reserviere(List<Sitzplatz> plaetze) {
         return welt.kinokartenKaufen.sitzplaetzeReservieren(new SitzplaetzeReservierenCommand(vorstellung, plaetze));
     }
 
-    private Auftragsnummer kaufe(ReservierungId id, Vertriebsweg weg, Zahlungsart zahlungsart, String email) {
+    private Auftragsnummer kaufe(ReservierungAnsicht reservierung, Vertriebsweg weg, Zahlungsart zahlungsart,
+            String email) {
         return welt.kinokartenKaufen.kaufAbschliessen(new KaufAbschliessenCommand(
-                vorstellung, id, weg, zahlungsart, email == null ? null : new EMail(email)));
+                vorstellung, reservierung.reservierungId(), weg, zahlungsart, email == null ? null : new EMail(email)));
     }
 
     private void bezahle(Vertriebsweg weg, Zahlungsart zahlungsart, String email) {

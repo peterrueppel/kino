@@ -216,7 +216,11 @@ export class Kino {
 
   async reservieren(sitzplaetze: Sitzplatz[]): Promise<string> {
     const pfad = this.vorstellung("sitzplaetze-reservieren");
-    return (await this.sende<{ result: string }>(pfad, { sitzplaetze })).result;
+    return (
+      await this.sende<{ result: { reservierungId: string } }>(pfad, {
+        sitzplaetze,
+      })
+    ).result.reservierungId;
   }
 
   async kaufen(

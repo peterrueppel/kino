@@ -134,7 +134,7 @@ paths:
               $ref: '#/components/schemas/SitzplaetzeReservierenRequest'
       responses:
         '200':
-          description: ReservierungId
+          description: ReservierungAnsicht
           content:
             application/json:
               schema:
@@ -143,8 +143,7 @@ paths:
                   - result
                 properties:
                   result:
-                    type: string
-                    format: uuid
+                    $ref: '#/components/schemas/ReservierungAnsicht'
         '400':
           $ref: '#/components/responses/UngueltigeEingabe'
         '404':
@@ -495,6 +494,20 @@ components:
       properties:
         adresse:
           type: string
+    ReservierungAnsicht:
+      type: object
+      description: Laufende Reservierung für den, der gerade kauft
+      required:
+        - reservierungId
+        - gueltigBis
+      properties:
+        reservierungId:
+          type: string
+          format: uuid
+        gueltigBis:
+          type: string
+          format: date-time
+          description: Bis dahin muss der Kauf abgeschlossen sein (INV-5)
     KinokarteAnsicht:
       type: object
       required:

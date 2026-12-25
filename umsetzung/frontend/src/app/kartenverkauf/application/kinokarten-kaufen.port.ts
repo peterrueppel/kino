@@ -4,6 +4,7 @@ import {
   Belegungsplan,
   Kartennummer,
   KinokarteAnsicht,
+  ReservierungAnsicht,
   ReservierungId,
   Sitzplatz,
   Vertriebsweg,
@@ -37,7 +38,7 @@ export abstract class KinokartenKaufenPort {
   abstract sitzplaetzeReservieren(
     vorstellungId: VorstellungId,
     sitzplaetze: readonly Sitzplatz[],
-  ): Promise<ReservierungId>;
+  ): Promise<ReservierungAnsicht>;
   abstract kaufAbschliessen(
     vorstellungId: VorstellungId,
     command: KaufAbschliessen,
