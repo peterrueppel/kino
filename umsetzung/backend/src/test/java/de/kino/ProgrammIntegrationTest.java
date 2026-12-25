@@ -120,6 +120,10 @@ class ProgrammIntegrationTest {
         http.hole("/api/programm/wochenplan-anzeigen").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.type").value("urn:problem:validation"));
         http.sende("/api/saalverwaltung/saal", """
+                {"name":" SAAL 1","gueltigAb":"2027-01-01","saalplan":{"reihen":[{"bezeichnung":"1","anzahlPlaetze":1}]}}""")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("urn:problem:saalverwaltung:saalname-bereits-vergeben"));
+        http.sende("/api/saalverwaltung/saal", """
                 {"name":"Saal 2","gueltigAb":"2027-01-01","saalplan":{"reihen":[]}}""").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.type").value("urn:problem:validation"));
         http.sende("/api/saalverwaltung/saal/" + saal + "/saal-umbauen", """

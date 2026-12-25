@@ -9,7 +9,11 @@ public interface SaalRepository {
 
     Optional<Saal> finde(SaalId id);
 
+    /** Lässt keine zwei Säle mit demselben Namen zu. */
     void speichere(Saal saal);
+
+    /** Vergleicht mit {@link Saal#vergleichsname}. */
+    Optional<SaalId> findeZuName(String name);
 
     List<Saal> findeAlle();
 }

@@ -71,6 +71,24 @@ class GleichzeitigkeitIntegrationTest {
                 .andExpect(jsonPath("$[0].bestuhlungen.length()").value(RUNDEN + 1));
     }
 
+    @Test
+    void gleichzeitigEntstehtJederSaalnameNurEinmal() throws Exception {
+        for (int nummer = 2; nummer <= RUNDEN; nummer++) {
+            String name = "Saal " + nummer;
+            gleichzeitig(() -> richteEin(name), () -> richteEin(name));
+        }
+
+        http.hole("/api/saalverwaltung/saele-anzeigen").andExpect(jsonPath("$.length()").value(RUNDEN));
+    }
+
+    private Object richteEin(String name) throws Exception {
+        int antwort = http.sende("/api/saalverwaltung/saal", """
+                {"name":"%s","gueltigAb":"2027-01-01","saalplan":{"reihen":[{"bezeichnung":"1","anzahlPlaetze":5}]}}"""
+                .formatted(name)).andReturn().getResponse().getStatus();
+        assertThat(antwort).isIn(201, 409);
+        return antwort;
+    }
+
     private Object plane(String plan, String beginn) throws Exception {
         return http.ergebnis("/api/programm/wochenplan/" + plan + "/vorstellung-planen", """
                 {"art":"KONZERT","saalId":"%s","beginn":"%s","titel":"Jazzabend","dauer":"PT30M",

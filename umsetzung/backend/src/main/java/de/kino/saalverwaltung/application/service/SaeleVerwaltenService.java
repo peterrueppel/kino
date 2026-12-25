@@ -9,6 +9,7 @@ import de.kino.saalverwaltung.application.port.out.SaalEreignisse;
 import de.kino.saalverwaltung.application.port.out.SaalRepository;
 import de.kino.saalverwaltung.domain.model.Saal;
 import de.kino.saalverwaltung.domain.model.SaalId;
+import de.kino.saalverwaltung.domain.model.SaalnameBereitsVergeben;
 import de.kino.shared.application.AggregatNichtGefunden;
 import java.util.Comparator;
 import java.util.List;
@@ -30,6 +31,9 @@ public class SaeleVerwaltenService implements SaeleVerwalten {
     @Transactional
     public SaalId saalEinrichten(SaalEinrichtenCommand command) {
         Saal saal = Saal.saalEinrichten(command.name(), command.saalplan(), command.gueltigAb());
+        if (saele.findeZuName(saal.name()).isPresent()) {
+            throw new SaalnameBereitsVergeben();
+        }
         speichere(saal);
         return saal.id();
     }

@@ -45,6 +45,7 @@ classDiagram
     namespace DrivenPorts {
         class D1["SaalRepository"] {
             <<Driven Port, repository>>
+            findeZuName() SaalId
         }
         class D2["SaalEreignisse"] {
             <<Driven Port, publisher>>
@@ -72,7 +73,7 @@ Ausgefüllte Raute: Bestandteil. Gestrichelter Pfeil: nutzt oder verweist über 
 
 | Port | Akteur | Operation | Art | Parameter | Ergebnis | Fehler | ausgelöst durch |
 |---|---|---|---|---|---|---|---|
-| `SaeleVerwalten` | Kinoadmin | `SaalEinrichten` | Command | `name: string`, `saalplan: Saalplan`, `gueltigAb: date` |  |  |  |
+| `SaeleVerwalten` | Kinoadmin | `SaalEinrichten` | Command | `name: string`, `saalplan: Saalplan`, `gueltigAb: date` |  | `SaalnameBereitsVergeben` |  |
 | `SaeleVerwalten` | Kinoadmin | `SaalUmbauen` | Command | `saalplan: Saalplan`, `gueltigAb: date` |  | `UmbauAmSelbenTagVorhanden` |  |
 | `SaeleVerwalten` | Kinoadmin | `SaeleAnzeigen` | Query |  | `list<SaalUebersicht>` |  |  |
 
@@ -82,5 +83,5 @@ Repositories bieten zusätzlich die Standardoperationen zum Laden und Speichern.
 
 | Port | Art | Operation | Parameter | Ergebnis | Zweck |
 |---|---|---|---|---|---|
-| `SaalRepository` | repository |  |  |  | Bestand von `Saal` |
+| `SaalRepository` | repository | `findeZuName` | `name: string` | `SaalId` | Bestand von `Saal` |
 | `SaalEreignisse` | publisher |  |  |  | Veröffentlicht: `SaalEingerichtet`, `SaalUmgebaut` |

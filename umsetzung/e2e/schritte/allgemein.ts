@@ -20,6 +20,7 @@ const fehlertexte: Record<string, string> = {
   ReservierungAbgelaufen: 'Die Reservierung ist abgelaufen.',
   RueckgabefristAbgelaufen: 'Zurückgeben geht nur bis 1 Stunde vor Beginn.',
   SaalBelegt: 'Der Saal ist zu dieser Zeit belegt.',
+  SaalnameBereitsVergeben: 'Es gibt schon einen Saal mit diesem Namen.',
   SitzplatzBereitsVergeben: 'Mindestens ein Platz ist inzwischen vergeben.',
   UmbauAmSelbenTagVorhanden: 'Für diesen Tag gibt es schon eine Bestuhlung.',
   UngueltigeDauer: 'Die Dauer muss zwischen 1 Minute und 24 Stunden liegen.',

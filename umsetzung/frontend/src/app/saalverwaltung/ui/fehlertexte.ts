@@ -1,5 +1,6 @@
 /** Texte aus konzeption/ux/saalverwaltung/ux.md. */
 export const FEHLERTEXTE = {
+  SaalnameBereitsVergeben: 'Es gibt schon einen Saal mit diesem Namen. Wähle einen anderen Namen.',
   UmbauAmSelbenTagVorhanden:
     'Für diesen Tag gibt es schon eine Bestuhlung. Wähle einen anderen ersten Tag.',
   Eingabe:

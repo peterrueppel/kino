@@ -41,8 +41,12 @@ describe('Seite Säle', () => {
 
     await seite.fuelle('Plätze', '10');
     await seite.klicke('Reihe hinzufügen');
+    port.saalEinrichten.mockRejectedValueOnce(problem('saalverwaltung:saalname-bereits-vergeben'));
     await seite.klicke('Saal einrichten');
-    expect(port.saalEinrichten).toHaveBeenCalledExactlyOnceWith({
+    expect(seite.text).toContain('Es gibt schon einen Saal mit diesem Namen.');
+
+    await seite.klicke('Saal einrichten');
+    expect(port.saalEinrichten).toHaveBeenLastCalledWith({
       name: 'Saal 2',
       gueltigAb: '2027-01-01',
       saalplan: {

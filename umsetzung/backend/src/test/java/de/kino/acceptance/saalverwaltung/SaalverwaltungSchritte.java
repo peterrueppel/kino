@@ -34,7 +34,8 @@ public class SaalverwaltungSchritte {
     @Angenommen("der Saal {string} ist mit {int} Reihen zu {int} Plätzen ab {string} eingerichtet")
     @Wenn("der Kinoadmin den Saal {string} mit {int} Reihen zu {int} Plätzen ab {string} einrichtet")
     public void einrichten(String name, int reihen, int plaetze, String ab) {
-        saeleVerwalten.saalEinrichten(new SaalEinrichtenCommand(name, saalplan(1, reihen, plaetze), tag(ab)));
+        ablauf.versuche(() -> saeleVerwalten.saalEinrichten(
+                new SaalEinrichtenCommand(name, saalplan(1, reihen, plaetze), tag(ab))));
     }
 
     @Wenn("der Kinoadmin den Saal {string} ab {string} auf die Reihen {int} bis {int} zu {int} Plätzen umbaut")

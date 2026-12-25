@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /** Raum des Kinos mit einem Namen und einer Bestuhlung, die sich ändern kann. */
 public class Saal extends AggregateRoot {
@@ -21,7 +22,10 @@ public class Saal extends AggregateRoot {
         this.bestuhlungen.sort(Comparator.comparing(Bestuhlung::gueltigAb));
     }
 
-    /** Command SaalEinrichten: INV-1 gilt von selbst, es gibt genau eine Bestuhlung. */
+    /**
+     * Command SaalEinrichten: INV-1 gilt von selbst, es gibt genau eine Bestuhlung. INV-2 (eindeutiger Name) betrifft alle
+     * Säle, deshalb prüfen sie der Anwendungsfall und das Repository.
+     */
     public static Saal saalEinrichten(String name, Saalplan saalplan, LocalDate gueltigAb) {
         if (name == null || name.isBlank()) {
             throw new ValidationException("Der Name des Saals fehlt");
@@ -48,6 +52,11 @@ public class Saal extends AggregateRoot {
         if (bestuhlungen.stream().anyMatch(b -> b.gueltigAb().equals(gueltigAb))) {
             throw new UmbauAmSelbenTagVorhanden();
         }
+    }
+
+    /** INV-2: Zwei Säle heißen gleich, wenn diese Schreibweisen gleich sind. */
+    public static String vergleichsname(String name) {
+        return name.strip().toLowerCase(Locale.ROOT);
     }
 
     public SaalId id() {

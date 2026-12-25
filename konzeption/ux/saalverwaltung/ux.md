@@ -26,6 +26,7 @@ status: entwurf
 |---|---|
 | leer | Noch keine Säle eingerichtet. Mit „Neuer Saal“ richtest du den ersten ein. |
 | Laden gescheitert | Die Säle konnten nicht geladen werden. (mit „Erneut versuchen“) |
+| `SaalnameBereitsVergeben` | Es gibt schon einen Saal mit diesem Namen. Wähle einen anderen Namen. |
 | `UmbauAmSelbenTagVorhanden` | Für diesen Tag gibt es schon eine Bestuhlung. Wähle einen anderen ersten Tag. |
 | ungültige Angaben | Prüfe deine Angaben: Name und erster Tag dürfen nicht fehlen, jede Reihe braucht eine eigene Bezeichnung und mindestens 1 Platz. |
 | Speichern gescheitert | Der Saal konnte nicht gespeichert werden. Deine Eingaben bleiben erhalten. |

@@ -170,6 +170,18 @@ export interface operations {
                 };
             };
             400: components["responses"]["UngueltigeEingabe"];
+            /** @description Fachlicher Fehler: SaalnameBereitsVergeben */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"] & {
+                        /** @enum {string} */
+                        type?: "urn:problem:saalverwaltung:saalname-bereits-vergeben";
+                    };
+                };
+            };
         };
     };
     saalUmbauen: {

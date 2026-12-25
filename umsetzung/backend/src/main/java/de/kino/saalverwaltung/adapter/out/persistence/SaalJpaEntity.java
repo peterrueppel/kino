@@ -31,6 +31,10 @@ class SaalJpaEntity {
     @Column(nullable = false, length = 1_000_000)
     private String name;
 
+    /** Sichert ab, dass jeder Saalname nur einmal vorkommt. */
+    @Column(nullable = false, unique = true, length = 1_000_000)
+    private String vergleichsname;
+
     /** Alle Reihen aller Bestuhlungen, in ihrer Reihenfolge. */
     @ElementCollection
     @CollectionTable(name = "saalverwaltung_reihe", joinColumns = @JoinColumn(name = "saal_id"))
@@ -44,6 +48,7 @@ class SaalJpaEntity {
         SaalJpaEntity entity = new SaalJpaEntity();
         entity.id = saal.id().value();
         entity.name = saal.name();
+        entity.vergleichsname = Saal.vergleichsname(saal.name());
         for (Bestuhlung bestuhlung : saal.bestuhlungen()) {
             for (Reihe reihe : bestuhlung.saalplan().reihen()) {
                 entity.reihen.add(new ReiheEmbeddable(bestuhlung.gueltigAb(), reihe.bezeichnung(), reihe.anzahlPlaetze()));

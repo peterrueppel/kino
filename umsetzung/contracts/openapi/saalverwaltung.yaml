@@ -40,6 +40,19 @@ paths:
                     format: uuid
         '400':
           $ref: '#/components/responses/UngueltigeEingabe'
+        '409':
+          description: 'Fachlicher Fehler: SaalnameBereitsVergeben'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:saalverwaltung:saalname-bereits-vergeben
   /api/saalverwaltung/saal/{id}/saal-umbauen:
     post:
       operationId: saalUmbauen
