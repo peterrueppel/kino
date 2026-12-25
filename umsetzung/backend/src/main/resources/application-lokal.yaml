@@ -2,7 +2,9 @@
 kino:
   anmeldung:
     benutzer:
-      - { name: kinomanager, passwort: "{noop}kino-test", rollen: [KINOMANAGER] }
-      - { name: kinoadmin, passwort: "{noop}kino-test", rollen: [KINOADMIN] }
-      - { name: kasse, passwort: "{noop}kino-test", rollen: [KASSENMITARBEITER] }
-      - { name: einlass, passwort: "{noop}kino-test", rollen: [EINLASSER] }
+      - { name: kinomanager, passwort: "{noop}123", rollen: [KINOMANAGER] }
+      - { name: kinoadmin, passwort: "{noop}123", rollen: [KINOADMIN] }
+      - { name: kasse, passwort: "{noop}123", rollen: [KASSENMITARBEITER] }
+      - { name: einlass, passwort: "{noop}123", rollen: [EINLASSER] }
+      # Darf alles
+      - { name: admin, passwort: "{noop}123", rollen: [KINOMANAGER, KINOADMIN, KASSENMITARBEITER, EINLASSER] }

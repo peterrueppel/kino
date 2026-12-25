@@ -42,6 +42,31 @@ test('Vom Anmelden bis zum Abmelden', async ({ page }) => {
   await expect(ueberschrift(page, 'Filme')).toBeVisible();
 });
 
+test('Der Benutzer admin darf alles', async ({ page }) => {
+  await page.goto('/anmelden');
+  await melde(page, 'admin', PASSWORT);
+  await expect(ueberschrift(page, 'Wochenplanung')).toBeVisible();
+  const seiten = page.getByRole('navigation').getByRole('link');
+  await expect(seiten).toHaveText([
+    'Wochenplanung',
+    'Filme',
+    'Auslastung',
+    'Säle',
+    'Wochenabrechnung',
+    'Kasse',
+    'Kinokarten zurücknehmen',
+    'Einlass',
+    'Ablaufpläne',
+  ]);
+  for (const adresse of await seiten.evaluateAll((a) => a.map((e) => e.getAttribute('href')!))) {
+    const abgelehnt: number[] = [];
+    page.on('response', (r) => [401, 403].includes(r.status()) && abgelehnt.push(r.status()));
+    await page.goto(adresse, { waitUntil: 'networkidle' });
+    await expect(page).toHaveURL(new RegExp(`${adresse}($|\\?)`));
+    expect(abgelehnt, adresse).toEqual([]);
+  }
+});
+
 test('Schichtwechsel ohne Neuladen', async ({ page }) => {
   await page.goto('/anmelden');
   await melde(page, 'kasse', PASSWORT);

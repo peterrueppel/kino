@@ -65,7 +65,7 @@ const sende = (pfad, daten = {}) =>
 async function meldeAn() {
   for (const benutzername of Object.keys(cookies)) {
     await rufe('/api/anmeldung', {}, benutzername);
-    const body = new URLSearchParams({ benutzername, passwort: 'kino-test' });
+    const body = new URLSearchParams({ benutzername, passwort: '123' });
     await rufe('/api/anmeldung', { method: 'POST', body }, benutzername);
   }
 }

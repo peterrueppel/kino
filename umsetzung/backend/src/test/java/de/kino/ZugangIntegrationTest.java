@@ -128,7 +128,7 @@ class ZugangIntegrationTest {
     @Test
     void anmeldenUndAbmelden() throws Exception {
         MockHttpSession vorher = new MockHttpSession();
-        MockHttpSession sitzung = (MockHttpSession) melde("Kasse", "kino-test", vorher)
+        MockHttpSession sitzung = (MockHttpSession) melde("Kasse", "123", vorher)
                 .andExpect(status().isNoContent()).andReturn().getRequest().getSession(false);
         mvc.perform(get("/api/anmeldung").session(sitzung)).andExpect(jsonPath("$.benutzername").value("kasse"))
                 .andExpect(jsonPath("$.rollen.length()").value(1))
@@ -151,7 +151,7 @@ class ZugangIntegrationTest {
 
     @Test
     void ohneTokenGegenUntergeschobeneAnfragenGehtNichts() throws Exception {
-        mvc.perform(post("/api/anmeldung").param("benutzername", "kasse").param("passwort", "kino-test"))
+        mvc.perform(post("/api/anmeldung").param("benutzername", "kasse").param("passwort", "123"))
                 .andExpect(status().isForbidden());
     }
 

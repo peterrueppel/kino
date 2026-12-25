@@ -50,7 +50,7 @@ export class Kino {
 
   async zuruecksetzen(): Promise<void> {
     await this.sende("/test/reset");
-    await anmelden(this.request, "alle", backend);
+    await anmelden(this.request, "admin", backend);
     // Filmplakate liegen bei fremden Anbietern, die Tests brauchen kein Internet.
     await this.page.route("https://filmplakate.example/**", (aufruf) =>
       aufruf.fulfill({ contentType: "image/svg+xml", body: FILMPLAKAT }),

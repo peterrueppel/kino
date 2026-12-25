@@ -26,7 +26,7 @@ cd umsetzung/e2e && npm run testdaten               # füllt das leere Backend
 Der Testdatenstand steht in `umsetzung/e2e/testdaten/programm.mjs`: 12 Filme aus den Kinos im Dezember 2026 mit Filmplakat, 4 Säle und das Programm der aktuellen und der beiden folgenden Kinowochen (die dritte als Entwurf), dazu verkaufte Kinokarten. Geladen wird nur in eine leere Datenbank.
 
 - Kinobesucher: <http://localhost:4200>, ohne Anmeldung
-- Personal: <http://localhost:4200/anmelden> als `kinomanager`, `kinoadmin`, `kasse` oder `einlass`, Passwort jeweils `kino-test`. Diese Benutzer gibt es nur im Profil `lokal`, das `spring-boot:run` einstellt
+- Personal: <http://localhost:4200/anmelden> als `kinomanager`, `kinoadmin`, `kasse` oder `einlass`, oder als `admin` mit allen Rollen, Passwort jeweils `123`. Diese Benutzer gibt es nur im Profil `lokal`, das `spring-boot:run` einstellt
 - Die Filmplakate lädt der Browser von kino.de, filmstarts.de und themoviedb.org, dafür braucht er Internet. Sie sind urheberrechtlich geschützt und nur für lokale Tests verlinkt.
 
 ## Datenbank

@@ -30,6 +30,7 @@ Jede Rolle sieht in der Hauptnavigation nur ihre Seiten. ● = Einstieg nach der
 | Einlass | | | | | ● |
 | Ablaufpläne | | ✓ | ✓ | ✓ | ✓ |
 
+- Im Testbetrieb gibt es zusätzlich den Benutzer `admin` mit allen vier Rollen. Er sieht alle Seiten und beginnt bei der Wochenplanung.
 - Das Backend prüft dieselben Regeln bei jeder Operation, nicht nur die Oberfläche.
 - Verkauf, Barzahlung und Rückgabe mit dem Vertriebsweg KASSE sind nur Kassenmitarbeitern erlaubt.
 - Die Übersicht der Kasse ist nicht öffentlich abrufbar. Öffentlich ist nur die Auslastung kommender Vorstellungen in Prozent, sie steht im Wochenplan.

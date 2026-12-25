@@ -5,9 +5,9 @@ kino:
     ort: mem:kino;DB_CLOSE_DELAY=-1
   anmeldung:
     benutzer:
-      - { name: kinomanager, passwort: "{noop}kino-test", rollen: [KINOMANAGER] }
-      - { name: kinoadmin, passwort: "{noop}kino-test", rollen: [KINOADMIN] }
-      - { name: kasse, passwort: "{noop}kino-test", rollen: [KASSENMITARBEITER] }
-      - { name: einlass, passwort: "{noop}kino-test", rollen: [EINLASSER] }
-      # Stellt die Ausgangslage der Szenarien über die API her
-      - { name: alle, passwort: "{noop}kino-test", rollen: [KINOMANAGER, KINOADMIN, KASSENMITARBEITER, EINLASSER] }
+      - { name: kinomanager, passwort: "{noop}123", rollen: [KINOMANAGER] }
+      - { name: kinoadmin, passwort: "{noop}123", rollen: [KINOADMIN] }
+      - { name: kasse, passwort: "{noop}123", rollen: [KASSENMITARBEITER] }
+      - { name: einlass, passwort: "{noop}123", rollen: [EINLASSER] }
+      # Darf alles. Stellt die Ausgangslage der Szenarien über die API her
+      - { name: admin, passwort: "{noop}123", rollen: [KINOMANAGER, KINOADMIN, KASSENMITARBEITER, EINLASSER] }

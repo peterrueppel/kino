@@ -1,8 +1,8 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
-/** Benutzer aus application-e2e.yaml. „alle“ hat jede Rolle und stellt nur Ausgangslagen her. */
-export type Benutzer = 'kinomanager' | 'kinoadmin' | 'kasse' | 'einlass' | 'alle';
-export const PASSWORT = 'kino-test';
+/** Benutzer aus application-e2e.yaml. „admin“ hat jede Rolle und stellt auch die Ausgangslagen her. */
+export type Benutzer = 'kinomanager' | 'kinoadmin' | 'kasse' | 'einlass' | 'admin';
+export const PASSWORT = '123';
 
 /** Token gegen untergeschobene Anfragen, das jeder POST im Header mitschickt. */
 export async function token(request: APIRequestContext): Promise<Record<string, string>> {
