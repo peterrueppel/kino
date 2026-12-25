@@ -11,7 +11,11 @@ const testDir = defineBddConfig({
 });
 
 export default defineConfig({
-  testDir,
+  projects: [
+    { name: 'stories', testDir },
+    // Die Anmeldung steht in keinem Modell und hat deshalb keine Story.
+    { name: 'anmeldung', testDir: 'anmeldung' },
+  ],
   workers: 1, // alle Szenarien teilen sich eine Datenbank
   forbidOnly: true,
   reporter: [['list'], ['html', { open: 'never' }]],

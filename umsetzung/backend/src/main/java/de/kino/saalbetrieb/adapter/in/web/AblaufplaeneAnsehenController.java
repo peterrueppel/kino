@@ -6,6 +6,8 @@ import de.kino.saalbetrieb.application.port.in.GesamtablaufplanAnzeigenQuery;
 import de.kino.saalbetrieb.application.port.in.Tagesablaufplan;
 import de.kino.saalbetrieb.application.port.in.TagesablaufplanAnzeigenQuery;
 import de.kino.saalbetrieb.domain.model.SaalId;
+import de.kino.shared.adapter.anmeldung.ErlaubtFuer;
+import de.kino.shared.adapter.anmeldung.Rolle;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@ErlaubtFuer({Rolle.KINOMANAGER, Rolle.KINOADMIN, Rolle.KASSENMITARBEITER, Rolle.EINLASSER})
 @RequestMapping("/api/saalbetrieb")
 public class AblaufplaeneAnsehenController {
 

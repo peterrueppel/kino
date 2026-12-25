@@ -25,6 +25,8 @@ import de.kino.programm.domain.model.SaalId;
 import de.kino.programm.domain.model.Veranstaltungsart;
 import de.kino.programm.domain.model.VorstellungId;
 import de.kino.programm.domain.model.WochenplanId;
+import de.kino.shared.adapter.anmeldung.ErlaubtFuer;
+import de.kino.shared.adapter.anmeldung.Rolle;
 import de.kino.shared.adapter.web.Angelegt;
 import de.kino.shared.adapter.web.Ergebnis;
 import jakarta.validation.Valid;
@@ -47,6 +49,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@ErlaubtFuer(Rolle.KINOMANAGER)
 @RequestMapping("/api/programm")
 public class WochenplanErstellenController {
 

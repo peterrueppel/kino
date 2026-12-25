@@ -1,6 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 import { isoTag, tagLang } from '../../zeit';
 import { rueckmeldung } from '../rueckmeldung';
+import { oeffneAls } from '../anmeldung';
 
 export interface Planung {
   art?: string;
@@ -23,7 +24,7 @@ export class WochenplanungSeite {
   }
 
   async oeffnen(tag: string): Promise<void> {
-    await this.page.goto(`/programm/wochenplanung?tag=${isoTag(tag)}`);
+    await oeffneAls(this.page, 'kinomanager', `/programm/wochenplanung?tag=${isoTag(tag)}`);
   }
 
   async anlegen(): Promise<void> {

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { niemandAngemeldet } from './anmeldung';
 import { ergaenzeDialog } from './dialog';
 
 /** Bedient eine geroutete Seite so, wie es ein Mensch tut: über Beschriftungen und sichtbare Texte. */
@@ -16,7 +17,9 @@ export class Seite {
     ergaenzeDialog();
     document.body.replaceChildren();
     const routes: Routes = [{ path: 'seite/:id', component: page, data }];
-    TestBed.configureTestingModule({ providers: [provideRouter(routes), ...providers] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), niemandAngemeldet, ...providers],
+    });
     const harness = await RouterTestingHarness.create(adresse);
     const seite = new Seite(harness.fixture, harness.fixture.nativeElement);
     document.body.appendChild(seite.element);

@@ -16,7 +16,7 @@ import { Auftrag } from '../components/auftrag';
   imports: [Auftrag, Kopfzeile, MatButton, MatFormField, MatInput, MatLabel, ReactiveFormsModule],
   providers: [KinokartenKaufenFacade],
   template: `
-    <app-kopfzeile [bereich]="vertriebsweg === 'KASSE' ? 'kasse' : 'kinobesucher'" />
+    <app-kopfzeile [bereich]="vertriebsweg === 'KASSE' ? 'personal' : 'kinobesucher'" />
     <main class="seite">
       <div class="kopf">
         <h1>{{ vertriebsweg === 'KASSE' ? 'Kinokarten zurücknehmen' : 'Meine Kinokarten' }}</h1>

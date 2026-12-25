@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "eslint src/app",
-    "api": "for k in programm saalverwaltung kartenverkauf saalbetrieb abrechnung; do openapi-typescript ../contracts/openapi/$k.yaml -o src/app/$k/adapter/http/api.d.ts || exit 1; done"
+    "api": "for k in programm saalverwaltung kartenverkauf saalbetrieb abrechnung; do openapi-typescript ../contracts/openapi/$k.yaml -o src/app/$k/adapter/http/api.d.ts || exit 1; done; openapi-typescript ../contracts/openapi/anmeldung.yaml -o src/app/shared/anmeldung/api.d.ts"
   },
   "private": true,
   "packageManager": "npm@9.2.0",

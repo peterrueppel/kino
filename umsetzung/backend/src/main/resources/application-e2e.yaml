@@ -1,0 +1,10 @@
+# Nur für die Systemtests. Die Passwörter sind öffentlich bekannt.
+kino:
+  anmeldung:
+    benutzer:
+      - { name: kinomanager, passwort: "{noop}kino-test", rollen: [KINOMANAGER] }
+      - { name: kinoadmin, passwort: "{noop}kino-test", rollen: [KINOADMIN] }
+      - { name: kasse, passwort: "{noop}kino-test", rollen: [KASSENMITARBEITER] }
+      - { name: einlass, passwort: "{noop}kino-test", rollen: [EINLASSER] }
+      # Stellt die Ausgangslage der Szenarien über die API her
+      - { name: alle, passwort: "{noop}kino-test", rollen: [KINOMANAGER, KINOADMIN, KASSENMITARBEITER, EINLASSER] }

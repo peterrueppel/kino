@@ -20,6 +20,10 @@ import de.kino.kartenverkauf.domain.model.Sitzplatz;
 import de.kino.kartenverkauf.domain.model.Vertriebsweg;
 import de.kino.kartenverkauf.domain.model.VorstellungId;
 import de.kino.kartenverkauf.domain.model.Zahlungsart;
+import de.kino.shared.adapter.anmeldung.ErlaubtFuer;
+import de.kino.shared.adapter.anmeldung.Oeffentlich;
+import de.kino.shared.adapter.anmeldung.Rolle;
+import de.kino.shared.adapter.anmeldung.Zugangspruefung;
 import de.kino.shared.adapter.web.Ergebnis;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -37,6 +41,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Oeffentlich
 @RequestMapping("/api/kartenverkauf")
 public class KinokartenKaufenController {
 
@@ -47,6 +52,7 @@ public class KinokartenKaufenController {
     }
 
     @GetMapping("/vorstellungen-zum-verkauf-anzeigen")
+    @ErlaubtFuer(Rolle.KASSENMITARBEITER)
     List<VorstellungZumVerkauf> vorstellungenZumVerkaufAnzeigen(@RequestParam LocalDate tag) {
         return kinokartenKaufen.vorstellungenZumVerkaufAnzeigen(new VorstellungenZumVerkaufAnzeigenQuery(tag));
     }
@@ -69,6 +75,7 @@ public class KinokartenKaufenController {
 
     @PostMapping("/vorstellung/{id}/kauf-abschliessen")
     Ergebnis kaufAbschliessen(@PathVariable UUID id, @Valid @RequestBody KaufAbschliessenRequest request) {
+        pruefeZugang(request.vertriebsweg());
         return new Ergebnis(kinokartenKaufen.kaufAbschliessen(new KaufAbschliessenCommand(new VorstellungId(id),
                 new ReservierungId(request.reservierungId()), request.vertriebsweg(), request.zahlungsart(),
                 request.email())));
@@ -89,9 +96,17 @@ public class KinokartenKaufenController {
     @PostMapping("/vorstellung/{id}/kinokarten-zurueckgeben")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void kinokartenZurueckgeben(@PathVariable UUID id, @Valid @RequestBody KinokartenZurueckgebenRequest request) {
+        pruefeZugang(request.vertriebsweg());
         kinokartenKaufen.kinokartenZurueckgeben(new KinokartenZurueckgebenCommand(new VorstellungId(id),
                 new Auftragsnummer(request.auftragsnummer()),
                 request.kartennummern().stream().map(Kartennummer::new).toList(), request.vertriebsweg()));
+    }
+
+    /** An der Kasse wird bar kassiert und erstattet, das darf nur das Personal. */
+    private static void pruefeZugang(Vertriebsweg vertriebsweg) {
+        if (vertriebsweg == Vertriebsweg.KASSE) {
+            Zugangspruefung.verlange(Rolle.KASSENMITARBEITER);
+        }
     }
 
     record SitzplaetzeReservierenRequest(@NotNull List<@NotNull Sitzplatz> sitzplaetze) {

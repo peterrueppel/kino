@@ -75,12 +75,13 @@
 | F8 | **geändert und umgesetzt:** Abgesetzte Vorstellungen ohne verkaufte Kinokarten erscheinen mit 0 in Auslastung und Wochenabrechnung | 2026-12-25/E86 |
 | F9 | **geändert und umgesetzt:** Rückgaben nach der Wochenabrechnung erscheinen als Abzug in der nächsten | 2026-12-25/E87 |
 | T8 | **geändert und umgesetzt:** Outbox. Jedes Event wirkt bei jedem Empfänger genau einmal und in der Reihenfolge der Commits, Fehler werden wiederholt (`decisions/0001-outbox-fuer-events.md`) | 2026-12-25/E88 |
-| T9 | **vor dem Merge umsetzen:** Anmeldung mit Rollen | 2026-12-25/E88 |
+| T9 | **geändert und umgesetzt:** Anmeldung mit festen Benutzern und Rollen, Kinobesucher kaufen ohne (`decisions/0002-anmeldung-mit-sitzung.md`) | 2026-12-25/E88, E115 |
 | T1 bis T7, T10 | für den lokalen Stand bestätigt. Vor echtem Betrieb: T2, T5, T6 | 2026-12-25/E89 |
 | U3 | **geändert und umgesetzt:** Bis wann reserviert ist, kommt vom Backend | 2026-12-25/E90, E103 |
 | U4 | **geändert und umgesetzt:** Der Browser merkt sich die Auftragsnummer bis zum Schließen des Tabs, nicht an der Kasse | 2026-12-25/E90, E104, E105 |
 | U5 | **geändert und umgesetzt:** Fehler stehen am Feld, geänderte Zeilen sind hervorgehoben | 2026-12-25/E90, E106, E107 |
 | U6 | **ändern:** Einlass auch mit Kamera | 2026-12-25/E90 |
-| U1, U2, U7 | bestätigt | 2026-12-25/E89 |
+| U1 | **überholt durch T9:** Das Personal sieht nur die Seiten der eigenen Rollen | 2026-12-25/E115 |
+| U2, U7 | bestätigt | 2026-12-25/E89 |
 
-Die mit **ändern** und **vor dem Merge umsetzen** markierten Punkte sind noch nicht umgesetzt.
+Die mit **ändern** markierten Punkte sind noch nicht umgesetzt.

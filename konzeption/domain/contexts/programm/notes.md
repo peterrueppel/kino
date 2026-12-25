@@ -77,7 +77,7 @@ Keine Fehler. Eine Warnung ist bewusst akzeptiert, das Element steht nicht im Gl
 
 ## Hinweise zum API-Vertrag
 - `SaalUebernehmen`, `SaalgroesseAnpassen` und `VorstellungenWegenUmbauAbsetzen` fehlen, weil ihr Port den Akteur `system` hat.
-- Der Vertrag beschreibt keine Anmeldung, weil das Modell keine kennt. Der Port *WochenplanErstellen* ist dem Kinomanager vorbehalten.
+- Der Vertrag beschreibt keine Anmeldung, weil das Modell keine kennt. Sie steht in `anmeldung.yaml`, siehe ADR 0002. Der Port *WochenplanErstellen* ist dem Kinomanager vorbehalten.
 
 ## Szenarien
 

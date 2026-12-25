@@ -4,6 +4,7 @@ import { AblaufplaeneAnsehenHttpAdapter } from './adapter/http/ablaufplaene-anse
 import { EinlassKontrollierenHttpAdapter } from './adapter/http/einlass-kontrollieren.http-adapter';
 import { AblaufplaeneAnsehenPort } from './application/ablaufplaene-ansehen.port';
 import { EinlassKontrollierenPort } from './application/einlass-kontrollieren.port';
+import { nurFuerPersonal } from '../shared/anmeldung/zugang';
 
 export const saalbetriebRoutes: Routes = [
   {
@@ -15,12 +16,14 @@ export const saalbetriebRoutes: Routes = [
     children: [
       {
         path: 'ablaufplaene',
+        canActivate: [nurFuerPersonal],
         title: 'Ablaufpläne – Kino',
         loadComponent: () =>
           import('./ui/ablaufplaene-page/ablaufplaene-page').then((m) => m.AblaufplaenePage),
       },
       {
         path: 'einlass',
+        canActivate: [nurFuerPersonal],
         title: 'Einlass – Kino',
         loadComponent: () => import('./ui/einlass-page/einlass-page').then((m) => m.EinlassPage),
       },

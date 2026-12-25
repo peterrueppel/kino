@@ -74,7 +74,7 @@
 | Kinoadmin | Pflegt Säle und Saalpläne, erstellt die Wochenabrechnung |
 | Kassenmitarbeiter | Verkauft Kinokarten mit denselben Funktionen wie ein Kinobesucher online, kassiert auch bar und druckt Kinokarten bei Bedarf aus |
 | Kinobesucher | Sieht den Wochenplan an, kauft Kinokarten und gibt sie zurück |
-| Betriebsmitarbeiter | Arbeitet nach dem Tagesablaufplan |
+| Betriebsmitarbeiter | Arbeitet nach dem Tagesablaufplan. Meint das ganze Personal, bei der Anmeldung keine eigene Rolle |
 | Einlasser | Scannt und entwertet Kinokarten |
 
 ## Verbotene Begriffe

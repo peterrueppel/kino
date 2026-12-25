@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Vorstellungen eines Tages (Ortszeit des Kinos) mit ihrer Auslastung, nach Beginn und Saal sortiert. Auch vergangene, aber keine abgesetzten; leer, wenn es keine gibt */
+        /** @description Vorstellungen eines Tages (Ortszeit des Kinos) mit ihrer Auslastung, nach Beginn und Saal sortiert. Nur für Kassenmitarbeiter. Auch vergangene, aber keine abgesetzten; leer, wenn es keine gibt */
         get: operations["vorstellungenZumVerkaufAnzeigen"];
         put?: never;
         post?: never;

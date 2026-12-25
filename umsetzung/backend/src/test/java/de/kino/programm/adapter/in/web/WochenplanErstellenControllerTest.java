@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import de.kino.Personal;
 import de.kino.programm.application.port.in.FilmAnlegenCommand;
 import de.kino.programm.application.port.in.FilmeZurPlanungAnzeigenQuery;
 import de.kino.programm.application.port.in.WochenplanErstellen;
@@ -119,7 +120,7 @@ class WochenplanErstellenControllerTest {
                                 Duration.ofMinutes(90), Altersfreigabe.FSK6, List.of(), List.of(),
                                 Duration.ofMinutes(100), null)));
 
-        mvc.perform(get("/api/programm/filme-zur-planung-anzeigen"))
+        mvc.perform(get("/api/programm/filme-zur-planung-anzeigen").with(Personal.mitAllenRollen()))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(content().json("""
@@ -137,12 +138,12 @@ class WochenplanErstellenControllerTest {
     void ohneFilmeIstDieAntwortEineLeereListe() throws Exception {
         Mockito.when(wochenplanErstellen.filmeZurPlanungAnzeigen(Mockito.any())).thenReturn(List.of());
 
-        mvc.perform(get("/api/programm/filme-zur-planung-anzeigen"))
+        mvc.perform(get("/api/programm/filme-zur-planung-anzeigen").with(Personal.mitAllenRollen()))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[]", JsonCompareMode.STRICT));
     }
 
     private ResultActions sende(String anfrage) throws Exception {
-        return mvc.perform(post("/api/programm/film").contentType(MediaType.APPLICATION_JSON).content(anfrage));
+        return mvc.perform(post("/api/programm/film").with(Personal.mitAllenRollen()).contentType(MediaType.APPLICATION_JSON).content(anfrage));
     }
 }

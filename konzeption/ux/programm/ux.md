@@ -18,7 +18,7 @@ status: entwurf
 | Wochenplan | Öffentlicher, freigegebener Wochenplan, je Vorstellung ein Verweis zum Kauf | `WochenplanAnzeigen` | Eigener Einstieg für Kinobesucher |
 
 ## Navigation
-- Der Kinomanager hat eine Hauptnavigation mit **Wochenplanung** und **Filme**. Weil es keine Anmeldung gibt, stehen dort auch die Seiten der anderen Kontexte für das Personal. Einstieg ist die Wochenplanung der aktuellen Kinowoche.
+- Die Hauptnavigation richtet sich nach den Rollen (`konzeption/ux/anmeldung/ux.md`), der Kinomanager findet dort **Wochenplanung** und **Filme**. Einstieg ist die Wochenplanung der aktuellen Kinowoche.
 - Die Kinowoche wird in der Wochenplanung vor- und zurückgeblättert. Gibt es noch keinen Wochenplan, bietet die leere Seite „Wochenplan anlegen“ an.
 - Beim Blättern verschwindet der bisherige Wochenplan sofort, offene Dialoge schließen sich. Eine noch laufende Änderung wird zu Ende geführt, ihr Ergebnis steht in ihrer Kinowoche.
 - Fehlt beim Planen ein Film, führt ein Verweis zur Seite Filme.

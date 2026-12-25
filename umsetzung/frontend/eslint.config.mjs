@@ -7,7 +7,7 @@ import boundariesConfig from './eslint.boundaries.mjs';
 
 export default defineConfig([
   // aus dem API-Vertrag generiert
-  { ignores: ['src/app/*/adapter/http/api.d.ts'] },
+  { ignores: ['src/app/**/api.d.ts'] },
   {
     files: ['**/*.ts'],
     extends: [

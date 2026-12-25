@@ -1,4 +1,4 @@
-<app-kopfzeile [bereich]="vertriebsweg === 'KASSE' ? 'kasse' : 'kinobesucher'" />
+<app-kopfzeile [bereich]="vertriebsweg === 'KASSE' ? 'personal' : 'kinobesucher'" />
 <main class="seite">
   <app-fehlermeldung
     [fehler]="facade.belegungsplan.fehler()"

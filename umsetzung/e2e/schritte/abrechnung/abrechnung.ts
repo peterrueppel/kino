@@ -2,6 +2,7 @@ import { expect } from '@playwright/test';
 import { mitAngehaltenerAntwort } from '../../seiten/angehalten';
 import { isoTag } from '../../zeit';
 import { Given, Then, When } from '../test';
+import { oeffneAls } from '../../seiten/anmeldung';
 
 const KARTENPREIS = '11.00';
 
@@ -29,7 +30,7 @@ Given('die Kinowoche ab {string} ist schon abgerechnet', async ({ kino }, ab: st
 When(
   'der Kinomanager die Auslastung vom {string} bis {string} ansieht',
   async ({ page }, von: string, bis: string) => {
-    await page.goto('/abrechnung/auslastung');
+    await oeffneAls(page, 'kinomanager', '/abrechnung/auslastung');
     await page.getByLabel('Von').fill(isoTag(von));
     await page.getByLabel('Bis').fill(isoTag(bis));
     const laedt = page.getByText('Auslastung wird geladen');
@@ -43,7 +44,7 @@ When(
   },
 );
 When('der Kinoadmin die Kinowoche ab {string} abrechnet', async ({ page }, ab: string) => {
-  await page.goto('/abrechnung/wochenabrechnung');
+  await oeffneAls(page, 'kinoadmin', '/abrechnung/wochenabrechnung');
   await page.getByLabel('Erster Tag der Kinowoche').fill(isoTag(ab));
   await page.getByRole('button', { name: 'Abrechnen', exact: true }).click();
   await page.getByRole('button', { name: 'Verbindlich abrechnen' }).click();

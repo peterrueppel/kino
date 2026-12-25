@@ -4,6 +4,8 @@ import de.kino.saalbetrieb.application.port.in.EinlassKontrollieren;
 import de.kino.saalbetrieb.application.port.in.KinokarteEntwertenCommand;
 import de.kino.saalbetrieb.domain.model.Kartennummer;
 import de.kino.saalbetrieb.domain.model.VorstellungId;
+import de.kino.shared.adapter.anmeldung.ErlaubtFuer;
+import de.kino.shared.adapter.anmeldung.Rolle;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@ErlaubtFuer(Rolle.EINLASSER)
 @RequestMapping("/api/saalbetrieb")
 public class EinlassKontrollierenController {
 

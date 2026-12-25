@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { oeffneAls } from '../anmeldung';
 
 /** Seite „Kasse: Vorstellung wählen“ (konzeption/ux/kartenverkauf/vorstellungen-zum-verkauf-anzeigen.md). */
 export class KasseSeite {
@@ -6,7 +7,7 @@ export class KasseSeite {
 
   /** Ohne Tag wie über die Navigation. */
   async oeffnen(tag?: string): Promise<void> {
-    await this.page.goto(`/kartenverkauf/kasse${tag ? `?tag=${tag}` : ''}`);
+    await oeffneAls(this.page, 'kasse', `/kartenverkauf/kasse${tag ? `?tag=${tag}` : ''}`);
   }
 
   vorstellung(titel: string): Locator {

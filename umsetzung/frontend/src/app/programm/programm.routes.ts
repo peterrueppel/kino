@@ -4,6 +4,7 @@ import { WochenplanAnsehenHttpAdapter } from './adapter/http/wochenplan-ansehen.
 import { WochenplanErstellenHttpAdapter } from './adapter/http/wochenplan-erstellen.http-adapter';
 import { WochenplanAnsehenPort } from './application/wochenplan-ansehen.port';
 import { WochenplanErstellenPort } from './application/wochenplan-erstellen.port';
+import { nurFuerPersonal } from '../shared/anmeldung/zugang';
 
 export const programmRoutes: Routes = [
   {
@@ -15,12 +16,14 @@ export const programmRoutes: Routes = [
     children: [
       {
         path: 'wochenplanung',
+        canActivate: [nurFuerPersonal],
         title: 'Wochenplanung – Kino',
         loadComponent: () =>
           import('./ui/wochenplanung-page/wochenplanung-page').then((m) => m.WochenplanungPage),
       },
       {
         path: 'filme',
+        canActivate: [nurFuerPersonal],
         title: 'Filme – Kino',
         loadComponent: () => import('./ui/filme-page/filme-page').then((m) => m.FilmePage),
       },

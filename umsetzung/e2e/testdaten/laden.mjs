@@ -4,7 +4,7 @@
  *   npm run testdaten -- http://localhost:18080
  *
  * Das Programm liegt immer in der aktuellen und den beiden folgenden Kinowochen. Die ersten zwei sind freigegeben,
- * die dritte ist ein Entwurf.
+ * die dritte ist ein Entwurf. Angemeldet wird mit den festen Benutzern des Profils lokal (application-lokal.yaml).
  */
 import { FILME, SAELE, SPIELPLAN, VERKAEUFE } from './programm.mjs';
 
@@ -33,8 +33,23 @@ function zeitpunkt(tag, uhrzeit) {
   return new Date(alsUtc - versatz);
 }
 
-async function rufe(pfad, optionen) {
-  const antwort = await fetch(backend + pfad, optionen);
+/** Cookies je Benutzer, darunter die Sitzung und das Token, das jeder POST im Header mitschickt. */
+const cookies = { kinomanager: new Map(), kinoadmin: new Map() };
+const benutzerFuer = (pfad) =>
+  pfad.startsWith('/api/saalverwaltung/') ? 'kinoadmin' : 'kinomanager';
+
+async function rufe(pfad, optionen = {}, benutzer = benutzerFuer(pfad)) {
+  const eigene = cookies[benutzer];
+  const headers = {
+    ...optionen.headers,
+    Cookie: [...eigene].map(([name, wert]) => `${name}=${wert}`).join('; '),
+    'X-XSRF-TOKEN': eigene.get('XSRF-TOKEN') ?? '',
+  };
+  const antwort = await fetch(backend + pfad, { ...optionen, headers });
+  for (const cookie of antwort.headers.getSetCookie()) {
+    const [, name, wert] = /^([^=]+)=([^;]*)/.exec(cookie);
+    eigene.set(name, wert);
+  }
   const text = await antwort.text();
   if (!antwort.ok) throw new Error(`${pfad}: ${antwort.status} ${text}`);
   return text ? JSON.parse(text) : undefined;
@@ -46,6 +61,14 @@ const sende = (pfad, daten = {}) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(daten),
   });
+
+async function meldeAn() {
+  for (const benutzername of Object.keys(cookies)) {
+    await rufe('/api/anmeldung', {}, benutzername);
+    const body = new URLSearchParams({ benutzername, passwort: 'kino-test' });
+    await rufe('/api/anmeldung', { method: 'POST', body }, benutzername);
+  }
+}
 
 async function pruefeLeer() {
   const [filme, saele] = await Promise.all([
@@ -132,6 +155,7 @@ async function verkaufe(vorstellungId, anzahl) {
 }
 
 async function lade() {
+  await meldeAn();
   await pruefeLeer();
   const woche = kinowocheVon(ortszeit.format(Date.now()).slice(0, 10));
   const saele = await legeSaeleAn(plusTage(woche, -28));

@@ -2,6 +2,8 @@ package de.kino.abrechnung.adapter.in.web;
 
 import de.kino.abrechnung.application.port.in.WocheAbrechnen;
 import de.kino.abrechnung.application.port.in.WochenabrechnungErstellenCommand;
+import de.kino.shared.adapter.anmeldung.ErlaubtFuer;
+import de.kino.shared.adapter.anmeldung.Rolle;
 import de.kino.shared.adapter.web.Angelegt;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@ErlaubtFuer(Rolle.KINOADMIN)
 @RequestMapping("/api/abrechnung")
 public class WocheAbrechnenController {
 

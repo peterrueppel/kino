@@ -6,6 +6,7 @@ import { ergaenzeDialog } from '../../../../testing/dialog';
 import { WochenplanErstellenPort } from '../../application/wochenplan-erstellen.port';
 import { FilmAuswahl, FilmId } from '../../domain/film';
 import { FilmePage } from './filme-page';
+import { niemandAngemeldet } from '../../../../testing/anmeldung';
 
 const LAEDT = 'Filme werden geladen …';
 const LEER = 'Noch keine Filme angelegt. Mit „Neuer Film“ legst du den ersten an.';
@@ -52,7 +53,11 @@ describe('Seite Filme: FilmeZurPlanungAnzeigen', () => {
     port.filmAnlegen.mockReset();
     port.filmeZurPlanungAnzeigen.mockReset();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: WochenplanErstellenPort, useValue: port }],
+      providers: [
+        provideRouter([]),
+        niemandAngemeldet,
+        { provide: WochenplanErstellenPort, useValue: port },
+      ],
     });
   });
 

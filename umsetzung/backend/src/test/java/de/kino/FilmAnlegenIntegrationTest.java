@@ -26,7 +26,7 @@ class FilmAnlegenIntegrationTest {
 
     @Test
     void angelegterFilmIstGespeichert() throws Exception {
-        String adresse = mvc.perform(post("/api/programm/film").contentType(MediaType.APPLICATION_JSON).content("""
+        String adresse = mvc.perform(post("/api/programm/film").with(Personal.mitAllenRollen()).contentType(MediaType.APPLICATION_JSON).content("""
                         {"titel":"Pulp Fiction","laufzeit":"PT154M","altersfreigabe":"FSK16"}"""))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getHeader("Location");

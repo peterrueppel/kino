@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { mitAngehaltenerAntwort } from '../../seiten/angehalten';
 import { isoTag } from '../../zeit';
 import { Given, Then, When } from '../test';
+import { oeffneAls } from '../../seiten/anmeldung';
 
 const EISVERKAUF_LAUT_MODELL = 10;
 
@@ -45,7 +46,7 @@ Given('die ausgestellte Kinokarte wurde zurückgegeben', async ({ saalbetrieb, k
 
 /** Seite Ablaufpläne (konzeption/ux/saalbetrieb/ux.md). */
 async function ablaufplaeneOeffnen(page: Page, tag: string): Promise<void> {
-  await page.goto('/saalbetrieb/ablaufplaene');
+  await oeffneAls(page, 'kasse', '/saalbetrieb/ablaufplaene');
   await mitAngehaltenerAntwort(
     page,
     `gesamtablaufplan-anzeigen?tag=${isoTag(tag)}`,
@@ -61,7 +62,7 @@ async function scannen(
   titel: string,
   kartennummer: string,
 ): Promise<void> {
-  await page.goto('/saalbetrieb/einlass');
+  await oeffneAls(page, 'einlass', '/saalbetrieb/einlass');
   await page.getByLabel('Tag', { exact: true }).fill(isoTag(tag));
   const vorstellung = page.getByLabel('Vorstellung');
   const id = await vorstellung.locator('option', { hasText: titel }).getAttribute('value');

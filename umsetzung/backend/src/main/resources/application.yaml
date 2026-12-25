@@ -19,6 +19,12 @@ spring:
         fail-on-numbers-for-enums: true
 
 server:
+  servlet:
+    session:
+      # Eine Anmeldung gilt eine Schicht lang ohne Aktivität
+      timeout: 8h
+      cookie:
+        same-site: strict
   tomcat:
     threads:
       # Weniger als Verbindungen, damit für das Zustellen der Events immer eine frei ist

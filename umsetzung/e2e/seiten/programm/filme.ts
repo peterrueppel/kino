@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { rueckmeldung } from "../rueckmeldung";
+import { oeffneAls } from '../anmeldung';
 
 /** Seite Filme (konzeption/ux/programm/ux.md) mit der Liste der Filme und dem Dialog „Neuer Film“. */
 export class FilmeSeite {
@@ -22,7 +23,7 @@ export class FilmeSeite {
   }
 
   async oeffnen(): Promise<void> {
-    await this.page.goto("/programm/filme");
+    await oeffneAls(this.page, "kinomanager", "/programm/filme");
   }
 
   async filmAnlegen(

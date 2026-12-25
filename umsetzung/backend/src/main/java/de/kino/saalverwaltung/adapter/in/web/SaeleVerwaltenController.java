@@ -7,6 +7,8 @@ import de.kino.saalverwaltung.application.port.in.SaeleAnzeigenQuery;
 import de.kino.saalverwaltung.application.port.in.SaeleVerwalten;
 import de.kino.saalverwaltung.domain.model.SaalId;
 import de.kino.saalverwaltung.domain.model.Saalplan;
+import de.kino.shared.adapter.anmeldung.ErlaubtFuer;
+import de.kino.shared.adapter.anmeldung.Rolle;
 import de.kino.shared.adapter.web.Angelegt;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@ErlaubtFuer(Rolle.KINOADMIN)
 @RequestMapping("/api/saalverwaltung")
 public class SaeleVerwaltenController {
 

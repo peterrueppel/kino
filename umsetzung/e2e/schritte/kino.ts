@@ -1,4 +1,5 @@
 import type { APIRequestContext, Page } from "@playwright/test";
+import { anmelden, token } from "../seiten/anmeldung";
 import { isoTag, kinowoche, zeitpunkt } from "../zeit";
 
 const backend = "http://localhost:18080";
@@ -47,6 +48,7 @@ export class Kino {
 
   async zuruecksetzen(): Promise<void> {
     await this.sende("/test/reset");
+    await anmelden(this.request, "alle", backend);
     // Filmplakate liegen bei fremden Anbietern, die Tests brauchen kein Internet.
     await this.page.route("https://filmplakate.example/**", (aufruf) =>
       aufruf.fulfill({ contentType: "image/svg+xml", body: FILMPLAKAT }),
@@ -295,7 +297,10 @@ export class Kino {
   }
 
   private async sende<T = void>(pfad: string, data?: object): Promise<T> {
-    const antwort = await this.request.post(`${backend}${pfad}`, { data });
+    const antwort = await this.request.post(`${backend}${pfad}`, {
+      data,
+      headers: await token(this.request),
+    });
     const text = await antwort.text();
     if (!antwort.ok())
       throw new Error(`Ausgangslage: ${pfad} ${antwort.status()} ${text}`);

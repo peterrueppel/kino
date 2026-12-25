@@ -18,7 +18,7 @@ import { KASSE_FEHLER } from '../fehlertexte';
   imports: [AuslastungBalken, Fehlermeldung, Kopfzeile, MatButton, RouterLink],
   providers: [KinokartenKaufenFacade],
   template: `
-    <app-kopfzeile bereich="kasse" />
+    <app-kopfzeile />
     <main class="seite">
       <div class="kopf"><h1>Kasse: Vorstellung wählen</h1></div>
       <div class="tagwahl">

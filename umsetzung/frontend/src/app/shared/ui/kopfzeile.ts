@@ -1,30 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatToolbar } from '@angular/material/toolbar';
-import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
 
-const SEITEN = {
-  personal: [
-    ['Wochenplanung', '/programm/wochenplanung'],
-    ['Filme', '/programm/filme'],
-    ['Säle', '/saalverwaltung/saele'],
-    ['Kasse', '/kartenverkauf/kasse'],
-    ['Ablaufpläne', '/saalbetrieb/ablaufplaene'],
-    ['Einlass', '/saalbetrieb/einlass'],
-    ['Auslastung', '/abrechnung/auslastung'],
-    ['Wochenabrechnung', '/abrechnung/wochenabrechnung'],
-  ],
-  kasse: [
-    ['Kasse', '/kartenverkauf/kasse'],
-    ['Kinokarten zurücknehmen', '/kartenverkauf/kasse/kinokarten'],
-  ],
-  kinobesucher: [
-    ['Wochenplan', '/programm/wochenplan'],
-    ['Meine Kinokarten', '/kartenverkauf/kinokarten'],
-  ],
-} as const;
+import { AnmeldungFacade } from '../anmeldung/anmeldung.facade';
+import { ROLLENNAMEN } from '../anmeldung/personalseiten';
 
-/** Navigation je Bereich. Von den Seiten für Kinobesucher führt kein Weg in die des Personals. */
+const FUER_KINOBESUCHER = [
+  { titel: 'Wochenplan', pfad: '/programm/wochenplan' },
+  { titel: 'Meine Kinokarten', pfad: '/kartenverkauf/kinokarten' },
+];
+
+/**
+ * Das Personal sieht die Seiten der eigenen Rollen. Von den Seiten für Kinobesucher führt kein Weg dorthin, auch nicht
+ * zur Anmeldung.
+ */
 @Component({
   selector: 'app-kopfzeile',
   imports: [MatButton, MatToolbar, RouterLink, RouterLinkActive],
@@ -32,17 +22,33 @@ const SEITEN = {
     <mat-toolbar>
       <span class="marke">Kino</span>
       <nav aria-label="Hauptnavigation">
-        @for (seite of seiten(); track seite[1]) {
+        @for (seite of seiten(); track seite.pfad) {
           <a
             matButton
-            [routerLink]="seite[1]"
+            [routerLink]="seite.pfad"
             routerLinkActive="aktiv"
             [routerLinkActiveOptions]="genauDieseSeite"
             ariaCurrentWhenActive="page"
-            >{{ seite[0] }}</a
+            >{{ seite.titel }}</a
           >
         }
       </nav>
+      @if (bereich() === 'personal' && anmeldung.angemeldet()) {
+        <span class="wer">{{ rollennamen() }}</span>
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="anmeldung.abmelden.laedt()"
+          (click)="abmelden()"
+        >
+          Abmelden
+        </button>
+      }
+      @if (anmeldung.abmelden.fehler()) {
+        <span class="fehler" role="alert"
+          >Abmelden hat nicht geklappt. Versuche es noch einmal.</span
+        >
+      }
     </mat-toolbar>
   `,
   styles: `
@@ -59,6 +65,7 @@ const SEITEN = {
       font: var(--mat-sys-title-large);
     }
     nav {
+      flex: 1;
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
@@ -66,6 +73,13 @@ const SEITEN = {
     a.aktiv {
       color: var(--mat-sys-on-secondary-container);
       background: var(--mat-sys-secondary-container);
+    }
+    .wer,
+    .fehler {
+      font: var(--mat-sys-body-medium);
+    }
+    .fehler {
+      color: var(--mat-sys-error);
     }
     @media print {
       :host {
@@ -76,7 +90,7 @@ const SEITEN = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Kopfzeile {
-  readonly bereich = input<keyof typeof SEITEN>('personal');
+  readonly bereich = input<'personal' | 'kinobesucher'>('personal');
   /** Ohne Unterseiten, aber gleich mit welchem Tag in der Adresse. */
   protected readonly genauDieseSeite: IsActiveMatchOptions = {
     paths: 'exact',
@@ -84,5 +98,21 @@ export class Kopfzeile {
     matrixParams: 'ignored',
     fragment: 'ignored',
   };
-  protected readonly seiten = computed(() => SEITEN[this.bereich()]);
+  protected readonly anmeldung = inject(AnmeldungFacade);
+  private readonly router = inject(Router);
+  protected readonly seiten = computed(() =>
+    this.bereich() === 'kinobesucher' ? FUER_KINOBESUCHER : this.anmeldung.seiten(),
+  );
+  protected readonly rollennamen = computed(() =>
+    this.anmeldung
+      .rollen()
+      .map((rolle) => ROLLENNAMEN[rolle])
+      .join(', '),
+  );
+
+  protected async abmelden(): Promise<void> {
+    if (await this.anmeldung.meldeAb()) {
+      await this.router.navigateByUrl('/anmelden');
+    }
+  }
 }

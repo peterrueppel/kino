@@ -4,10 +4,12 @@ import { AuswertenHttpAdapter } from './adapter/http/auswerten.http-adapter';
 import { WocheAbrechnenHttpAdapter } from './adapter/http/woche-abrechnen.http-adapter';
 import { AuswertenPort } from './application/auswerten.port';
 import { WocheAbrechnenPort } from './application/woche-abrechnen.port';
+import { nurFuerPersonal } from '../shared/anmeldung/zugang';
 
 export const abrechnungRoutes: Routes = [
   {
     path: 'auslastung',
+    canActivate: [nurFuerPersonal],
     title: 'Auslastung – Kino',
     providers: [{ provide: AuswertenPort, useClass: AuswertenHttpAdapter }],
     loadComponent: () =>
@@ -15,6 +17,7 @@ export const abrechnungRoutes: Routes = [
   },
   {
     path: 'wochenabrechnung',
+    canActivate: [nurFuerPersonal],
     title: 'Wochenabrechnung – Kino',
     providers: [{ provide: WocheAbrechnenPort, useClass: WocheAbrechnenHttpAdapter }],
     loadComponent: () =>

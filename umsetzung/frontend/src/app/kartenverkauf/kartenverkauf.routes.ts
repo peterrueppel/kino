@@ -4,6 +4,7 @@ import { GemerkteAuftragsnummerSessionStorageAdapter } from './adapter/browser/g
 import { KinokartenKaufenHttpAdapter } from './adapter/http/kinokarten-kaufen.http-adapter';
 import { GemerkteAuftragsnummerPort } from './application/gemerkte-auftragsnummer.port';
 import { KinokartenKaufenPort } from './application/kinokarten-kaufen.port';
+import { nurFuerPersonal } from '../shared/anmeldung/zugang';
 
 const seiten: Routes = [
   {
@@ -33,6 +34,8 @@ export const kartenverkaufRoutes: Routes = [
     children: [
       {
         path: 'kasse',
+        canActivate: [nurFuerPersonal],
+        canActivateChild: [nurFuerPersonal],
         data: { vertriebsweg: 'KASSE' },
         children: [
           {

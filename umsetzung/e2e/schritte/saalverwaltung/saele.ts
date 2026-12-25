@@ -1,9 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 import { isoTag } from '../../zeit';
 import { Given, Then, When } from '../test';
+import { oeffneAls } from '../../seiten/anmeldung';
 
 /** Seite Säle (konzeption/ux/saalverwaltung/ux.md). */
-const oeffnen = (page: Page) => page.goto('/saalverwaltung/saele');
+const oeffnen = (page: Page) => oeffneAls(page, 'kinoadmin', '/saalverwaltung/saele');
 
 Given(
   'der Saal {string} ist mit {int} Reihen zu {int} Plätzen ab {string} eingerichtet',

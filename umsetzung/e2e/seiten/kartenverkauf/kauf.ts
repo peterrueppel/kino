@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { Sitzplatz } from '../../schritte/kino';
 import { rueckmeldung } from '../rueckmeldung';
+import { oeffneAls } from '../anmeldung';
 
 const name = ({ reihe, nummer }: Sitzplatz) => `Reihe ${reihe}, Platz ${nummer}`;
 
@@ -17,7 +18,13 @@ export class KaufSeite {
   }
 
   async oeffnen(vorstellungId: string, bereich: '' | 'kasse/' = ''): Promise<void> {
-    await this.page.goto(`/kartenverkauf/${bereich}vorstellung/${vorstellungId}`);
+    await this.oeffne(`/kartenverkauf/${bereich}vorstellung/${vorstellungId}`, bereich);
+  }
+
+  /** Kinobesucher kaufen ohne Anmeldung. */
+  private async oeffne(adresse: string, bereich: '' | 'kasse/'): Promise<void> {
+    if (bereich) await oeffneAls(this.page, 'kasse', adresse);
+    else await this.page.goto(adresse);
   }
 
   async auswaehlen(plaetze: Sitzplatz[]): Promise<void> {
@@ -62,7 +69,7 @@ export class KaufSeite {
   }
 
   async kinokartenSuchen(auftragsnummer: string, bereich: '' | 'kasse/' = ''): Promise<void> {
-    await this.page.goto(`/kartenverkauf/${bereich}kinokarten`);
+    await this.oeffne(`/kartenverkauf/${bereich}kinokarten`, bereich);
     await this.page.getByLabel('Auftragsnummer').fill(auftragsnummer);
     await this.page.getByRole('button', { name: 'Anzeigen' }).click();
   }

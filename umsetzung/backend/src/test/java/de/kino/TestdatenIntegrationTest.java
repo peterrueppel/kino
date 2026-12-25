@@ -50,13 +50,13 @@ class TestdatenIntegrationTest {
 
         @Test
         void resetLeertDenBestand() throws Exception {
-            mvc.perform(post("/api/programm/film").contentType(MediaType.APPLICATION_JSON).content("""
+            mvc.perform(post("/api/programm/film").with(Personal.mitAllenRollen()).contentType(MediaType.APPLICATION_JSON).content("""
                     {"titel":"Casablanca","laufzeit":"PT102M","altersfreigabe":"FSK6"}"""))
                     .andExpect(status().isCreated());
 
             mvc.perform(post("/test/reset")).andExpect(status().isNoContent());
 
-            mvc.perform(get("/api/programm/filme-zur-planung-anzeigen")).andExpect(content().json("[]"));
+            mvc.perform(get("/api/programm/filme-zur-planung-anzeigen").with(Personal.mitAllenRollen())).andExpect(content().json("[]"));
         }
 
         @Test
