@@ -1,8 +1,9 @@
 import { defineConfig } from '@playwright/test';
 import { defineBddConfig } from 'playwright-bdd';
+import { zuschauen } from './zuschauen';
 
 /** Stories der umgesetzten Operationen. Jeder Slice ergänzt seine. */
-const stories = ['programm/film-anlegen'];
+const stories = ['programm/film-anlegen', 'programm/filme-zur-planung-anzeigen'];
 
 const testDir = defineBddConfig({
   featuresRoot: '../../konzeption/stories',
@@ -15,7 +16,13 @@ export default defineConfig({
   workers: 1, // alle Szenarien teilen sich eine Datenbank
   forbidOnly: true,
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: { baseURL: 'http://localhost:14200', locale: 'de-DE', trace: 'retain-on-failure' },
+  use: {
+    baseURL: 'http://localhost:14200',
+    locale: 'de-DE',
+    trace: 'retain-on-failure',
+    ...(zuschauen && { headless: false, launchOptions: { slowMo: 700 } }),
+  },
+  ...(zuschauen && { timeout: 120_000, expect: { timeout: 20_000 } }),
   webServer: [
     {
       command: './mvnw -q spring-boot:run -Dspring-boot.run.profiles=e2e -Dspring-boot.run.arguments=--server.port=18080',

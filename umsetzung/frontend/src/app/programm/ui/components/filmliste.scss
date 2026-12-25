@@ -1,0 +1,61 @@
+.breit {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #ccc;
+  text-align: left;
+}
+
+.zahl {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.neu > * {
+  background: #e3f4e3;
+}
+
+.neu > th {
+  box-shadow: inset 6px 0 #1d6b1d;
+}
+
+.einzelheiten > td {
+  padding: 0.5rem 1rem 1rem;
+  background: #f6f6f6;
+}
+
+h2 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* Verleihvorgaben sind Freitext: Zeilenumbrüche erhalten, lange Wörter umbrechen */
+li {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+button {
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+}
+
+.hinweis {
+  color: #444;
+}

@@ -8,5 +8,5 @@
     "rootDir": ".",
     "types": ["node"]
   },
-  "include": ["playwright.config.ts", "schritte/**/*.ts", "seiten/**/*.ts"]
+  "include": ["playwright.config.ts", "zuschauen.ts", "schritte/**/*.ts", "seiten/**/*.ts"]
 }

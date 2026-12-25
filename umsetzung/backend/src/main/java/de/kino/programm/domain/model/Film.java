@@ -9,6 +9,7 @@ import java.util.List;
 public class Film extends AggregateRoot {
 
     private static final Duration HOECHSTE_LAUFZEIT = Duration.ofHours(6);
+    private static final Duration EISVERKAUF = Duration.ofMinutes(10);
 
     private final FilmId id;
     private final String titel;
@@ -56,6 +57,13 @@ public class Film extends AggregateRoot {
         if (titel == null || titel.isBlank()) {
             throw new FilmtitelFehlt();
         }
+    }
+
+    /** Werbung plus Eisverkauf plus Laufzeit. Bei allen anderen Veranstaltungsarten zählt nur die Laufzeit. */
+    public Duration dauerAlsFilmvorstellung() {
+        return werbung.stream()
+                .map(Werbespot::dauer)
+                .reduce(EISVERKAUF.plus(laufzeit), Duration::plus);
     }
 
     public FilmId id() {

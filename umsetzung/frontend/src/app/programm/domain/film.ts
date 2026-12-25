@@ -10,8 +10,27 @@ export const ALTERSFREIGABEN: readonly Altersfreigabe[] = [
   'FSK18',
 ];
 
+/** Dauer nach ISO-8601, z. B. PT2H34M oder PT45S. */
+export type Dauer = string;
+
 /** Dauer nach ISO-8601, z. B. PT154M. */
-export type Laufzeit = string;
+export type Laufzeit = Dauer;
+
+export interface Werbespot {
+  readonly titel: string;
+  readonly dauer: Dauer;
+}
+
+/** Read Model: Film mit allem, was der Kinomanager bei der Planung beachtet. */
+export interface FilmAuswahl {
+  readonly filmId: FilmId;
+  readonly titel: string;
+  readonly laufzeit: Laufzeit;
+  readonly altersfreigabe: Altersfreigabe;
+  readonly verleihvorgaben: readonly string[];
+  readonly werbung: readonly Werbespot[];
+  readonly dauerAlsFilmvorstellung: Dauer;
+}
 
 export const HOECHSTE_LAUFZEIT_MINUTEN = 6 * 60;
 
@@ -32,4 +51,27 @@ export function erfuelltInv2Filmtitel(titel: string): boolean {
 /** 154 wird zu „2 Std. 34 Min.“. */
 export function formatiereLaufzeit(minuten: number): string {
   return `${Math.floor(minuten / 60)} Std. ${minuten % 60} Min.`;
+}
+
+const ISO_DAUER = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/;
+
+/** PT1H57M15S wird zu „117 Min. 15 Sek.“, PT45S zu „45 Sek.“. Unlesbares bleibt unverändert. */
+export function formatiereDauer(dauer: Dauer): string {
+  const teile = ISO_DAUER.exec(dauer);
+  if (!teile) {
+    return dauer;
+  }
+  const [tage, stunden, minuten, sekunden] = teile.slice(1).map((teil) => Number(teil ?? 0));
+  const gesamt = Math.round(((tage * 24 + stunden) * 60 + minuten) * 60 + sekunden);
+  const min = Math.floor(gesamt / 60);
+  const sek = gesamt % 60;
+  if (sek === 0) {
+    return `${min} Min.`;
+  }
+  return min === 0 ? `${sek} Sek.` : `${min} Min. ${sek} Sek.`;
+}
+
+/** FSK16 wird zu „FSK 16“. */
+export function formatiereAltersfreigabe(altersfreigabe: Altersfreigabe): string {
+  return altersfreigabe.replace('FSK', 'FSK ');
 }

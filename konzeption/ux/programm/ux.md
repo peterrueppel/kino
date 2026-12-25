@@ -1,6 +1,6 @@
 ---
 status: freigegeben
-freigegeben: 2026-12-24
+freigegeben: 2026-12-25
 ---
 
 # UX Programm
@@ -32,9 +32,11 @@ freigegeben: 2026-12-24
 - **Rückmeldung:** Eine Meldung auf der Seite bestätigt den Erfolg und wird für Screenreader angekündigt. Das neue oder geänderte Element ist in der Liste hervorgehoben.
 - **Bestätigung:** nur vor Schritten, die sich nicht zurücknehmen lassen (Wochenplan freigeben, Vorstellung absetzen).
 - **Technischer Fehler:** Meldung mit „Erneut versuchen“.
-- **Zeiten:** Ortszeit des Kinos. Dauern in Minuten.
+- **Zeiten:** Ortszeit des Kinos. Dauern in Minuten, bei Bedarf mit Sekunden.
 
 ## Entscheidungen
 | Datum | Entscheidung | Verworfene Alternativen | Grund |
 |---|---|---|---|
 | 2026-12-24 | Film anlegen als Dialog über der Filmliste | Formular dauerhaft neben der Liste | Liste in voller Breite, Anlegen auch auf dem Tablet sofort erreichbar, Platz für spätere Aktionen am Film |
+| 2026-12-25 | Filmliste als Tabelle mit den Eckdaten in der Zeile, Verleihvorgaben und Werbespots aufklappbar, ohne Suche | alles direkt in der Zeile, Suche und Filter | 10 bis 30 Filme, Wichtiges auf einen Blick |
+| 2026-12-25 | Spalte „Verleihvorgaben und Werbung“, Titel Wort für Wort sortiert, Dauern bei Bedarf mit Sekunden | „Vorgaben und Werbung“, Leerzeichen ignorieren, nur ganze Minuten | Vorschlag Claude, vom Menschen gewählt |

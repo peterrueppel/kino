@@ -13,6 +13,7 @@ Status: **Design ausgearbeitet**, offene Fragen siehe unten. API-Vertrag: `umset
 - Die Kinowoche beginnt am Donnerstag.
 - Wird ein Saal umgebaut, werden betroffene freigegebene Vorstellungen automatisch abgesetzt.
 - Filme lassen sich korrigieren: Titel, Laufzeit und Altersfreigabe.
+- Filme werden nach Titel Wort für Wort sortiert, nach deutschen Regeln: „Der Pate“ steht vor „Derby“.
 
 ## Annahmen (zu bestätigen)
 - A1: Die Reinigungspause zwischen zwei Vorstellungen beträgt fest 20 Minuten (aus dem ersten Entwurf, nicht aus der Fallstudie).
@@ -62,6 +63,9 @@ Bis zur Klärung gilt das jeweils genannte Verhalten.
 4. **Soll das System warnen, wenn sich die Werbung eines Films nach dem Planen geändert hat?** Heute: nein. Betroffen: `PlanungsEintrag`.
 5. **Soll der Kinoadmin vor einem Umbau gewarnt werden, der freigegebene Vorstellungen absetzt, und erfährt der Kinomanager davon?** Heute: Der Kinoadmin wird nicht gewarnt, der Kinomanager sieht es nur in der Planung. Ein falsch eingegebenes Datum setzt unwiderruflich Vorstellungen ab und erstattet Kinokarten. Empfehlung: beides, die Warnung vor dem Umbau zuerst. Betroffen: *Saalverwaltung* und eventuell ein neuer Driven Port in *Programm*.
 6. **Was geschieht mit freigegebenen Vorstellungen, wenn ein Film korrigiert wird, insbesondere seine Altersfreigabe?** Heute: nichts, sie behalten die festgehaltenen Angaben. Der Kinomanager kann sie nur absetzen, und dafür ist keine Zusatzvorstellung möglich (INV-13). Betroffen: `FilmKorrigieren`, `PlanungsEintrag`.
+
+## Vorgemerkt
+- Sobald `VerleihvorgabeErfassen` und `WerbungZuordnen` umgesetzt sind, entfällt der Testdaten-Zugang `POST /test/programm/film`. Die Akzeptanztests legen Verleihvorgaben und Werbung dann über diese Operationen an.
 
 ## Validator
 Keine Fehler, keine Warnungen.
@@ -196,5 +200,5 @@ Ausgangslage: W ist FREIGEGEBEN. Saal 1 wird ab 11.01. auf 140 Plätze umgebaut,
 - **WochenplanAnzeigen, WochenplanUnbekannt:** Wenn es zu dem Tag keinen Plan gibt oder er im ENTWURF ist, dann scheitert die Abfrage in beiden Fällen gleich.
 - **WochenplanungAnzeigen:** Wenn der Kinomanager die Planung zum 09.01. ansieht, dann sieht er W in jedem Status mit allen Vorstellungen, abgesetzte mit ihrem Grund. Zusatzvorstellungen sind gekennzeichnet, und er sieht, wie viele noch möglich sind.
 - **WochenplanungAnzeigen, WochenplanUnbekannt:** Wenn es zu dem Tag keinen Plan gibt, dann scheitert die Abfrage.
-- **FilmeZurPlanungAnzeigen:** Wenn der Kinomanager die Filme ansieht, dann steht bei „Pulp Fiction“ eine Laufzeit von 154 Minuten und als Filmvorstellung eine Dauer von 180 Minuten.
+- **FilmeZurPlanungAnzeigen:** Siehe `konzeption/stories/programm/filme-zur-planung-anzeigen/acceptance-tests/filme-zur-planung-anzeigen.feature`.
 - **SaeleZurPlanungAnzeigen:** Gegeben ist der Umbau von Saal 1 ab 01.07.2027 auf 140 Plätze und „Saal 3“ ab 08.01.2027. Wenn die Säle zum 07.01. angezeigt werden, dann hat Saal 1 200 Plätze und Saal 3 fehlt.

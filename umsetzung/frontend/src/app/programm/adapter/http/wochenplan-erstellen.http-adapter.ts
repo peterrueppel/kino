@@ -4,14 +4,16 @@ import { firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../../../shared/api-base-url';
 import { FilmAnlegen, WochenplanErstellenPort } from '../../application/wochenplan-erstellen.port';
-import { FilmId } from '../../domain/film';
+import { FilmAuswahl, FilmId } from '../../domain/film';
 import type { components, operations, paths } from './api';
 
 type FilmAnlegenRequest = components['schemas']['FilmAnlegenRequest'];
 type FilmAngelegtAntwort =
   operations['filmAnlegen']['responses'][201]['content']['application/json'];
+type FilmAuswahlAntwort = components['schemas']['FilmAuswahl'];
 
 const FILM: keyof paths = '/api/programm/film';
+const FILME_ZUR_PLANUNG_ANZEIGEN: keyof paths = '/api/programm/filme-zur-planung-anzeigen';
 
 @Injectable()
 export class WochenplanErstellenHttpAdapter extends WochenplanErstellenPort {
@@ -28,6 +30,13 @@ export class WochenplanErstellenHttpAdapter extends WochenplanErstellenPort {
       this.http.post<FilmAngelegtAntwort>(this.url(FILM), request),
     );
     return antwort.id as FilmId;
+  }
+
+  async filmeZurPlanungAnzeigen(): Promise<readonly FilmAuswahl[]> {
+    const antwort = await firstValueFrom(
+      this.http.get<FilmAuswahlAntwort[]>(this.url(FILME_ZUR_PLANUNG_ANZEIGEN)),
+    );
+    return antwort.map((film) => ({ ...film, filmId: film.filmId as FilmId }));
   }
 
   /** Die Pfade des Vertrags beginnen mit /api, an dessen Stelle das konfigurierte Präfix tritt. */

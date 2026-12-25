@@ -8,7 +8,10 @@ import { FilmId } from '../../domain/film';
 import { FilmePage } from './filme-page';
 
 describe('Seite Filme: FilmAnlegen', () => {
-  const port = { filmAnlegen: vi.fn<WochenplanErstellenPort['filmAnlegen']>() };
+  const port = {
+    filmAnlegen: vi.fn<WochenplanErstellenPort['filmAnlegen']>(),
+    filmeZurPlanungAnzeigen: vi.fn<WochenplanErstellenPort['filmeZurPlanungAnzeigen']>(),
+  };
   let fixture: ComponentFixture<FilmePage>;
   let seite: HTMLElement;
 
@@ -16,6 +19,7 @@ describe('Seite Filme: FilmAnlegen', () => {
 
   beforeEach(async () => {
     port.filmAnlegen.mockReset().mockResolvedValue('1' as FilmId);
+    port.filmeZurPlanungAnzeigen.mockReset().mockResolvedValue([]);
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: WochenplanErstellenPort, useValue: port }],
     });
@@ -63,12 +67,11 @@ describe('Seite Filme: FilmAnlegen', () => {
     expect(element(feld).getAttribute('aria-describedby')).toContain(fehlerId);
   }
 
-  it('Ausgangslage: Knopf „Neuer Film“, keine Meldung, keine Filmliste', () => {
+  it('Ausgangslage: Knopf „Neuer Film“, keine Meldung, Dialog geschlossen', () => {
     expect(element('h1').textContent).toBe('Filme');
     expect(knopf('Neuer Film')).toBeDefined();
     expect(dialog().open).toBe(false);
     expect(meldung()).toBe('');
-    expect(seite.querySelector('table, ul')).toBeNull();
   });
 
   it('öffnet den Dialog mit Fokus auf „Titel“ und ohne vorbelegte Altersfreigabe', async () => {

@@ -36,7 +36,7 @@ Gleiche Titel sind erlaubt (Neuverfilmungen), es gibt keine Warnung.
 | Erfolg | Dialog geschlossen, Meldung auf der Seite, neuer Film in der Liste hervorgehoben | nächsten Film anlegen |
 | technischer Fehler | „Der Film konnte nicht angelegt werden. Deine Eingaben bleiben erhalten.“ im Dialog | „Erneut versuchen“ oder abbrechen |
 
-Die Filmliste selbst, ihr Laden, ihr leerer Zustand und ihr Ladefehler gehören zum Slice `FilmeZurPlanungAnzeigen`. Der Entwurf zeigt sie nur als Umgebung. Solange es sie nicht gibt, besteht der Erfolg aus der Meldung.
+Die Filmliste selbst, ihr Laden, ihr leerer Zustand und ihr Ladefehler gehören zum Slice `FilmeZurPlanungAnzeigen`. Der Entwurf zeigt sie nur als Umgebung.
 
 ## Fehler
 | Fehler | Text | Ort der Anzeige | Ausweg für den Akteur |

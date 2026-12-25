@@ -43,4 +43,24 @@ class FilmPersistenceAdapterTest {
     void unbekannterFilmWirdNichtGefunden() {
         assertThat(adapter.finde(FilmId.neu())).isEmpty();
     }
+
+    @Test
+    void findeAlleLiefertJedenFilmGenauEinmal() {
+        Film pulpFiction = Film.rekonstituieren(FilmId.neu(), "Pulp Fiction", Duration.ofMinutes(154),
+                Altersfreigabe.FSK16, List.of("erste Vorgabe", "zweite Vorgabe"),
+                List.of(new Werbespot("Spot A", Duration.ofMinutes(10)),
+                        new Werbespot("Spot B", Duration.ofMinutes(6))));
+        Film casablanca = Film.filmAnlegen("Casablanca", Duration.ofMinutes(102), Altersfreigabe.FSK6);
+        adapter.speichere(pulpFiction);
+        adapter.speichere(casablanca);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(adapter.findeAlle()).containsExactlyInAnyOrder(pulpFiction.id(), casablanca.id());
+    }
+
+    @Test
+    void findeAlleIstOhneFilmeLeer() {
+        assertThat(adapter.findeAlle()).isEmpty();
+    }
 }

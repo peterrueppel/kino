@@ -1,0 +1,66 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Filme zur Planung anzeigen</title><style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;margin:0;color:#1a1a1a;background:#fff}
+#schalter{background:#fff3c4;border-bottom:3px dashed #8a6d00;padding:8px 16px;font-size:14px}
+#schalter select{font:inherit;min-height:44px}
+nav{display:flex;gap:8px;padding:8px 16px;border-bottom:1px solid #999}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;color:#1a1a1a;text-decoration:none}
+nav a[aria-current]{border-bottom:3px solid #1a1a1a;font-weight:700}
+main{padding:16px;max-width:1100px;margin:auto}
+.kopf{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.breit{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid #ccc}
+th.zahl,td.zahl{text-align:right;font-variant-numeric:tabular-nums}
+tbody th{font-weight:600}
+tr.neu>*{background:#e3f4e3}
+tr.details>td{background:#f6f6f6;padding:8px 16px 16px}
+.details h2{font-size:1rem;margin:12px 0 4px}.details ul{margin:0;padding-left:20px}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid #1a1a1a;background:#fff;cursor:pointer}
+button.haupt{background:#1a1a1a;color:#fff}
+button.auf{border:0;padding:0 8px;text-decoration:underline;text-align:left}
+.meldung{padding:12px;border-left:6px solid #1d6b1d;background:#eef8ee;margin-bottom:12px}
+.stoerung{padding:12px;border-left:6px solid #a40000;background:#fdeeee;margin-bottom:12px}
+.stoerung button{display:block;margin-top:12px}
+.hinweis{color:#444}
+:focus-visible{outline:3px solid #0057b8;outline-offset:2px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="schalter"><label for="zustand">Nicht Teil des Entwurfs: Zustand zeigen</label> <select id="zustand"><option value="start">Ausgangslage</option><option value="auf">Einzelheiten aufgeklappt</option><option value="laedt">lädt</option><option value="leer">leer</option><option value="neu">Erfolg nach „Film anlegen“</option><option value="fehler">technischer Fehler</option></select></div>
+<nav aria-label="Hauptnavigation"><a href="#">Wochenplanung</a><a href="#" aria-current="page">Filme</a></nav>
+<main><div class="kopf"><h1>Filme</h1><button type="button" class="haupt" title="Dialog siehe film-anlegen.html">Neuer Film</button></div>
+<div id="meldung" role="status"></div>
+<p id="laedt" role="status" hidden>Filme werden geladen …</p>
+<p id="leer" hidden>Noch keine Filme angelegt. Mit „Neuer Film“ legst du den ersten an.</p>
+<div id="fehler" class="stoerung" role="alert" hidden>Die Filme konnten nicht geladen werden.<button type="button" id="nochmal">Erneut versuchen</button></div>
+<div class="breit" id="liste"><table><thead><tr><th scope="col">Titel</th><th scope="col" class="zahl">Laufzeit</th><th scope="col">Altersfreigabe</th><th scope="col" class="zahl">Dauer als Filmvorstellung</th><th scope="col">Verleihvorgaben und Werbung</th></tr></thead><tbody></tbody></table>
+<p class="hinweis">Dauer als Filmvorstellung: Werbung, Eisverkauf und Laufzeit zusammen.</p></div>
+</main><script>
+const $=i=>document.getElementById(i);
+// Titel, Laufzeit (Min.), FSK, Verleihvorgaben, Werbung [Titel, Sekunden]
+const basis=[
+ ["Amélie",122,6,[],[]],
+ ["Das Boot",149,12,["Nur in Sälen mit mindestens 150 Plätzen"],[]],
+ ["Paddington",95,0,[],[["Limonade",45],["Stadtwerke",90]]],
+ ["Pulp Fiction",154,16,["Mindestens zwei Wochen im größten Saal","Täglich eine Vorstellung nach 20 Uhr"],[["Limonade",360],["Autohaus",600]]]];
+const dauer=s=>[s>=60?Math.floor(s/60)+' Min.':'',s%60?s%60+' Sek.':''].filter(Boolean).join(' ');
+const anzahl=(n,e,m)=>n?n+' '+(n===1?e:m):'';
+const el=(t,text,k)=>{const x=document.createElement(t);if(text!=null)x.textContent=text;if(k)x.className=k;return x};
+function zeichne(filme,neu){const b=document.querySelector('tbody');b.textContent='';
+ filme.forEach((f,i)=>{const [t,l,fsk,v,w]=f,r=b.insertRow();if(f===neu)r.className='neu';
+  const h=el('th',t);h.scope='row';r.append(h,el('td',l+' Min.','zahl'),el('td','FSK '+fsk),el('td',dauer((l+10)*60+w.reduce((s,x)=>s+x[1],0)),'zahl'));
+  const z=r.insertCell();
+  if(!v.length&&!w.length){z.textContent='keine';return}
+  const text=[anzahl(v.length,'Verleihvorgabe','Verleihvorgaben'),anzahl(w.length,'Werbespot','Werbespots')].filter(Boolean).join(', ');
+  const k=el('button','','auf');k.type='button';k.setAttribute('aria-controls','d'+i);k.setAttribute('aria-label',text+' zu '+t);
+  const d=b.insertRow();d.className='details';d.id='d'+i;const c=d.insertCell();c.colSpan=5;
+  const block=(titel,liste)=>{if(!liste.length)return;const u=el('ul');liste.forEach(x=>u.append(el('li',x)));c.append(el('h2',titel),u)};
+  block('Verleihvorgaben',v);block('Werbung',w.map(x=>x[0]+', '+dauer(x[1])));
+  const setze=o=>{d.hidden=!o;k.setAttribute('aria-expanded',o);k.textContent=(o?'▾ ':'▸ ')+text};
+  setze(false);k.onclick=()=>setze(d.hidden);z.append(k)})}
+function zustand(z){$('zustand').value=z;$('meldung').textContent='';
+ ['laedt','leer','fehler'].forEach(i=>$(i).hidden=i!==z);$('liste').hidden=['laedt','leer','fehler'].includes(z);
+ if(z==='neu'){const f=["Casablanca",102,6,[],[]];zeichne([basis[0],f,...basis.slice(1)],f);$('meldung').append(el('div','Film „Casablanca“ wurde angelegt.','meldung'))}
+ else zeichne(basis);
+ if(z==='auf')[...document.querySelectorAll('.auf')].pop().click()}
+$('zustand').onchange=e=>zustand(e.target.value);$('nochmal').onclick=()=>zustand('start');
+zustand('start');
+</script></body></html>

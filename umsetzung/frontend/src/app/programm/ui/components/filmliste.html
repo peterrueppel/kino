@@ -1,0 +1,66 @@
+<div class="breit">
+  <table aria-label="Filme">
+    <thead>
+      <tr>
+        <th scope="col">Titel</th>
+        <th scope="col" class="zahl">Laufzeit</th>
+        <th scope="col">Altersfreigabe</th>
+        <th scope="col" class="zahl">Dauer als Filmvorstellung</th>
+        <th scope="col">Verleihvorgaben und Werbung</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (film of filme(); track film.filmId) {
+        <tr [class.neu]="film.filmId === angelegterFilm()">
+          <th scope="row">{{ film.titel }}</th>
+          <td class="zahl">{{ dauer(film.laufzeit) }}</td>
+          <td>{{ altersfreigabe(film.altersfreigabe) }}</td>
+          <td class="zahl">{{ dauer(film.dauerAlsFilmvorstellung) }}</td>
+          <td>
+            @if (anzahl(film); as text) {
+              <button
+                type="button"
+                [attr.aria-expanded]="aufgeklappt().has(film.filmId)"
+                [attr.aria-controls]="'einzelheiten-' + film.filmId"
+                [attr.aria-label]="text + ' zu ' + film.titel"
+                (click)="umschalten(film.filmId)"
+              >
+                <span aria-hidden="true">{{ aufgeklappt().has(film.filmId) ? '▾' : '▸' }}</span>
+                {{ text }}
+              </button>
+            } @else {
+              keine
+            }
+          </td>
+        </tr>
+        @if (anzahl(film)) {
+          <tr
+            class="einzelheiten"
+            [id]="'einzelheiten-' + film.filmId"
+            [hidden]="!aufgeklappt().has(film.filmId)"
+          >
+            <td colspan="5">
+              @if (film.verleihvorgaben.length > 0) {
+                <h2>Verleihvorgaben</h2>
+                <ul>
+                  @for (verleihvorgabe of film.verleihvorgaben; track $index) {
+                    <li>{{ verleihvorgabe }}</li>
+                  }
+                </ul>
+              }
+              @if (film.werbung.length > 0) {
+                <h2>Werbung</h2>
+                <ul>
+                  @for (werbespot of film.werbung; track $index) {
+                    <li>{{ werbespot.titel }}, {{ dauer(werbespot.dauer) }}</li>
+                  }
+                </ul>
+              }
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+<p class="hinweis">Dauer als Filmvorstellung: Werbung, Eisverkauf und Laufzeit zusammen.</p>

@@ -1,6 +1,7 @@
 package de.kino.programm.adapter.in.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -8,12 +9,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import de.kino.programm.application.port.in.FilmAnlegenCommand;
+import de.kino.programm.application.port.in.FilmeZurPlanungAnzeigenQuery;
 import de.kino.programm.application.port.in.WochenplanErstellen;
 import de.kino.programm.domain.model.Altersfreigabe;
 import de.kino.programm.domain.model.FilmId;
 import de.kino.programm.domain.model.FilmtitelFehlt;
 import de.kino.programm.domain.model.UngueltigeLaufzeit;
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -96,6 +100,43 @@ class WochenplanErstellenControllerTest {
                 .andExpect(jsonPath("$.type").value("urn:problem:validation"));
 
         Mockito.verifyNoInteractions(wochenplanErstellen);
+    }
+
+    @Test
+    void filmeZurPlanungAnzeigenAntwortetLautVertrag() throws Exception {
+        UUID mitWerbung = UUID.randomUUID();
+        UUID ohneWerbung = UUID.randomUUID();
+        Mockito.when(wochenplanErstellen.filmeZurPlanungAnzeigen(new FilmeZurPlanungAnzeigenQuery()))
+                .thenReturn(List.of(
+                        new de.kino.programm.application.port.in.FilmAuswahl(new FilmId(mitWerbung), "Pulp Fiction",
+                                Duration.ofMinutes(154), Altersfreigabe.FSK16, List.of("mindestens zwei Wochen"),
+                                List.of(new de.kino.programm.domain.model.Werbespot(
+                                        "Limonade", Duration.ofSeconds(45))),
+                                Duration.ofMinutes(164).plusSeconds(45)),
+                        new de.kino.programm.application.port.in.FilmAuswahl(new FilmId(ohneWerbung), "Zorro",
+                                Duration.ofMinutes(90), Altersfreigabe.FSK6, List.of(), List.of(),
+                                Duration.ofMinutes(100))));
+
+        mvc.perform(get("/api/programm/filme-zur-planung-anzeigen"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("""
+                        [{"filmId":"%s","titel":"Pulp Fiction","laufzeit":"PT2H34M","altersfreigabe":"FSK16",
+                          "verleihvorgaben":["mindestens zwei Wochen"],
+                          "werbung":[{"titel":"Limonade","dauer":"PT45S"}],
+                          "dauerAlsFilmvorstellung":"PT2H44M45S"},
+                         {"filmId":"%s","titel":"Zorro","laufzeit":"PT1H30M","altersfreigabe":"FSK6",
+                          "verleihvorgaben":[],"werbung":[],"dauerAlsFilmvorstellung":"PT1H40M"}]"""
+                        .formatted(mitWerbung, ohneWerbung), JsonCompareMode.STRICT));
+    }
+
+    @Test
+    void ohneFilmeIstDieAntwortEineLeereListe() throws Exception {
+        Mockito.when(wochenplanErstellen.filmeZurPlanungAnzeigen(Mockito.any())).thenReturn(List.of());
+
+        mvc.perform(get("/api/programm/filme-zur-planung-anzeigen"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]", JsonCompareMode.STRICT));
     }
 
     private ResultActions sende(String anfrage) throws Exception {

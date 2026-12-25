@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,5 +47,23 @@ class FilmTest {
     void leererTitelWirdAbgelehnt(String titel) {
         assertThatThrownBy(() -> Film.filmAnlegen(titel, Duration.ofMinutes(154), Altersfreigabe.FSK16))
                 .isInstanceOf(FilmtitelFehlt.class);
+    }
+
+    @Test
+    @DisplayName("dauerAlsFilmvorstellung: Werbung plus 10 Minuten Eisverkauf plus Laufzeit")
+    void dauerAlsFilmvorstellungEnthaeltWerbungUndEisverkauf() {
+        Film film = Film.rekonstituieren(FilmId.neu(), "Pulp Fiction", Duration.ofMinutes(154), Altersfreigabe.FSK16,
+                List.of(), List.of(new Werbespot("Limonade", Duration.ofSeconds(45)),
+                        new Werbespot("Popcorn", Duration.ofMinutes(15))));
+
+        assertThat(film.dauerAlsFilmvorstellung()).isEqualTo(Duration.ofMinutes(179).plusSeconds(45));
+    }
+
+    @Test
+    @DisplayName("dauerAlsFilmvorstellung: ohne Werbung nur Eisverkauf und Laufzeit")
+    void dauerAlsFilmvorstellungOhneWerbung() {
+        Film film = Film.filmAnlegen("Pulp Fiction", Duration.ofMinutes(154), Altersfreigabe.FSK16);
+
+        assertThat(film.dauerAlsFilmvorstellung()).isEqualTo(Duration.ofMinutes(164));
     }
 }

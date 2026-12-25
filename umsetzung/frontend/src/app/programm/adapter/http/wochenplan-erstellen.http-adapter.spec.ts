@@ -5,13 +5,18 @@ import { TestBed } from '@angular/core/testing';
 import { WochenplanErstellenHttpAdapter } from './wochenplan-erstellen.http-adapter';
 
 describe('WochenplanErstellenHttpAdapter', () => {
-  it('FilmAnlegen: sendet POST /api/programm/film laut Vertrag und liefert die FilmId', async () => {
+  let adapter: WochenplanErstellenHttpAdapter;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [WochenplanErstellenHttpAdapter, provideHttpClient(), provideHttpClientTesting()],
     });
-    const adapter = TestBed.inject(WochenplanErstellenHttpAdapter);
-    const http = TestBed.inject(HttpTestingController);
+    adapter = TestBed.inject(WochenplanErstellenHttpAdapter);
+    http = TestBed.inject(HttpTestingController);
+  });
 
+  it('FilmAnlegen: sendet POST /api/programm/film laut Vertrag und liefert die FilmId', async () => {
     const ergebnis = adapter.filmAnlegen({
       titel: 'Pulp Fiction',
       laufzeit: 'PT154M',
@@ -27,6 +32,35 @@ describe('WochenplanErstellenHttpAdapter', () => {
     anfrage.flush({ id: 'f-1' }, { status: 201, statusText: 'Created' });
 
     expect(await ergebnis).toBe('f-1');
+    http.verify();
+  });
+
+  it('FilmeZurPlanungAnzeigen: liest GET /api/programm/filme-zur-planung-anzeigen in der gelieferten Reihenfolge', async () => {
+    const pulpFiction = {
+      filmId: 'f-1',
+      titel: 'Pulp Fiction',
+      laufzeit: 'PT2H34M',
+      altersfreigabe: 'FSK16',
+      verleihvorgaben: ['mindestens zwei Wochen im größten Saal'],
+      werbung: [{ titel: 'Limonade', dauer: 'PT16M' }],
+      dauerAlsFilmvorstellung: 'PT3H',
+    };
+    const casablanca = {
+      filmId: 'f-2',
+      titel: 'Casablanca',
+      laufzeit: 'PT1H42M',
+      altersfreigabe: 'FSK6',
+      verleihvorgaben: [],
+      werbung: [],
+      dauerAlsFilmvorstellung: 'PT1H52M',
+    };
+
+    const ergebnis = adapter.filmeZurPlanungAnzeigen();
+    const anfrage = http.expectOne('/api/programm/filme-zur-planung-anzeigen');
+    expect(anfrage.request.method).toBe('GET');
+    anfrage.flush([pulpFiction, casablanca]);
+
+    expect(await ergebnis).toEqual([pulpFiction, casablanca]);
     http.verify();
   });
 });

@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "bddgen && playwright test",
+    "zuschauen": "ZUSCHAUEN=1 bddgen && ZUSCHAUEN=1 playwright test"
   },
   "keywords": [],
   "author": "",
