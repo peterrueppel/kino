@@ -138,6 +138,10 @@ class VerkaufIntegrationTest {
         http.hole(AUSLASTUNG).andExpect(jsonPath("$[0].verkaufteKinokarten").value(1));
         gibZurueck(bar, kartennummer(bar, 0))
                 .andExpect(jsonPath("$.type").value("urn:problem:kartenverkauf:barerstattung-nur-an-der-kasse"));
+        nimmAnDerKasseZurueck(bar).andExpect(status().isNoContent());
+        http.hole(AUSLASTUNG).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].verkaufteKinokarten").value(0))
+                .andExpect(jsonPath("$[0].einnahmen.betrag").value("0.00"));
     }
 
     @Test
@@ -220,6 +224,12 @@ class VerkaufIntegrationTest {
             throws Exception {
         return http.sende(verkauf + "/kinokarten-zurueckgeben", """
                 {"auftragsnummer":"%s","kartennummern":["%s"],"vertriebsweg":"ONLINE"}""".formatted(auftrag, kartennummer));
+    }
+
+    private ResultActions nimmAnDerKasseZurueck(String auftrag) throws Exception {
+        return http.sende(verkauf + "/kinokarten-zurueckgeben", """
+                {"auftragsnummer":"%s","kartennummern":["%s"],"vertriebsweg":"KASSE"}"""
+                .formatted(auftrag, kartennummer(auftrag, 0)));
     }
 
     private ResultActions entwerte(String kartennummer) throws Exception {

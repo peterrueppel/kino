@@ -19,7 +19,7 @@ status: entwurf
 ## Operationen
 | Operation | Auslöser | Ablauf | Ergebnis |
 |---|---|---|---|
-| `AuslastungAnzeigen` | Öffnen der Seite oder „Anzeigen“ | Von und Bis, vorbelegt mit der laufenden Kinowoche | Tabelle mit verkauften Kinokarten, Plätzen, Auslastung und Einnahmen |
+| `AuslastungAnzeigen` | Öffnen der Seite oder „Anzeigen“ | Von und Bis, vorbelegt mit der laufenden Kinowoche | Tabelle mit verkauften Kinokarten, Plätzen, Auslastung und Einnahmen, auch für abgesetzte Vorstellungen |
 | `WochenabrechnungErstellen` | „Abrechnen“ | Erster Tag vorbelegt mit der zuletzt beendeten Kinowoche, danach Rückfrage | „Die Kinowoche ab 07.01.2027 ist abgerechnet.“ |
 
 ## Zustände und Fehler

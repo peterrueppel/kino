@@ -6,6 +6,8 @@ Status: **Discover abgeschlossen (Gerüst)**. Szenarien und API-Vertrag entstehe
 - Die Kinowoche beginnt am Donnerstag, wie in *Programm*.
 - Rückgaben mindern verkaufte Kinokarten und Einnahmen der Vorstellung.
 
+- Abgesetzte Vorstellungen bleiben sichtbar, ohne verkaufte Kinokarten mit 0 (2026-12-25/E86).
+
 ## Annahmen (zu bestätigen)
 - A1: Der Kinoadmin löst die Wochenabrechnung aus, wie heute den CSV-Export.
 - A2: Einnahmen aus geschlossenen Veranstaltungen (z. B. Saalmiete) laufen außerhalb des Systems.

@@ -115,6 +115,7 @@ readModels:
 
 queries:
   - name: AuslastungAnzeigen
+    description: "Alle Vorstellungen im Zeitraum, nach Beginn sortiert. Auch abgesetzte, sind alle Kinokarten erstattet, dann mit 0"
     params:
       - { name: von, type: date }
       - { name: bis, type: date }

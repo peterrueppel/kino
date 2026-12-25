@@ -11,6 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Alle Vorstellungen im Zeitraum, nach Beginn sortiert. Auch abgesetzte, sind alle Kinokarten erstattet, dann mit 0 */
         get: operations["auslastungAnzeigen"];
         put?: never;
         post?: never;

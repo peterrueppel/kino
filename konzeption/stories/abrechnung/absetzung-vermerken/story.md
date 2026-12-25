@@ -2,7 +2,7 @@
 
 **Als** Kino
 **möchte ich** abgesetzte Vorstellungen kennzeichnen,
-**damit** sie die Auswertung nicht verfälschen.
+**damit** ihre Erstattungen in der Auswertung stimmen.
 
 ## Beschreibung
 Ausgelöst durch `VorstellungAbgesetzt`.

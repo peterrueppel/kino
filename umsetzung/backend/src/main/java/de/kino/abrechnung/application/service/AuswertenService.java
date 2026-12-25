@@ -30,7 +30,6 @@ public class AuswertenService implements Auswerten {
         return abrechnungen.findeImZeitraum(query.von(), query.bis()).stream()
                 .map(abrechnungen::finde)
                 .flatMap(Optional::stream)
-                .filter(Vorstellungsabrechnung::istAuszuweisen)
                 .sorted(Comparator.comparing(Vorstellungsabrechnung::beginn).thenComparing(v -> v.id().value()))
                 .map(v -> new Auslastung(v.id(), v.titel(), v.beginn(), v.platzanzahl(), v.verkaufteKinokarten(),
                         v.einnahmen(), v.auslastungProzent()))

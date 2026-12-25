@@ -15,6 +15,7 @@ paths:
       operationId: auslastungAnzeigen
       tags:
         - Auswerten
+      description: Alle Vorstellungen im Zeitraum, nach Beginn sortiert. Auch abgesetzte, sind alle Kinokarten erstattet, dann mit 0
       parameters:
         - name: von
           in: query
