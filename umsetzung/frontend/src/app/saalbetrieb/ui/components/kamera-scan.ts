@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 
+import { EinlassKontrollierenFacade } from '../../application/einlass-kontrollieren.facade';
 import { KameraEinlassFacade } from '../../application/kamera-einlass.facade';
 import { EINLASS_FEHLER } from '../fehlertexte';
 
@@ -56,10 +57,10 @@ import { EINLASS_FEHLER } from '../fehlertexte';
       <button
         matButton="outlined"
         type="button"
-        [attr.aria-pressed]="einlass.ton()"
-        (click)="einlass.tonSchalten()"
+        [attr.aria-pressed]="kontrolle.ton()"
+        (click)="kontrolle.tonSchalten()"
       >
-        Ton <span aria-hidden="true">{{ einlass.ton() ? 'an' : 'aus' }}</span>
+        Ton <span aria-hidden="true">{{ kontrolle.ton() ? 'an' : 'aus' }}</span>
       </button>
       @if (einlass.kamera()?.hatLicht) {
         <button
@@ -181,6 +182,7 @@ import { EINLASS_FEHLER } from '../fehlertexte';
 export class KameraScan {
   readonly vorstellung = input.required<string>();
   protected readonly einlass = inject(KameraEinlassFacade);
+  protected readonly kontrolle = inject(EinlassKontrollierenFacade);
 
   private readonly flaeche = viewChild.required<ElementRef<HTMLElement>>('flaeche');
   private readonly bild = viewChild.required<ElementRef<HTMLVideoElement>>('bild');

@@ -25,14 +25,12 @@ export class KameraEinlassFacade {
   private readonly _kamera = signal<Kamera | undefined>(undefined);
   private readonly _fehler = signal<KameraFehler | undefined>(undefined);
   private readonly _scan = signal<Scan>(BEREIT);
-  private readonly _ton = signal(true);
   private readonly _licht = signal(false);
 
   /** Läuft, solange sie da ist. */
   readonly kamera = this._kamera.asReadonly();
   readonly fehler = this._fehler.asReadonly();
   readonly scan = this._scan.asReadonly();
-  readonly ton = this._ton.asReadonly();
   readonly licht = this._licht.asReadonly();
 
   private vorstellungId: VorstellungId = '';
@@ -98,10 +96,6 @@ export class KameraEinlassFacade {
     this._fehler.set(undefined);
   }
 
-  tonSchalten(): void {
-    this._ton.update((an) => !an);
-  }
-
   async lichtSchalten(): Promise<void> {
     const an = !this._licht();
     try {
@@ -133,7 +127,7 @@ export class KameraEinlassFacade {
     if (kamera !== this._kamera()) {
       return;
     }
-    this.geraet.signalGeben(!fehler, this._ton());
+    this.einlass.signalGeben(!fehler);
     if (fehler) {
       if (fehler === 'technisch') {
         // Nicht geprüft, also darf sie sofort noch einmal.

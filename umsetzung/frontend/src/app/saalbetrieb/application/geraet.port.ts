@@ -18,10 +18,12 @@ export interface Kamera {
   schliessen(): void;
 }
 
-/** Das Handy des Einlassers. */
+/** Das Gerät des Einlassers. */
 export abstract class GeraetPort {
-  /** Nur nach einem Tippen aufrufen, sonst bleibt der Ton stumm. Scheitert mit KameraStoerung. */
+  /** Bereitet auch den Ton vor, deshalb nur nach einem Tippen aufrufen. Scheitert mit KameraStoerung. */
   abstract kameraOeffnen(): Promise<Kamera>;
+  /** Nur nach einer Eingabe aufrufen, sonst bleibt der Ton stumm. */
+  abstract tonVorbereiten(): void;
   /** Ton und Vibration zu einem Ergebnis. */
   abstract signalGeben(zutritt: boolean, mitTon: boolean): void;
 }

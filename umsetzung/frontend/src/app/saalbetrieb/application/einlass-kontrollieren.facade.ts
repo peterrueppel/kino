@@ -1,15 +1,33 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 
 import { Fehlerart, Vorgang } from '../../shared/vorgang';
 import { Kartennummer, moeglicheKartennummer, VorstellungId } from '../domain/ablauf';
 import { EinlassKontrollierenPort } from './einlass-kontrollieren.port';
+import { GeraetPort } from './geraet.port';
 
 @Injectable()
 export class EinlassKontrollierenFacade {
   private readonly port = inject(EinlassKontrollierenPort);
+  private readonly geraet = inject(GeraetPort);
+
+  private readonly _ton = signal(true);
+  /** Gilt für die Kamera und den Scanner. */
+  readonly ton = this._ton.asReadonly();
 
   private readonly entwerten = new Vorgang();
   private letzte: Promise<unknown> = Promise.resolve();
+
+  tonSchalten(): void {
+    this._ton.update((an) => !an);
+  }
+
+  tonVorbereiten(): void {
+    this.geraet.tonVorbereiten();
+  }
+
+  signalGeben(zutritt: boolean): void {
+    this.geraet.signalGeben(zutritt, this._ton());
+  }
 
   /** Prüft eine Kinokarte nach der anderen, keine geht verloren. Liefert den Grund, wenn es keinen Zutritt gibt. */
   kinokarteEntwerten(

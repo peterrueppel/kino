@@ -9,6 +9,7 @@ export const EINLASS_FEHLER = {
   KinokarteGesperrt: 'Kein Zutritt: Diese Kinokarte wurde zurückgegeben.',
   KinokarteBereitsEntwertet: 'Kein Zutritt: Diese Kinokarte wurde schon gescannt.',
   FalscheVorstellung: 'Kein Zutritt: Diese Kinokarte gilt für eine andere Vorstellung.',
+  KartennummerFehlt: 'Gib die Kartennummer ein.',
   VorstellungFehlt: 'Wähle zuerst die Vorstellung.',
   technisch: 'Die Kinokarte konnte nicht geprüft werden. Scanne sie noch einmal.',
 } as const;

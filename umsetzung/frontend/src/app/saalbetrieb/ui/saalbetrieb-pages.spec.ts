@@ -50,6 +50,7 @@ const einlass = { kinokarteEntwerten: vi.fn<EinlassKontrollierenPort['kinokarteE
 const geraet = {
   kameraOeffnen: vi.fn<GeraetPort['kameraOeffnen']>(),
   signalGeben: vi.fn<GeraetPort['signalGeben']>(),
+  tonVorbereiten: vi.fn<GeraetPort['tonVorbereiten']>(),
 };
 const providers = [
   { provide: AblaufplaeneAnsehenPort, useValue: plaene },
@@ -64,6 +65,7 @@ beforeEach(() => {
   }));
   plaene.tagesablaufplanAnzeigen.mockReset().mockResolvedValue(saal2);
   einlass.kinokarteEntwerten.mockReset().mockResolvedValue();
+  geraet.signalGeben.mockReset();
 });
 
 describe('Seite Ablaufpläne', () => {
@@ -72,11 +74,24 @@ describe('Seite Ablaufpläne', () => {
     expect(seite.text).toContain('An diesem Tag gibt es keine Vorstellungen.');
     await seite.fuelle('Tag', '2027-01-08');
     expect(seite.text).toContain('Pulp Fiction20:1622:50');
-    expect(seite.text).toMatch(/Jazzabend19:0021:00 ?Sonderveranstaltung/);
+    expect(seite.text).toMatch(/Jazzabend ?Sonderveranstaltung ?19:0021:00/);
+    expect(seite.element.querySelector('h1')?.textContent).toContain(
+      'Ablaufpläne, Freitag, 08.01.2027',
+    );
 
     await seite.fuelle('Saal', 's-2');
     expect(plaene.tagesablaufplanAnzeigen).toHaveBeenCalledWith('s-2', '2027-01-08');
     expect(seite.element.querySelectorAll('table')).toHaveLength(1);
+  });
+
+  it('meldet das Laden, der Ausdruck nennt den Tag der gezeigten Pläne', async () => {
+    const seite = await Seite.oeffne(AblaufplaenePage, providers);
+    await seite.fuelle('Tag', '2027-01-08');
+    expect(seite.text).not.toContain('wird geladen');
+    plaene.gesamtablaufplanAnzeigen.mockReturnValue(new Promise(() => undefined));
+    await seite.fuelle('Tag', '2027-01-09');
+    expect(seite.text).toContain('Ablaufplan wird geladen …');
+    expect(seite.element.querySelector('h1')?.textContent).toContain('08.01.2027');
   });
 
   it('kein Ablaufplan für den Saal', async () => {
@@ -102,14 +117,59 @@ describe('Seite Einlass', () => {
     expect(seite.text).toContain('Wähle zuerst die Vorstellung.');
 
     expect(seite.text).toContain('20:00 Pulp Fiction, Saal 1');
+    // Der nächste Scan darf sich nicht anhängen.
+    expect(seite.fokus).toBe('Kartennummer');
+    expect((document.activeElement as HTMLInputElement).value).toBe('');
+    expect(einlass.kinokarteEntwerten).not.toHaveBeenCalled();
+    expect(geraet.signalGeben).toHaveBeenCalledExactlyOnceWith(false, true);
     await seite.fuelle('Vorstellung', 'v-1');
+    await seite.fuelle('Kartennummer', 'k-1');
     await seite.klicke('Prüfen');
     expect(einlass.kinokarteEntwerten).toHaveBeenCalledExactlyOnceWith('k-1', 'v-1');
+    expect(geraet.signalGeben).toHaveBeenLastCalledWith(true, true);
     expect(seite.element.querySelector('[role=status]')?.textContent).toMatch(
       /^\s*Zutritt\s+Kinokarte k-1\s*$/,
     );
     await seite.klicke('Prüfen');
     expect(einlass.kinokarteEntwerten).toHaveBeenCalledTimes(1);
+    expect(seite.fehlerAm('Kartennummer')).toBe('Gib die Kartennummer ein.');
+    expect(seite.fokus).toBe('Kartennummer');
+    await seite.fuelle('Kartennummer', 'k-2');
+    expect(seite.fehlerAm('Kartennummer')).toBeUndefined();
+  });
+
+  it('nennt das Laden und einen Tag ohne Vorstellungen', async () => {
+    const seite = await bereit();
+    expect(seite.text).not.toContain('keine Vorstellungen');
+    let antworte = (): void => undefined;
+    plaene.gesamtablaufplanAnzeigen.mockImplementationOnce(
+      (tag) => new Promise((fertig) => (antworte = () => fertig({ tag, saele: [] }))),
+    );
+    await seite.fuelle('Tag', '2027-01-09');
+    expect(seite.text).toContain('Ablaufplan wird geladen …');
+    expect(seite.text).not.toContain('Pulp Fiction');
+    antworte();
+    await seite.ruhe();
+    expect(seite.text).toContain('An diesem Tag gibt es keine Vorstellungen.');
+    expect(seite.text).not.toContain('wird geladen');
+  });
+
+  it('der Ton lässt sich ausschalten und bleibt es auch mit der Kamera', async () => {
+    const seite = await bereit();
+    await seite.klicke('Ton an');
+    await seite.fuelle('Vorstellung', 'v-1');
+    await seite.fuelle('Kartennummer', 'k-1');
+    await seite.klicke('Prüfen');
+    expect(geraet.signalGeben).toHaveBeenCalledExactlyOnceWith(true, false);
+    geraet.kameraOeffnen.mockResolvedValue({
+      aufnahme: null as unknown as MediaStream,
+      hatLicht: false,
+      lesen: vi.fn(),
+      lichtSchalten: vi.fn(),
+      schliessen: vi.fn(),
+    });
+    await seite.klicke('Mit Kamera scannen');
+    expect(seite.knopf('Ton aus')).toBeTruthy();
   });
 
   it('ein Scan während der Prüfung geht nicht verloren, jedes Ergebnis nennt seine Kinokarte', async () => {
@@ -123,6 +183,8 @@ describe('Seite Einlass', () => {
     await seite.klicke('Prüfen');
     await seite.fuelle('Kartennummer', 'k-2');
     await seite.klicke('Prüfen');
+    await seite.klicke('Prüfen');
+    expect(seite.fehlerAm('Kartennummer')).toBeUndefined();
     expect(seite.text).toContain('Wird geprüft');
     expect(seite.text).not.toContain('Zutritt');
     expect(einlass.kinokarteEntwerten).toHaveBeenCalledTimes(1);
@@ -161,7 +223,6 @@ describe('Einlass mit der Kamera', () => {
   beforeEach(() => {
     lichtSchalten.mockReset().mockResolvedValue();
     schliessen.mockReset();
-    geraet.signalGeben.mockReset();
     geraet.kameraOeffnen.mockReset().mockImplementation(async () => ({
       aufnahme: null as unknown as MediaStream,
       hatLicht: true,

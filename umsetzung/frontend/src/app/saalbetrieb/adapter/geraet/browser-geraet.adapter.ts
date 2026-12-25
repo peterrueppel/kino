@@ -11,8 +11,7 @@ export class BrowserGeraetAdapter extends GeraetPort {
   private audio: AudioContext | undefined;
 
   async kameraOeffnen(): Promise<Kamera> {
-    this.audio ??= new AudioContext();
-    void this.audio.resume();
+    this.tonVorbereiten();
     // Ohne HTTPS bietet der Browser gar keine Kamera an.
     const medien = navigator.mediaDevices as MediaDevices | undefined;
     if (!medien) {
@@ -28,6 +27,11 @@ export class BrowserGeraetAdapter extends GeraetPort {
     } catch (ursache) {
       throw new KameraStoerung(kameraFehler(ursache));
     }
+  }
+
+  tonVorbereiten(): void {
+    this.audio ??= new AudioContext();
+    void this.audio.resume();
   }
 
   signalGeben(zutritt: boolean, mitTon: boolean): void {
