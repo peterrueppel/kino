@@ -13,7 +13,7 @@ status: entwurf
 ## Seiten
 | Seite | Zweck | Operationen | Erreichbar über |
 |---|---|---|---|
-| Filme | Alle Filme sehen und pflegen | `FilmeZurPlanungAnzeigen`, `FilmAnlegen`, `FilmKorrigieren`, `VerleihvorgabeErfassen`, `WerbungZuordnen` | Hauptnavigation |
+| Filme | Alle Filme sehen und pflegen | `FilmeZurPlanungAnzeigen`, `FilmAnlegen`, `FilmKorrigieren`, `VerleihvorgabeErfassen`, `WerbungZuordnen`, `FilmplakatZuordnen` | Hauptnavigation |
 | Wochenplanung | Wochenplan einer Kinowoche erstellen und ändern | `WochenplanungAnzeigen`, `WochenplanAnlegen`, `VorstellungPlanen`, `VorstellungEntfernen`, `WochenplanFreigeben`, `VorstellungAbsetzen`, `ZusatzvorstellungPlanen`, `SaeleZurPlanungAnzeigen`, `FilmeZurPlanungAnzeigen` | Hauptnavigation, Einstieg des Kinomanagers |
 | Wochenplan | Öffentlicher, freigegebener Wochenplan, je Vorstellung ein Verweis zum Kauf | `WochenplanAnzeigen` | Eigener Einstieg für Kinobesucher |
 | Kasse | Derselbe Wochenplan, der Verweis führt zum Verkauf an der Kasse | `WochenplanAnzeigen` | Hauptnavigation |
@@ -32,6 +32,7 @@ Im Experiment knapp beschrieben, die laufende Oberfläche dient als Entwurf (`ko
 | `FilmKorrigieren` | „Bearbeiten“ in der Zeile des Films, Abschnitt mit den Angaben | Titel, Laufzeit und Altersfreigabe sind vorbelegt. Hinweis, dass geplante Vorstellungen unverändert bleiben | „Die Angaben sind gespeichert.“ |
 | `VerleihvorgabeErfassen` | derselbe Dialog, Abschnitt „Verleihvorgabe ergänzen“ | Freitext | „Die Verleihvorgabe ist ergänzt.“ |
 | `WerbungZuordnen` | derselbe Dialog, Abschnitt „Werbung“ | Werbespots mit Minuten und Sekunden hinzufügen, ändern, entfernen, zusammen speichern | „Die Werbung ist gespeichert.“ |
+| `FilmplakatZuordnen` | derselbe Dialog, Abschnitt „Filmplakat“ | Adresse des Bildes, leer entfernt es. Hinweis, dass geplante Vorstellungen unverändert bleiben. In der Liste steht das Filmplakat klein vor dem Titel | „Das Filmplakat ist gespeichert.“ |
 | `WochenplanungAnzeigen` | Seite Wochenplanung | Je Tag eine Tabelle, abgesetzte Vorstellungen durchgestrichen mit Grund, Zustand „Entwurf“ oder „Freigegeben“ | |
 | `WochenplanAnlegen` | „Wochenplan anlegen“, wenn es keinen gibt | ohne Eingaben, für die angezeigte Kinowoche | „Der Wochenplan ist angelegt.“ |
 | `VorstellungPlanen` | „Vorstellung planen“ im Entwurf | Dialog. Eigener Titel und Dauer erscheinen nur ohne Film, der Kartenpreis nur bei öffentlichen Veranstaltungen | „Die Vorstellung ist geplant.“ |
@@ -40,7 +41,7 @@ Im Experiment knapp beschrieben, die laufende Oberfläche dient als Entwurf (`ko
 | `WochenplanFreigeben` | „Wochenplan freigeben“ | Rückfrage | „Der Wochenplan ist freigegeben.“ |
 | `VorstellungAbsetzen` | „Absetzen“ in der Zeile, nur nach der Freigabe | Rückfrage nennt Vorstellung und Folgen | „Die Vorstellung ist abgesetzt.“ |
 | `ZusatzvorstellungPlanen` | „Zusatzvorstellung planen“, nur solange Ersatz offen ist | derselbe Dialog wie beim Planen | „Die Zusatzvorstellung ist geplant.“ |
-| `WochenplanAnzeigen` | Seite Wochenplan oder Kasse | Je Tag eine Tabelle, „Kaufen“ oder „Verkaufen“ in der Zeile | |
+| `WochenplanAnzeigen` | Seite Wochenplan oder Kasse | Je Tag eine Tabelle, „Kaufen“ oder „Verkaufen“ in der Zeile. Für Kinobesucher darüber die Filmplakate der Kinowoche, jeder Film einmal, mit Titel und Altersfreigabe. Fehlt das Bild oder lädt es nicht, steht dort eine Fläche mit dem Titel. Die Kasse zeigt keine Filmplakate, dort zählt Tempo | |
 
 Die Texte zu allen fachlichen Fehlern stehen in `umsetzung/frontend/src/app/programm/ui/fehlertexte.ts`. Sie erscheinen über dem Formular oder in der Rückfrage.
 

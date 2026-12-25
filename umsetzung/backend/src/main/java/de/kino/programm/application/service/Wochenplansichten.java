@@ -27,8 +27,9 @@ final class Wochenplansichten {
         Map<SaalId, Saal> jeId = saeleDes(wochenplan, saele);
         return new WochenplanAnsicht(wochenplan.id(), wochenplan.ersterTag(), sortiert(wochenplan, jeId)
                 .filter(v -> v.art().oeffentlich() && !v.istAbgesetzt())
-                .map(v -> new WochenplanEintrag(v.id(), v.art(), v.titel(), v.altersfreigabe(),
-                        jeId.get(v.saalId()).name(), v.beginn(), v.ende(), v.kartenpreis()))
+                .map(v -> new WochenplanEintrag(v.id(), v.art(), v.filmId(), v.titel(), v.altersfreigabe(),
+                        jeId.get(v.saalId()).name(), v.beginn(), v.ende(), v.kartenpreis(),
+                        v.filmplakat()))
                 .toList());
     }
 

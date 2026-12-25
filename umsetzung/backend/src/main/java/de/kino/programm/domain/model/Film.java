@@ -4,6 +4,7 @@ import de.kino.shared.domain.AggregateRoot;
 import de.kino.shared.domain.ValidationException;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /** Ein Werk mit Titel, Laufzeit und Altersfreigabe, das gezeigt werden kann. */
@@ -19,26 +20,28 @@ public class Film extends AggregateRoot {
     private Altersfreigabe altersfreigabe;
     private List<String> verleihvorgaben;
     private List<Werbespot> werbung;
+    private Filmplakat filmplakat;
 
     private Film(FilmId id, String titel, Duration laufzeit, Altersfreigabe altersfreigabe,
-            List<String> verleihvorgaben, List<Werbespot> werbung) {
+            List<String> verleihvorgaben, List<Werbespot> werbung, Filmplakat filmplakat) {
         this.id = id;
         this.titel = titel;
         this.laufzeit = laufzeit;
         this.altersfreigabe = altersfreigabe;
         this.verleihvorgaben = List.copyOf(verleihvorgaben);
         this.werbung = List.copyOf(werbung);
+        this.filmplakat = filmplakat;
     }
 
     /** Command FilmAnlegen: prüft INV-1 und INV-2, meldet FilmAngelegt. */
     public static Film filmAnlegen(String titel, Duration laufzeit, Altersfreigabe altersfreigabe) {
         pruefeAngaben(titel, laufzeit, altersfreigabe);
-        Film film = new Film(FilmId.neu(), titel, laufzeit, altersfreigabe, List.of(), List.of());
+        Film film = new Film(FilmId.neu(), titel, laufzeit, altersfreigabe, List.of(), List.of(), null);
         film.registriere(new FilmAngelegt(film.id, film.titel));
         return film;
     }
 
-    /** Command FilmKorrigieren: ersetzt Titel, Laufzeit und Altersfreigabe. Verleihvorgaben und Werbung bleiben. */
+    /** Command FilmKorrigieren: ersetzt Titel, Laufzeit und Altersfreigabe. Alles andere bleibt. */
     public void filmKorrigieren(String titel, Duration laufzeit, Altersfreigabe altersfreigabe) {
         pruefeAngaben(titel, laufzeit, altersfreigabe);
         this.titel = titel;
@@ -62,9 +65,15 @@ public class Film extends AggregateRoot {
         registriere(new WerbungZugeordnet(id));
     }
 
+    /** Command FilmplakatZuordnen: ersetzt das bisherige Filmplakat, null entfernt es. */
+    public void filmplakatZuordnen(Filmplakat filmplakat) {
+        this.filmplakat = filmplakat;
+        registriere(new FilmplakatZugeordnet(id));
+    }
+
     public static Film rekonstituieren(FilmId id, String titel, Duration laufzeit, Altersfreigabe altersfreigabe,
-            List<String> verleihvorgaben, List<Werbespot> werbung) {
-        return new Film(id, titel, laufzeit, altersfreigabe, verleihvorgaben, werbung);
+            List<String> verleihvorgaben, List<Werbespot> werbung, Filmplakat filmplakat) {
+        return new Film(id, titel, laufzeit, altersfreigabe, verleihvorgaben, werbung, filmplakat);
     }
 
     private static void pruefeAngaben(String titel, Duration laufzeit, Altersfreigabe altersfreigabe) {
@@ -118,5 +127,9 @@ public class Film extends AggregateRoot {
 
     public List<Werbespot> werbung() {
         return werbung;
+    }
+
+    public Optional<Filmplakat> filmplakat() {
+        return Optional.ofNullable(filmplakat);
     }
 }

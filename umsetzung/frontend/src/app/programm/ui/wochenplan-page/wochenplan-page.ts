@@ -8,7 +8,8 @@ import { Kopfzeile } from '../../../shared/ui/kopfzeile';
 import { formatiereTagLang, uhrzeitVon } from '../../../shared/zeit';
 import { WochenplanAnsehenFacade } from '../../application/wochenplan-ansehen.facade';
 import { formatiereAltersfreigabe } from '../../domain/film';
-import { jeTag } from '../../domain/wochenplan';
+import { filmeIm, jeTag } from '../../domain/wochenplan';
+import { Filmplakate } from '../components/filmplakate';
 import { kinowocheAusAdresse } from '../components/kinowoche-aus-adresse';
 import { KinowocheWahl } from '../components/kinowoche-wahl';
 import { PLAN_LADEFEHLER } from '../fehlertexte';
@@ -16,7 +17,7 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
 /** Öffentlicher Wochenplan mit dem Weg zum Kauf, für Kinobesucher und an der Kasse. */
 @Component({
   selector: 'app-wochenplan-page',
-  imports: [Fehlermeldung, KinowocheWahl, Kopfzeile, MatButton, RouterLink],
+  imports: [Fehlermeldung, Filmplakate, KinowocheWahl, Kopfzeile, MatButton, RouterLink],
   providers: [WochenplanAnsehenFacade],
   template: `
     <app-kopfzeile [bereich]="kasse ? 'kasse' : 'kinobesucher'" />
@@ -44,6 +45,9 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
         />
       }
       @if (facade.wochenplan.daten()) {
+        @if (!kasse && filme().length > 0) {
+          <app-filmplakate [filme]="filme()" />
+        }
         @for (t of tage(); track t.tag) {
           <h2>{{ tagLang(t.tag) }}</h2>
           <div class="tabelle">
@@ -104,6 +108,10 @@ export class WochenplanPage {
   protected readonly geld = formatiereGeld;
   protected readonly altersfreigabe = formatiereAltersfreigabe;
   protected readonly tage = computed(() => jeTag(this.facade.wochenplan.daten()?.eintraege ?? []));
+
+  protected readonly filme = computed(() =>
+    filmeIm(this.facade.wochenplan.daten()?.eintraege ?? []),
+  );
 
   constructor() {
     effect(() => void this.facade.ladeWochenplanAnzeigen(this.kinowoche.ersterTag()));

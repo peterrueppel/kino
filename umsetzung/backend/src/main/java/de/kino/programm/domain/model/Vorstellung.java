@@ -7,13 +7,13 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Entity im Wochenplan. Titel, Altersfreigabe, Werbung, Eisverkauf und Ende werden beim Planen festgehalten.
+ * Entity im Wochenplan. Titel, Altersfreigabe, Filmplakat, Werbung, Eisverkauf und Ende werden beim Planen festgehalten.
  * Unveränderlich: Der Wochenplan ersetzt sie durch einen neuen Stand. Fehlende Angaben sind null.
  */
 public record Vorstellung(VorstellungId id, Veranstaltungsart art, FilmId filmId, String titel,
         Altersfreigabe altersfreigabe, List<Werbespot> werbung, Duration eisverkauf, SaalId saalId,
         Saalgroesse saalgroesse, Instant beginn, Instant ende, Geldbetrag kartenpreis, boolean zusatzvorstellung,
-        Absetzungsgrund absetzungsgrund) {
+        Absetzungsgrund absetzungsgrund, Filmplakat filmplakat) {
 
     public Vorstellung {
         werbung = List.copyOf(werbung);
@@ -33,16 +33,16 @@ public record Vorstellung(VorstellungId id, Veranstaltungsart art, FilmId filmId
 
     Vorstellung veroeffentlichtMit(Saalgroesse groesse) {
         return new Vorstellung(id, art, filmId, titel, altersfreigabe, werbung, eisverkauf, saalId, groesse, beginn,
-                ende, kartenpreis, zusatzvorstellung, absetzungsgrund);
+                ende, kartenpreis, zusatzvorstellung, absetzungsgrund, filmplakat);
     }
 
     Vorstellung alsZusatzvorstellung() {
         return new Vorstellung(id, art, filmId, titel, altersfreigabe, werbung, eisverkauf, saalId, saalgroesse, beginn,
-                ende, kartenpreis, true, absetzungsgrund);
+                ende, kartenpreis, true, absetzungsgrund, filmplakat);
     }
 
     Vorstellung abgesetztWegen(Absetzungsgrund grund) {
         return new Vorstellung(id, art, filmId, titel, altersfreigabe, werbung, eisverkauf, saalId, saalgroesse, beginn,
-                ende, kartenpreis, zusatzvorstellung, grund);
+                ende, kartenpreis, zusatzvorstellung, grund, filmplakat);
     }
 }

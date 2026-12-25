@@ -42,6 +42,7 @@ public class Vorstellungsplanung {
         Wochenplan.pruefeDauer(dauer);
         return new Vorstellung(VorstellungId.neu(), angaben.art(), angaben.filmId(), titel, altersfreigabe, werbung,
                 filmvorstellung ? Film.EISVERKAUF : null, angaben.saalId(), null, angaben.beginn(),
-                angaben.beginn().plus(dauer), angaben.kartenpreis(), false, null);
+                angaben.beginn().plus(dauer), angaben.kartenpreis(), false, null,
+                film == null ? null : film.filmplakat().orElse(null));
     }
 }

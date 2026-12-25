@@ -13,6 +13,7 @@ import de.kino.programm.application.port.in.FilmeZurPlanungAnzeigenQuery;
 import de.kino.programm.application.port.in.WochenplanErstellen;
 import de.kino.programm.domain.model.Altersfreigabe;
 import de.kino.programm.domain.model.FilmId;
+import de.kino.programm.domain.model.Filmplakat;
 import de.kino.programm.domain.model.FilmtitelFehlt;
 import de.kino.programm.domain.model.UngueltigeLaufzeit;
 import java.time.Duration;
@@ -112,10 +113,11 @@ class WochenplanErstellenControllerTest {
                                 Duration.ofMinutes(154), Altersfreigabe.FSK16, List.of("mindestens zwei Wochen"),
                                 List.of(new de.kino.programm.domain.model.Werbespot(
                                         "Limonade", Duration.ofSeconds(45))),
-                                Duration.ofMinutes(164).plusSeconds(45)),
+                                Duration.ofMinutes(164).plusSeconds(45),
+                                new Filmplakat("https://filmplakate.example/pulp-fiction.jpg")),
                         new de.kino.programm.application.port.in.FilmAuswahl(new FilmId(ohneWerbung), "Zorro",
                                 Duration.ofMinutes(90), Altersfreigabe.FSK6, List.of(), List.of(),
-                                Duration.ofMinutes(100))));
+                                Duration.ofMinutes(100), null)));
 
         mvc.perform(get("/api/programm/filme-zur-planung-anzeigen"))
                 .andExpect(status().isOk())
@@ -124,7 +126,8 @@ class WochenplanErstellenControllerTest {
                         [{"filmId":"%s","titel":"Pulp Fiction","laufzeit":"PT2H34M","altersfreigabe":"FSK16",
                           "verleihvorgaben":["mindestens zwei Wochen"],
                           "werbung":[{"titel":"Limonade","dauer":"PT45S"}],
-                          "dauerAlsFilmvorstellung":"PT2H44M45S"},
+                          "dauerAlsFilmvorstellung":"PT2H44M45S",
+                          "filmplakat":{"adresse":"https://filmplakate.example/pulp-fiction.jpg"}},
                          {"filmId":"%s","titel":"Zorro","laufzeit":"PT1H30M","altersfreigabe":"FSK6",
                           "verleihvorgaben":[],"werbung":[],"dauerAlsFilmvorstellung":"PT1H40M"}]"""
                         .formatted(mitWerbung, ohneWerbung), JsonCompareMode.STRICT));

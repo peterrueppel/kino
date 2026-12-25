@@ -13,7 +13,16 @@
     <tbody>
       @for (film of filme(); track film.filmId) {
         <tr [class.neu]="film.filmId === angelegterFilm()">
-          <th scope="row">{{ film.titel }}</th>
+          <th scope="row">
+            <span class="film">
+              <app-filmplakat-bild
+                [titel]="film.titel"
+                [filmplakat]="film.filmplakat"
+                [dekorativ]="true"
+              />
+              {{ film.titel }}
+            </span>
+          </th>
           <td class="zahl">{{ dauer(film.laufzeit) }}</td>
           <td>
             <span class="freigabe">{{ altersfreigabe(film.altersfreigabe) }}</span>

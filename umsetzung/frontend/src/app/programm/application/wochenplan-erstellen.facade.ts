@@ -3,7 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { leseProblemDetails } from '../../shared/problem-details';
 import { Abfrage, Vorgang } from '../../shared/vorgang';
 import { Tag } from '../../shared/zeit';
-import { FilmAuswahl, FilmId, Werbespot } from '../domain/film';
+import { FilmAuswahl, FilmId, Filmplakat, Werbespot } from '../domain/film';
 import { PlanungsAnsicht, SaalAuswahl, VorstellungId, WochenplanId } from '../domain/wochenplan';
 import {
   FilmAnlegen,
@@ -47,7 +47,7 @@ export class WochenplanErstellenFacade {
   readonly filmeLaden = this._filmeLaden.asReadonly();
   readonly filmeLadenGescheitert = this._filmeLadenGescheitert.asReadonly();
 
-  /** FilmKorrigieren, VerleihvorgabeErfassen und WerbungZuordnen. */
+  /** FilmKorrigieren, VerleihvorgabeErfassen, WerbungZuordnen und FilmplakatZuordnen. */
   readonly filmBearbeiten = new Vorgang();
   /** Alle Änderungen am Wochenplan. */
   readonly planAendern = new Vorgang();
@@ -122,6 +122,12 @@ export class WochenplanErstellenFacade {
   async werbungZuordnen(filmId: FilmId, werbung: readonly Werbespot[]): Promise<boolean> {
     return !!(await this.filmBearbeiten.ausfuehren(() =>
       this.port.werbungZuordnen(filmId, werbung),
+    ));
+  }
+
+  async filmplakatZuordnen(filmId: FilmId, filmplakat?: Filmplakat): Promise<boolean> {
+    return !!(await this.filmBearbeiten.ausfuehren(() =>
+      this.port.filmplakatZuordnen(filmId, filmplakat),
     ));
   }
 

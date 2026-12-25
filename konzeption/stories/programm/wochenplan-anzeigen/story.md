@@ -5,11 +5,12 @@
 **damit** ich weiß, was in dieser und der kommenden Kinowoche läuft.
 
 ## Beschreibung
-Der Kinobesucher sieht die öffentlichen, nicht abgesetzten Vorstellungen der Kinowoche, nach Beginn sortiert.
+Der Kinobesucher sieht die öffentlichen, nicht abgesetzten Vorstellungen der Kinowoche, nach Beginn sortiert. Darüber stehen die Filmplakate der Filme, die in dieser Kinowoche laufen.
 
 ## Regeln
 - Geschlossene und abgesetzte Vorstellungen fehlen.
 - Ein Entwurf gilt als unbekannt.
+- Jeder Film erscheint bei den Filmplakaten einmal, gleich wie viele Vorstellungen er hat. Ohne Filmplakat steht dort nur sein Titel.
 
 ## Bezug
 - Kontext: Programm

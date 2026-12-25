@@ -3,6 +3,7 @@ package de.kino.programm.adapter.in.web;
 import de.kino.programm.application.port.in.FilmAnlegenCommand;
 import de.kino.programm.application.port.in.FilmKorrigierenCommand;
 import de.kino.programm.application.port.in.FilmeZurPlanungAnzeigenQuery;
+import de.kino.programm.application.port.in.FilmplakatZuordnenCommand;
 import de.kino.programm.application.port.in.PlanungsAnsicht;
 import de.kino.programm.application.port.in.SaalAuswahl;
 import de.kino.programm.application.port.in.SaeleZurPlanungAnzeigenQuery;
@@ -18,6 +19,7 @@ import de.kino.programm.application.port.in.WochenplanungAnzeigenQuery;
 import de.kino.programm.application.port.in.ZusatzvorstellungPlanenCommand;
 import de.kino.programm.domain.model.Altersfreigabe;
 import de.kino.programm.domain.model.FilmId;
+import de.kino.programm.domain.model.Filmplakat;
 import de.kino.programm.domain.model.Geldbetrag;
 import de.kino.programm.domain.model.SaalId;
 import de.kino.programm.domain.model.Veranstaltungsart;
@@ -79,6 +81,12 @@ public class WochenplanErstellenController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void werbungZuordnen(@PathVariable UUID id, @Valid @RequestBody WerbungZuordnenRequest request) {
         wochenplanErstellen.werbungZuordnen(new WerbungZuordnenCommand(new FilmId(id), request.werbung()));
+    }
+
+    @PostMapping("/film/{id}/filmplakat-zuordnen")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void filmplakatZuordnen(@PathVariable UUID id, @RequestBody FilmplakatZuordnenRequest request) {
+        wochenplanErstellen.filmplakatZuordnen(new FilmplakatZuordnenCommand(new FilmId(id), request.filmplakat()));
     }
 
     @PostMapping("/wochenplan")
@@ -148,6 +156,10 @@ public class WochenplanErstellenController {
     }
 
     record WerbungZuordnenRequest(@NotNull List<de.kino.programm.domain.model.@NotNull Werbespot> werbung) {
+    }
+
+    /** Ohne Filmplakat wird das bisherige entfernt. */
+    record FilmplakatZuordnenRequest(Filmplakat filmplakat) {
     }
 
     record WochenplanAnlegenRequest(@NotNull LocalDate ersterTag) {

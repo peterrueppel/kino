@@ -21,6 +21,11 @@ export interface Werbespot {
   readonly dauer: Dauer;
 }
 
+/** Bild, mit dem ein Film beworben wird. Gespeichert ist nur, wo es im Internet liegt. */
+export interface Filmplakat {
+  readonly adresse: string;
+}
+
 /** Read Model: Film mit allem, was der Kinomanager bei der Planung beachtet. */
 export interface FilmAuswahl {
   readonly filmId: FilmId;
@@ -30,6 +35,7 @@ export interface FilmAuswahl {
   readonly verleihvorgaben: readonly string[];
   readonly werbung: readonly Werbespot[];
   readonly dauerAlsFilmvorstellung: Dauer;
+  readonly filmplakat?: Filmplakat;
 }
 
 export const HOECHSTE_LAUFZEIT_MINUTEN = 6 * 60;
@@ -46,6 +52,11 @@ export function erfuelltInv1Laufzeit(minuten: number): boolean {
 /** Nur zur Benutzerführung, durchgesetzt wird INV-2 im Backend: der Titel ist nicht leer. */
 export function erfuelltInv2Filmtitel(titel: string): boolean {
   return titel.trim() !== '';
+}
+
+/** Nur zur Benutzerführung, durchgesetzt wird die Regel im Backend: vollständige https-Adresse, höchstens 2000 Zeichen. */
+export function istFilmplakatAdresse(adresse: string): boolean {
+  return adresse.length <= 2000 && /^https:\/\/[^/\s]+\S*$/i.test(adresse);
 }
 
 /** 154 wird zu „2 Std. 34 Min.“. */

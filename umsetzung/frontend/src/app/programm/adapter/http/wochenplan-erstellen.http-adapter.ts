@@ -8,7 +8,7 @@ import {
   VorstellungPlanen,
   WochenplanErstellenPort,
 } from '../../application/wochenplan-erstellen.port';
-import { FilmAuswahl, FilmId, Werbespot } from '../../domain/film';
+import { FilmAuswahl, FilmId, Filmplakat, Werbespot } from '../../domain/film';
 import { PlanungsAnsicht, SaalAuswahl, VorstellungId, WochenplanId } from '../../domain/wochenplan';
 import type { components, operations, paths } from './api';
 
@@ -20,6 +20,7 @@ const PFADE = {
   korrigieren: '/api/programm/film/{id}/film-korrigieren',
   verleihvorgabe: '/api/programm/film/{id}/verleihvorgabe-erfassen',
   werbung: '/api/programm/film/{id}/werbung-zuordnen',
+  filmplakat: '/api/programm/film/{id}/filmplakat-zuordnen',
   filme: '/api/programm/filme-zur-planung-anzeigen',
   saele: '/api/programm/saele-zur-planung-anzeigen',
   planung: '/api/programm/wochenplanung-anzeigen',
@@ -56,6 +57,11 @@ export class WochenplanErstellenHttpAdapter extends WochenplanErstellenPort {
   werbungZuordnen(filmId: FilmId, werbung: readonly Werbespot[]): Promise<void> {
     const request: Schemas['WerbungZuordnenRequest'] = { werbung: [...werbung] };
     return this.api.sende(PFADE.werbung, request, filmId);
+  }
+
+  filmplakatZuordnen(filmId: FilmId, filmplakat?: Filmplakat): Promise<void> {
+    const request: Schemas['FilmplakatZuordnenRequest'] = { filmplakat };
+    return this.api.sende(PFADE.filmplakat, request, filmId);
   }
 
   async filmeZurPlanungAnzeigen(): Promise<readonly FilmAuswahl[]> {

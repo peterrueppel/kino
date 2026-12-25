@@ -35,11 +35,14 @@ Status: **Design ausgearbeitet**, offene Fragen siehe unten. API-Vertrag: `umset
 - A17: Ein Film lässt sich jederzeit korrigieren, auch wenn schon Vorstellungen mit ihm geplant oder freigegeben sind.
 - A18: Eine Korrektur ohne Änderung der Werte gelingt und meldet ebenfalls `FilmKorrigiert`.
 
+- A19: Ein Filmplakat ist eine Adresse im Internet, das System speichert kein Bild. Beim Ansehen lädt der Browser es vom fremden Anbieter.
+
 ## Entscheidungen
 - **Filme lassen sich korrigieren** (Entscheidung des Menschen, bisher Teil der offenen Frage 2). `FilmKorrigieren` ändert Titel, Laufzeit und Altersfreigabe nach denselben Regeln wie `FilmAnlegen` (INV-1, INV-2). Verleihvorgaben und Werbung bleiben unberührt. Bereits geplante Vorstellungen behalten den festgehaltenen Titel, ihre Altersfreigabe und ihr Ende. Wer die Korrektur im Entwurf übernehmen will, entfernt die Vorstellung und plant sie neu. Das Entfernen von Verleihvorgaben ist damit nicht entschieden.
 - **Wochenplan bleibt ein Aggregat mit Vorstellungen als Entities.** Freigabe und Überschneidungsfreiheit im Saal müssen gemeinsam gelten. Die Größe ist überschaubar (Vorstellungen einer Woche), und nur der Kinomanager ändert den Plan.
 - **Wochengrenze:** Eine Vorstellung gehört zur Woche ihres Beginns, auch wenn sie danach endet. Überschneidungen mit der vorigen und der folgenden Woche kann ein einzelner Wochenplan nicht erkennen. Das prüft der Domain Service *Wochenplanabgrenzung* beim Planen und erneut bei der Freigabe, weil beide Pläne unabhängig geändert werden. Es bleibt ein kleines Restrisiko, wenn beide Nachbarwochen im selben Augenblick freigegeben werden. Bei einem einzigen Kinomanager ist das vertretbar.
 - **Eindeutigkeit je Woche:** Auch das ist eine Regel zwischen Aggregaten. *Wochenplanabgrenzung* prüft sie, das Speichern sichert sie ab. Weil jede Kinowoche am Donnerstag beginnt, sind zwei Wochen entweder gleich oder ohne gemeinsamen Tag. Es genügt, den ersten Tag zu vergleichen, und die Nachbarwochen liegen genau sieben Tage entfernt.
+- **Das Filmplakat wird wie der Titel beim Planen festgehalten** (Entscheidung des Menschen). Ein neues gilt nur für danach geplante Vorstellungen. Haben Vorstellungen eines Films in einer Kinowoche verschiedene Filmplakate, zeigt die Übersicht das der frühesten Vorstellung, die eines hat.
 - **Titel, Altersfreigabe, Werbung, Eisverkauf und Ende werden beim Planen festgehalten.** Eine spätere Änderung der Werbung ändert geplante Vorstellungen nicht. Sonst könnten Überschneidungen unbemerkt entstehen, und veröffentlichte Werbung und Ende passten nicht zusammen. Wer neue Werbung übernehmen will, entfernt die Vorstellung im Entwurf und plant sie neu.
 - **Titel und Ende berechnet der Domain Service *Vorstellungsplanung***, weil Film und Saal eigene Aggregate sind. Die Regeln über das Ergebnis (INV-1, 2, 3, 6, 7, 8, 11, 12, 13) prüft der Wochenplan.
 - **Saalname und Platzanzahl** werden erst bei der Freigabe ermittelt, bei einer Zusatzvorstellung sofort (*Planveroeffentlichung*). Umbauten während des Entwurfs sind so berücksichtigt.
@@ -63,6 +66,7 @@ Bis zur Klärung gilt das jeweils genannte Verhalten.
 4. **Soll das System warnen, wenn sich die Werbung eines Films nach dem Planen geändert hat?** Heute: nein. Betroffen: `PlanungsEintrag`.
 5. **Soll der Kinoadmin vor einem Umbau gewarnt werden, der freigegebene Vorstellungen absetzt, und erfährt der Kinomanager davon?** Heute: Der Kinoadmin wird nicht gewarnt, der Kinomanager sieht es nur in der Planung. Ein falsch eingegebenes Datum setzt unwiderruflich Vorstellungen ab und erstattet Kinokarten. Empfehlung: beides, die Warnung vor dem Umbau zuerst. Betroffen: *Saalverwaltung* und eventuell ein neuer Driven Port in *Programm*.
 6. **Was geschieht mit freigegebenen Vorstellungen, wenn ein Film korrigiert wird, insbesondere seine Altersfreigabe?** Heute: nichts, sie behalten die festgehaltenen Angaben. Der Kinomanager kann sie nur absetzen, und dafür ist keine Zusatzvorstellung möglich (INV-13). Betroffen: `FilmKorrigieren`, `PlanungsEintrag`.
+7. **Woher kommen die Filmplakate im Betrieb?** Heute: Adresse eines fremden Anbieters. Vor echtem Betrieb zu klären sind die Nutzungsrechte (Verleiher) und der Datenschutz, weil der fremde Anbieter Aufrufe der Kinobesucher sieht. Alternative: Bild hochladen und selbst ausliefern. Betroffen: `Filmplakat`, `FilmplakatZuordnen`.
 
 ## Validator
 Keine Fehler, keine Warnungen.

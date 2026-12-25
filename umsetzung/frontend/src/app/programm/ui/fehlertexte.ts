@@ -12,6 +12,8 @@ export const FILM_BEARBEITEN_FEHLER = {
   FilmtitelFehlt: FEHLERTEXTE.FilmtitelFehlt,
   UngueltigeLaufzeit: FEHLERTEXTE.UngueltigeLaufzeit,
   laufzeitKeineGanzeZahl: FEHLERTEXTE.laufzeitKeineGanzeZahl,
+  filmplakatUngueltig:
+    'Die Adresse des Filmplakats muss vollständig sein und mit https:// beginnen.',
   verleihvorgabeFehlt: 'Gib die Verleihvorgabe ein.',
   Eingabe: 'Jeder Werbespot braucht einen Titel und eine Dauer von mindestens 1 Sekunde.',
   technisch: 'Die Änderung konnte nicht gespeichert werden. Deine Eingaben bleiben erhalten.',

@@ -5,11 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import de.kino.programm.application.port.in.FilmAnlegenCommand;
 import de.kino.programm.application.port.in.FilmAuswahl;
 import de.kino.programm.application.port.in.FilmKorrigierenCommand;
+import de.kino.programm.application.port.in.FilmplakatZuordnenCommand;
 import de.kino.programm.application.port.in.VerleihvorgabeErfassenCommand;
 import de.kino.programm.application.port.in.WerbungZuordnenCommand;
 import de.kino.programm.application.port.in.FilmeZurPlanungAnzeigenQuery;
 import de.kino.programm.domain.model.Altersfreigabe;
 import de.kino.programm.domain.model.FilmId;
+import de.kino.programm.domain.model.Filmplakat;
 import de.kino.programm.domain.model.Werbespot;
 import io.cucumber.java.de.Angenommen;
 import io.cucumber.java.de.Dann;
@@ -48,6 +50,18 @@ public class FilmSchritte {
     public void verleihvorgabeErfassen(String titel, String vorgabe) {
         welt.wochenplanErstellen.verleihvorgabeErfassen(
                 new VerleihvorgabeErfassenCommand(welt.film(titel).id(), vorgabe));
+    }
+
+    @Angenommen("dem Film {string} ist das Filmplakat {string} zugeordnet")
+    @Wenn("der Kinomanager dem Film {string} das Filmplakat {string} zuordnet")
+    public void filmplakatZuordnen(String titel, String adresse) {
+        welt.wochenplanErstellen.filmplakatZuordnen(
+                new FilmplakatZuordnenCommand(welt.film(titel).id(), new Filmplakat(adresse)));
+    }
+
+    @Wenn("der Kinomanager das Filmplakat des Films {string} entfernt")
+    public void filmplakatEntfernen(String titel) {
+        welt.wochenplanErstellen.filmplakatZuordnen(new FilmplakatZuordnenCommand(welt.film(titel).id(), null));
     }
 
     @Wenn("der Kinomanager den Film {string} auf {string} mit {int} Minuten und {string} korrigiert")

@@ -3,11 +3,12 @@ import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 
 import { FilmAuswahl, FilmId, formatiereAltersfreigabe, formatiereDauer } from '../../domain/film';
+import { FilmplakatBild } from './filmplakat-bild';
 
 /** Tabelle der Filme für die Operation FilmeZurPlanungAnzeigen, in der gelieferten Reihenfolge. */
 @Component({
   selector: 'app-filmliste',
-  imports: [MatButton, MatIcon],
+  imports: [FilmplakatBild, MatButton, MatIcon],
   templateUrl: './filmliste.html',
   styleUrl: './filmliste.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

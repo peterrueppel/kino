@@ -10,6 +10,7 @@ describe('Seite Filme: Film bearbeiten', () => {
     filmKorrigieren: vi.fn<WochenplanErstellenPort['filmKorrigieren']>(),
     verleihvorgabeErfassen: vi.fn<WochenplanErstellenPort['verleihvorgabeErfassen']>(),
     werbungZuordnen: vi.fn<WochenplanErstellenPort['werbungZuordnen']>(),
+    filmplakatZuordnen: vi.fn<WochenplanErstellenPort['filmplakatZuordnen']>(),
   };
   let seite: Seite;
 
@@ -46,6 +47,28 @@ describe('Seite Filme: Film bearbeiten', () => {
       altersfreigabe: 'FSK12',
     });
     expect(seite.text).toContain('Die Angaben sind gespeichert.');
+  });
+
+  it('ordnet ein Filmplakat zu und entfernt es', async () => {
+    const adresse = 'https://filmplakate.example/a.jpg';
+    await seite.fuelle('Adresse des Filmplakats', 'http://filmplakate.example/a.jpg');
+    await seite.klicke('Filmplakat speichern');
+    expect(seite.text).toContain('mit https:// beginnen');
+    expect(port.filmplakatZuordnen).not.toHaveBeenCalled();
+
+    port.filmplakatZuordnen.mockRejectedValueOnce(problem('validation'));
+    await seite.fuelle('Adresse des Filmplakats', adresse);
+    await seite.klicke('Filmplakat speichern');
+    expect(seite.text).toContain('mit https:// beginnen');
+
+    await seite.klicke('Filmplakat speichern');
+    expect(port.filmplakatZuordnen).toHaveBeenLastCalledWith('f-1', { adresse });
+    expect(seite.text).toContain('Das Filmplakat ist gespeichert.');
+
+    await seite.klicke('Pulp Fictoin bearbeiten');
+    await seite.fuelle('Adresse des Filmplakats', '');
+    await seite.klicke('Filmplakat speichern');
+    expect(port.filmplakatZuordnen).toHaveBeenLastCalledWith('f-1', undefined);
   });
 
   it('ergänzt eine Verleihvorgabe', async () => {

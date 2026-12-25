@@ -9,6 +9,7 @@
 |---|---|---|---|
 | Film | Programm | Ein Werk mit Titel, Laufzeit und Altersfreigabe, das gezeigt werden kann | Vorstellung |
 | Altersfreigabe | Programm | FSK-Einstufung eines Films | |
+| Filmplakat | Programm | Bild, mit dem ein Film beworben wird. Kinobesucher sehen es im Wochenplan | Werbespot |
 | Wochenplan | Programm | Alle Vorstellungen einer Kinowoche. Er entsteht als Entwurf, wird überarbeitet und dann als Ganzes freigegeben | Tagesablaufplan, Buchungsplan |
 | Wochenplanstatus | Programm | Stand eines Wochenplans: Entwurf oder freigegeben | |
 | Kinowoche | Programm, Abrechnung | Sieben Kalendertage von Donnerstag bis Mittwoch. Zeitraum eines Wochenplans und einer Wochenabrechnung. Gleiche Bedeutung in beiden Kontexten | Kalenderwoche |

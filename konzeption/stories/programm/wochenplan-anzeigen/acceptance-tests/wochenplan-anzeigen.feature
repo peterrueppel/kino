@@ -19,3 +19,17 @@ Funktionalität: Wochenplan anzeigen
     Angenommen der Film "Pulp Fiction" ist am "08.01.2027 20:00" in "Saal 1" geplant
     Wenn der Kinobesucher den Wochenplan zum "09.01.2027" ansieht
     Dann wird der Vorgang mit "WochenplanUnbekannt" abgelehnt
+
+  Szenario: Kinobesucher sehen das Filmplakat
+    Angenommen dem Film "Pulp Fiction" ist das Filmplakat "https://filmplakate.example/pulp-fiction.jpg" zugeordnet
+    Und der Film "Pulp Fiction" ist am "08.01.2027 20:00" in "Saal 1" geplant
+    Und der Film "Pulp Fiction" ist am "09.01.2027 20:00" in "Saal 1" geplant
+    Und der Wochenplan ab "07.01.2027" ist freigegeben
+    Wenn der Kinobesucher den Wochenplan zum "09.01.2027" ansieht
+    Dann sieht er zum Film "Pulp Fiction" das Filmplakat "https://filmplakate.example/pulp-fiction.jpg"
+
+  Szenario: Ein Film ohne Filmplakat
+    Angenommen der Film "Pulp Fiction" ist am "08.01.2027 20:00" in "Saal 1" geplant
+    Und der Wochenplan ab "07.01.2027" ist freigegeben
+    Wenn der Kinobesucher den Wochenplan zum "09.01.2027" ansieht
+    Dann sieht er zum Film "Pulp Fiction" kein Filmplakat

@@ -1,6 +1,14 @@
 import { Geldbetrag } from '../../shared/geld';
 import { Tag, Zeitpunkt } from '../../shared/zeit';
-import { Altersfreigabe, Dauer, FilmAuswahl, FilmId, Laufzeit, Werbespot } from '../domain/film';
+import {
+  Altersfreigabe,
+  Dauer,
+  FilmAuswahl,
+  FilmId,
+  Filmplakat,
+  Laufzeit,
+  Werbespot,
+} from '../domain/film';
 import {
   PlanungsAnsicht,
   SaalAuswahl,
@@ -35,6 +43,9 @@ export abstract class WochenplanErstellenPort {
   abstract verleihvorgabeErfassen(filmId: FilmId, vorgabe: string): Promise<void>;
   /** Ersetzt die bisherige Werbung. */
   abstract werbungZuordnen(filmId: FilmId, werbung: readonly Werbespot[]): Promise<void>;
+
+  /** Ersetzt das bisherige Filmplakat, ohne Angabe wird es entfernt. */
+  abstract filmplakatZuordnen(filmId: FilmId, filmplakat?: Filmplakat): Promise<void>;
 
   /** Alle Filme, vom Backend nach Titel sortiert. */
   abstract filmeZurPlanungAnzeigen(): Promise<readonly FilmAuswahl[]>;

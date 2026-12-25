@@ -16,6 +16,8 @@ public interface WochenplanErstellen {
 
     void werbungZuordnen(WerbungZuordnenCommand command);
 
+    void filmplakatZuordnen(FilmplakatZuordnenCommand command);
+
     WochenplanId wochenplanAnlegen(WochenplanAnlegenCommand command);
 
     VorstellungId vorstellungPlanen(VorstellungPlanenCommand command);

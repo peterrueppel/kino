@@ -23,6 +23,12 @@ valueObjects:
     rules:
       - "titel ist nicht leer"
       - "dauer ist positiv"
+  - name: Filmplakat
+    description: "Bild, mit dem ein Film beworben wird. Festgehalten wird nur, wo es im Internet liegt, nicht das Bild selbst"
+    attributes:
+      - { name: adresse, type: string }
+    rules:
+      - "adresse ist eine vollständige https-Adresse mit höchstens 2000 Zeichen"
   - name: Geldbetrag
     attributes:
       - { name: betrag, type: decimal }
@@ -62,6 +68,7 @@ aggregates:
       - { name: altersfreigabe, type: Altersfreigabe }
       - { name: verleihvorgaben, type: list<text>, description: "Vorgaben des Verleihers, Grundlage für die Planung" }
       - { name: werbung, type: list<Werbespot>, description: "Laut Buchungsplan der Werbeagentur" }
+      - { name: filmplakat, type: Filmplakat, required: false }
     invariants:
       - { id: INV-1, rule: "Die Laufzeit ist positiv und höchstens 6 Stunden" }
       - { id: INV-2, rule: "Der Titel ist nicht leer" }
@@ -76,7 +83,7 @@ aggregates:
         emits: [FilmAngelegt]
         failsWith: [UngueltigeLaufzeit, FilmtitelFehlt]
       - name: FilmKorrigieren
-        description: "Ersetzt Titel, Laufzeit und Altersfreigabe. Verleihvorgaben und Werbung bleiben; bereits geplante Vorstellungen behalten Titel, Altersfreigabe und Ende."
+        description: "Ersetzt Titel, Laufzeit und Altersfreigabe. Verleihvorgaben, Werbung und Filmplakat bleiben; bereits geplante Vorstellungen behalten Titel, Altersfreigabe und Ende."
         params:
           - { name: titel, type: string }
           - { name: laufzeit, type: duration }
@@ -93,6 +100,11 @@ aggregates:
         params:
           - { name: werbung, type: list<Werbespot> }
         emits: [WerbungZugeordnet]
+      - name: FilmplakatZuordnen
+        description: "Ersetzt das bisherige Filmplakat, ohne Angabe wird es entfernt. Bereits geplante Vorstellungen behalten ihres."
+        params:
+          - { name: filmplakat, type: Filmplakat, required: false }
+        emits: [FilmplakatZugeordnet]
     events:
       - name: FilmAngelegt
         attributes:
@@ -107,6 +119,9 @@ aggregates:
           - { name: filmId, type: FilmId }
           - { name: vorgabe, type: text }
       - name: WerbungZugeordnet
+        attributes:
+          - { name: filmId, type: FilmId }
+      - name: FilmplakatZugeordnet
         attributes:
           - { name: filmId, type: FilmId }
 
@@ -151,13 +166,14 @@ aggregates:
       - { name: status, type: WochenplanStatus }
     entities:
       - name: Vorstellung
-        description: "Titel, Altersfreigabe, Werbung, Eisverkauf und Ende werden beim Planen festgehalten. Spätere Änderungen am Film wirken nicht zurück."
+        description: "Titel, Altersfreigabe, Filmplakat, Werbung, Eisverkauf und Ende werden beim Planen festgehalten. Spätere Änderungen am Film wirken nicht zurück."
         identity: { name: VorstellungId }
         attributes:
           - { name: art, type: Veranstaltungsart }
           - { name: filmId, type: FilmId, required: false }
           - { name: titel, type: string }
           - { name: altersfreigabe, type: Altersfreigabe, required: false, description: "Nur bei einem Film" }
+          - { name: filmplakat, type: Filmplakat, required: false, description: "Nur bei einem Film, Stand beim Planen" }
           - { name: werbung, type: list<Werbespot>, description: "Stand beim Planen, passt so immer zum Ende. Leer außer bei FILMVORSTELLUNG" }
           - { name: eisverkauf, type: duration, required: false, description: "Nur bei FILMVORSTELLUNG, 10 Minuten" }
           - { name: saalId, type: SaalId }
@@ -306,7 +322,7 @@ aggregates:
 domainServices:
   - name: Vorstellungsplanung
     description: >
-      Bestimmt aus Art, Film und Saal, was eine Vorstellung festhält: bei einem Film Titel und Altersfreigabe, bei einer
+      Bestimmt aus Art, Film und Saal, was eine Vorstellung festhält: bei einem Film Titel, Altersfreigabe und Filmplakat, bei einer
       FILMVORSTELLUNG auch Werbung und Eisverkauf, und das Ende nach INV-11. Ohne Film ergibt sich das Ende aus der angegebenen Dauer.
       Meldet FilmUnbekannt, SaalUnbekannt und SaalAmTagNichtVerfuegbar (am Tag des Beginns gilt noch keine Saalgroesse).
       Alle übrigen Regeln prüft der Wochenplan selbst.
@@ -330,12 +346,14 @@ readModels:
     attributes:
       - { name: vorstellungId, type: VorstellungId }
       - { name: art, type: Veranstaltungsart }
+      - { name: filmId, type: FilmId, required: false }
       - { name: titel, type: string }
       - { name: altersfreigabe, type: Altersfreigabe, required: false }
       - { name: saalName, type: string }
       - { name: beginn, type: datetime }
       - { name: ende, type: datetime }
       - { name: kartenpreis, type: Geldbetrag }
+      - { name: filmplakat, type: Filmplakat, required: false, description: "Stand beim Planen. Fehlt ohne Film oder wenn keines zugeordnet war" }
   - name: WochenplanAnsicht
     description: Freigegebener Wochenplan für Kinobesucher, externe Werbung und Presse, nach Beginn sortiert
     attributes:
@@ -377,6 +395,7 @@ readModels:
       - { name: verleihvorgaben, type: list<text> }
       - { name: werbung, type: list<Werbespot> }
       - { name: dauerAlsFilmvorstellung, type: duration, description: "Werbung plus Eisverkauf plus Laufzeit. Bei allen anderen Arten zählt nur die Laufzeit" }
+      - { name: filmplakat, type: Filmplakat, required: false }
   - name: SaalAuswahl
     description: Saal mit seiner Größe am gewünschten Tag
     attributes:
@@ -412,7 +431,7 @@ ports:
   driving:
     - name: WochenplanErstellen
       actor: Kinomanager
-      operations: [FilmAnlegen, FilmKorrigieren, VerleihvorgabeErfassen, WerbungZuordnen, WochenplanAnlegen, VorstellungPlanen, VorstellungEntfernen, WochenplanFreigeben, VorstellungAbsetzen, ZusatzvorstellungPlanen, WochenplanungAnzeigen, FilmeZurPlanungAnzeigen, SaeleZurPlanungAnzeigen]
+      operations: [FilmAnlegen, FilmKorrigieren, VerleihvorgabeErfassen, WerbungZuordnen, FilmplakatZuordnen, WochenplanAnlegen, VorstellungPlanen, VorstellungEntfernen, WochenplanFreigeben, VorstellungAbsetzen, ZusatzvorstellungPlanen, WochenplanungAnzeigen, FilmeZurPlanungAnzeigen, SaeleZurPlanungAnzeigen]
     - name: WochenplanAnsehen
       actor: Kinobesucher
       operations: [WochenplanAnzeigen]

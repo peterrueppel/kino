@@ -23,6 +23,7 @@ import de.kino.programm.application.port.in.WochenplanungAnzeigenQuery;
 import de.kino.programm.application.port.in.ZusatzvorstellungPlanenCommand;
 import de.kino.programm.domain.model.Absetzungsgrund;
 import de.kino.programm.domain.model.FilmId;
+import de.kino.programm.domain.model.Filmplakat;
 import de.kino.programm.domain.model.Geldbetrag;
 import de.kino.programm.domain.model.SaalId;
 import de.kino.programm.domain.model.Saalgroesse;
@@ -300,6 +301,18 @@ public class WochenplanSchritte {
     @Dann("sieht er im öffentlichen Wochenplan {int} Vorstellungen")
     public void siehtOeffentlich(int anzahl) {
         assertThat(oeffentlich.eintraege()).hasSize(anzahl);
+    }
+
+    @Dann("sieht er zum Film {string} das Filmplakat {string}")
+    public void siehtFilmplakat(String titel, String adresse) {
+        assertThat(oeffentlich.eintraege()).filteredOn(e -> e.titel().equals(titel)).isNotEmpty()
+                .allSatisfy(e -> assertThat(e.filmplakat()).isEqualTo(new Filmplakat(adresse)));
+    }
+
+    @Dann("sieht er zum Film {string} kein Filmplakat")
+    public void siehtKeinFilmplakat(String titel) {
+        assertThat(oeffentlich.eintraege()).filteredOn(e -> e.titel().equals(titel)).isNotEmpty()
+                .allSatisfy(e -> assertThat(e.filmplakat()).isNull());
     }
 
     @Dann("im öffentlichen Wochenplan zum {string} steht die Vorstellung {string}")

@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { FilmId } from '../../domain/film';
 import { WochenplanErstellenHttpAdapter } from './wochenplan-erstellen.http-adapter';
 
 describe('WochenplanErstellenHttpAdapter', () => {
@@ -32,6 +33,17 @@ describe('WochenplanErstellenHttpAdapter', () => {
     anfrage.flush({ id: 'f-1' }, { status: 201, statusText: 'Created' });
 
     expect(await ergebnis).toBe('f-1');
+    http.verify();
+  });
+
+  it('FilmplakatZuordnen: sendet das Filmplakat laut Vertrag', async () => {
+    const filmplakat = { adresse: 'https://filmplakate.example/a.jpg' };
+    const ergebnis = adapter.filmplakatZuordnen('f-1' as FilmId, filmplakat);
+    const anfrage = http.expectOne('/api/programm/film/f-1/filmplakat-zuordnen');
+    expect(anfrage.request.method).toBe('POST');
+    expect(anfrage.request.body).toEqual({ filmplakat });
+    anfrage.flush(null, { status: 204, statusText: 'No Content' });
+    await ergebnis;
     http.verify();
   });
 

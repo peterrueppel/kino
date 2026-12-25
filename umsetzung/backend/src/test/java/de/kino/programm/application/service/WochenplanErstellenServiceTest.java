@@ -74,12 +74,12 @@ class WochenplanErstellenServiceTest {
         FilmId id = FilmId.neu();
         Werbespot limonade = new Werbespot("Limonade", Duration.ofMinutes(16));
         filme.speichere(Film.rekonstituieren(id, "Pulp Fiction", Duration.ofMinutes(154), Altersfreigabe.FSK16,
-                List.of("mindestens zwei Wochen im größten Saal"), List.of(limonade)));
+                List.of("mindestens zwei Wochen im größten Saal"), List.of(limonade), null));
 
         assertThat(service.filmeZurPlanungAnzeigen(new FilmeZurPlanungAnzeigenQuery()))
                 .containsExactly(new FilmAuswahl(id, "Pulp Fiction", Duration.ofMinutes(154), Altersfreigabe.FSK16,
                         List.of("mindestens zwei Wochen im größten Saal"), List.of(limonade),
-                        Duration.ofMinutes(180)));
+                        Duration.ofMinutes(180), null));
         assertThat(gemeldet).isEmpty();
     }
 
@@ -121,6 +121,6 @@ class WochenplanErstellenServiceTest {
 
     private void speichereFilm(FilmId id, String titel) {
         filme.speichere(Film.rekonstituieren(id, titel, Duration.ofMinutes(94), Altersfreigabe.FSK12,
-                List.of(), List.of()));
+                List.of(), List.of(), null));
     }
 }

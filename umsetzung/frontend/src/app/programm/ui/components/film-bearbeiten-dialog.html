@@ -27,6 +27,24 @@
     </div>
   </form>
 
+  <h3>Filmplakat</h3>
+  <form class="formular" (submit)="$event.preventDefault(); filmplakatSpeichern()">
+    @if (abschnitt() === 'filmplakat') {
+      <app-fehlermeldung [fehler]="angezeigt()" [texte]="texte" />
+    }
+    <mat-form-field>
+      <mat-label>Adresse des Filmplakats</mat-label>
+      <input matInput type="text" inputmode="url" autocomplete="off" [formControl]="filmplakat" />
+    </mat-form-field>
+    <p class="hilfe">
+      Beginnt mit https://. Leer lassen, um das Filmplakat zu entfernen. Bereits geplante
+      Vorstellungen bleiben unverändert.
+    </p>
+    <div class="aktionen">
+      <button matButton="outlined" type="submit" [disabled]="laedt()">Filmplakat speichern</button>
+    </div>
+  </form>
+
   <h3>Verleihvorgabe ergänzen</h3>
   <form class="formular" (submit)="$event.preventDefault(); vorgabeSpeichern()">
     @if (abschnitt() === 'verleihvorgabe') {

@@ -4,6 +4,7 @@ import de.kino.programm.application.port.in.FilmAnlegenCommand;
 import de.kino.programm.application.port.in.FilmAuswahl;
 import de.kino.programm.application.port.in.FilmKorrigierenCommand;
 import de.kino.programm.application.port.in.FilmeZurPlanungAnzeigenQuery;
+import de.kino.programm.application.port.in.FilmplakatZuordnenCommand;
 import de.kino.programm.application.port.in.PlanungsAnsicht;
 import de.kino.programm.application.port.in.SaalAuswahl;
 import de.kino.programm.application.port.in.SaeleZurPlanungAnzeigenQuery;
@@ -102,6 +103,14 @@ public class WochenplanErstellenService implements WochenplanErstellen {
     public void werbungZuordnen(WerbungZuordnenCommand command) {
         Film film = lade(command.filmId());
         film.werbungZuordnen(command.werbung());
+        speichere(film);
+    }
+
+    @Override
+    @Transactional
+    public void filmplakatZuordnen(FilmplakatZuordnenCommand command) {
+        Film film = lade(command.filmId());
+        film.filmplakatZuordnen(command.filmplakat());
         speichere(film);
     }
 
@@ -254,6 +263,7 @@ public class WochenplanErstellenService implements WochenplanErstellen {
 
     private static FilmAuswahl zuFilmAuswahl(Film film) {
         return new FilmAuswahl(film.id(), film.titel(), film.laufzeit(), film.altersfreigabe(),
-                film.verleihvorgaben(), film.werbung(), film.dauerAlsFilmvorstellung());
+                film.verleihvorgaben(), film.werbung(), film.dauerAlsFilmvorstellung(),
+                film.filmplakat().orElse(null));
     }
 }

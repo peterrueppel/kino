@@ -3,6 +3,7 @@ package de.kino.programm.adapter.out.persistence;
 import de.kino.programm.domain.model.Absetzungsgrund;
 import de.kino.programm.domain.model.Altersfreigabe;
 import de.kino.programm.domain.model.FilmId;
+import de.kino.programm.domain.model.Filmplakat;
 import de.kino.programm.domain.model.Geldbetrag;
 import de.kino.programm.domain.model.SaalId;
 import de.kino.programm.domain.model.Saalgroesse;
@@ -109,7 +110,8 @@ class WochenplanJpaEntity {
             @Column(precision = 19, scale = 2) BigDecimal kartenpreis,
             String waehrung,
             boolean zusatzvorstellung,
-            @Enumerated(EnumType.STRING) Absetzungsgrund absetzungsgrund) {
+            @Enumerated(EnumType.STRING) Absetzungsgrund absetzungsgrund,
+            @Column(length = 2000) String filmplakatAdresse) {
 
         static VorstellungEmbeddable von(Vorstellung v) {
             return new VorstellungEmbeddable(v.id().value(), v.art(), v.filmId() == null ? null : v.filmId().value(),
@@ -118,7 +120,7 @@ class WochenplanJpaEntity {
                     v.saalgroesse() == null ? null : v.saalgroesse().platzanzahl(), v.beginn(), v.ende(),
                     v.kartenpreis() == null ? null : v.kartenpreis().betrag(),
                     v.kartenpreis() == null ? null : v.kartenpreis().waehrung(), v.zusatzvorstellung(),
-                    v.absetzungsgrund());
+                    v.absetzungsgrund(), v.filmplakat() == null ? null : v.filmplakat().adresse());
         }
 
         Vorstellung zuDomaene(List<Werbespot> werbung) {
@@ -126,7 +128,7 @@ class WochenplanJpaEntity {
                     titel, altersfreigabe, werbung, eisverkauf, new SaalId(saalId),
                     platzanzahl == null ? null : new Saalgroesse(saalgroesseGueltigAb, platzanzahl), beginn, ende,
                     kartenpreis == null ? null : new Geldbetrag(kartenpreis, waehrung), zusatzvorstellung,
-                    absetzungsgrund);
+                    absetzungsgrund, filmplakatAdresse == null ? null : new Filmplakat(filmplakatAdresse));
         }
     }
 }

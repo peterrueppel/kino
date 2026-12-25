@@ -1,6 +1,6 @@
 import { Geldbetrag } from '../../shared/geld';
 import { Tag, tagVon, Zeitpunkt } from '../../shared/zeit';
-import { Altersfreigabe, Dauer, FilmId, Werbespot } from './film';
+import { Altersfreigabe, Dauer, FilmId, Filmplakat, Werbespot } from './film';
 
 export type WochenplanId = string;
 export type VorstellungId = string;
@@ -52,12 +52,14 @@ export interface PlanungsAnsicht {
 export interface WochenplanEintrag {
   readonly vorstellungId: VorstellungId;
   readonly art: Veranstaltungsart;
+  readonly filmId?: FilmId;
   readonly titel: string;
   readonly altersfreigabe?: Altersfreigabe;
   readonly saalName: string;
   readonly beginn: Zeitpunkt;
   readonly ende: Zeitpunkt;
   readonly kartenpreis: Geldbetrag;
+  readonly filmplakat?: Filmplakat;
 }
 
 export interface WochenplanAnsicht {
@@ -75,6 +77,31 @@ export interface SaalAuswahl {
 /** INV-7: Einen Kartenpreis haben nur öffentliche Veranstaltungen. */
 export function istOeffentlich(art: Veranstaltungsart): boolean {
   return art === 'FILMVORSTELLUNG' || art === 'KONZERT';
+}
+
+export interface FilmImWochenplan {
+  readonly titel: string;
+  readonly altersfreigabe?: Altersfreigabe;
+  readonly filmplakat?: Filmplakat;
+}
+
+/**
+ * Jeder Film einmal, in der Reihenfolge seiner ersten Vorstellung. Weil das Filmplakat beim Planen festgehalten wird, kann es
+ * sich unterscheiden: Es zählt das der frühesten Vorstellung, die eines hat. Konzerte nur, wenn sie ein Filmplakat haben.
+ */
+export function filmeIm(eintraege: readonly WochenplanEintrag[]): readonly FilmImWochenplan[] {
+  const filme = new Map<FilmId, FilmImWochenplan>();
+  for (const { art, filmId, titel, altersfreigabe, filmplakat } of eintraege) {
+    if (!filmId || (art !== 'FILMVORSTELLUNG' && !filmplakat)) {
+      continue;
+    }
+    const bisher = filme.get(filmId);
+    filme.set(filmId, {
+      ...(bisher ?? { titel, altersfreigabe }),
+      filmplakat: bisher?.filmplakat ?? filmplakat,
+    });
+  }
+  return [...filme.values()];
 }
 
 /** Einträge je Tag ihres Beginns, in der gelieferten Reihenfolge. */

@@ -93,6 +93,9 @@ import { FEHLERTEXTE } from '../fehlertexte';
         (korrigieren)="
           aendern((id) => facade.filmKorrigieren(id, $event), 'Die Angaben sind gespeichert.')
         "
+        (filmplakatZuordnen)="
+          aendern((id) => facade.filmplakatZuordnen(id, $event), 'Das Filmplakat ist gespeichert.')
+        "
         (verleihvorgabeErfassen)="
           aendern(
             (id) => facade.verleihvorgabeErfassen(id, $event),

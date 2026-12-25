@@ -31,9 +31,24 @@ tbody th {
   font: var(--mat-sys-title-medium);
 }
 
+.film {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+
+  > app-filmplakat-bild {
+    flex: none;
+    width: 2.5rem;
+  }
+}
+
 .zahl {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+td.zahl {
+  white-space: nowrap;
 }
 
 .freigabe {

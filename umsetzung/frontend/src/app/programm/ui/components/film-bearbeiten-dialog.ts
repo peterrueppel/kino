@@ -20,7 +20,9 @@ import {
   Altersfreigabe,
   ALTERSFREIGABEN,
   FilmAuswahl,
+  Filmplakat,
   formatiereAltersfreigabe,
+  istFilmplakatAdresse,
   laufzeitAusMinuten,
   sekundenVon,
   Werbespot,
@@ -34,9 +36,9 @@ const werbespot = (titel = '', minuten: number | null = null, sekunden: number |
     sekunden: new FormControl(sekunden),
   });
 
-type Abschnitt = 'angaben' | 'verleihvorgabe' | 'werbung';
+type Abschnitt = 'angaben' | 'filmplakat' | 'verleihvorgabe' | 'werbung';
 
-/** Dialog für FilmKorrigieren, VerleihvorgabeErfassen und WerbungZuordnen. Jeder Abschnitt wird für sich gespeichert. */
+/** Dialog für FilmKorrigieren, FilmplakatZuordnen, VerleihvorgabeErfassen und WerbungZuordnen. Jeder Abschnitt wird für sich gespeichert. */
 @Component({
   selector: 'app-film-bearbeiten-dialog',
   imports: [
@@ -79,6 +81,8 @@ export class FilmBearbeitenDialog {
   /** Jedes Absenden, ein alter Fehler gilt dann nicht mehr. */
   readonly abgesendet = output<void>();
   readonly korrigieren = output<FilmKorrigieren>();
+  /** Ohne Filmplakat wird das bisherige entfernt. */
+  readonly filmplakatZuordnen = output<Filmplakat | undefined>();
   readonly verleihvorgabeErfassen = output<string>();
   readonly werbungZuordnen = output<readonly Werbespot[]>();
 
@@ -88,7 +92,13 @@ export class FilmBearbeitenDialog {
   protected readonly film = signal<FilmAuswahl | undefined>(undefined);
   protected readonly abschnitt = signal<Abschnitt>('angaben');
   private readonly eingabefehler = signal<Fehlerart | undefined>(undefined);
-  protected readonly angezeigt = computed(() => this.eingabefehler() ?? this.fehler());
+  protected readonly angezeigt = computed(() => {
+    const fehler = this.eingabefehler() ?? this.fehler();
+    // „Eingabe“ meint sonst die Werbespots.
+    return fehler === 'Eingabe' && this.abschnitt() === 'filmplakat'
+      ? 'filmplakatUngueltig'
+      : fehler;
+  });
   private readonly dialog = viewChild.required(Dialog);
 
   protected readonly angaben = new FormGroup({
@@ -96,6 +106,7 @@ export class FilmBearbeitenDialog {
     laufzeit: new FormControl<number | null>(null),
     altersfreigabe: new FormControl<Altersfreigabe>('FSK0', { nonNullable: true }),
   });
+  protected readonly filmplakat = new FormControl('', { nonNullable: true });
   protected readonly vorgabe = new FormControl('', { nonNullable: true });
   protected readonly werbung = new FormGroup({
     spots: new FormArray<ReturnType<typeof werbespot>>([]),
@@ -109,6 +120,7 @@ export class FilmBearbeitenDialog {
       laufzeit: sekundenVon(film.laufzeit) / 60,
       altersfreigabe: film.altersfreigabe,
     });
+    this.filmplakat.setValue(film.filmplakat?.adresse ?? '');
     this.vorgabe.reset();
     this.werbung.setControl(
       'spots',
@@ -145,6 +157,14 @@ export class FilmBearbeitenDialog {
           laufzeit: laufzeitAusMinuten(laufzeit ?? 0),
           altersfreigabe,
         }),
+    );
+  }
+
+  protected filmplakatSpeichern(): void {
+    const adresse = this.filmplakat.value.trim();
+    const gueltig = !adresse || istFilmplakatAdresse(adresse);
+    this.beginne('filmplakat', gueltig ? undefined : 'filmplakatUngueltig', () =>
+      this.filmplakatZuordnen.emit(adresse ? { adresse } : undefined),
     );
   }
 

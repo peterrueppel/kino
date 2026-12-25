@@ -92,6 +92,25 @@ class ProgrammIntegrationTest {
     }
 
     @Test
+    void filmplakatWirdBeimPlanenFestgehalten() throws Exception {
+        String zuordnen = "/api/programm/film/" + film + "/filmplakat-zuordnen";
+        http.sende(zuordnen, "{\"filmplakat\":{\"adresse\":\"https://filmplakate.example/a.jpg\"}}")
+                .andExpect(status().isNoContent());
+        plane("vorstellung-planen", "2027-01-08T19:00:00Z");
+        http.sende(zuordnen, "{\"filmplakat\":{\"adresse\":\"http://filmplakate.example/b.jpg\"}}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.type").value("urn:problem:validation"));
+        http.sende(zuordnen, "{}").andExpect(status().isNoContent());
+        plane("vorstellung-planen", "2027-01-09T19:00:00Z");
+        http.sende("/api/programm/wochenplan/" + plan + "/wochenplan-freigeben", "").andExpect(status().isNoContent());
+
+        http.hole("/api/programm/wochenplan-anzeigen?tag=2027-01-09")
+                .andExpect(jsonPath("$.eintraege[0].filmId").value(film))
+                .andExpect(jsonPath("$.eintraege[0].filmplakat.adresse").value("https://filmplakate.example/a.jpg"))
+                .andExpect(jsonPath("$.eintraege[1].filmplakat").doesNotExist());
+    }
+
+    @Test
     void fehlerLautVertrag() throws Exception {
         http.sende("/api/programm/wochenplan", "{\"ersterTag\":\"2027-01-07\"}").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.type").value("urn:problem:programm:wochenplan-existiert-bereits"));

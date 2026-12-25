@@ -45,17 +45,22 @@ class FilmJpaEntity {
     @OrderColumn(name = "position")
     private List<WerbespotEmbeddable> werbung = new ArrayList<>();
 
+    /** Fehlt, wenn dem Film kein Filmplakat zugeordnet ist. */
+    @Column(name = "filmplakat_adresse", length = 2000)
+    private String filmplakatAdresse;
+
     protected FilmJpaEntity() {
     }
 
     FilmJpaEntity(UUID id, String titel, Duration laufzeit, Altersfreigabe altersfreigabe,
-            List<String> verleihvorgaben, List<WerbespotEmbeddable> werbung) {
+            List<String> verleihvorgaben, List<WerbespotEmbeddable> werbung, String filmplakatAdresse) {
         this.id = id;
         this.titel = titel;
         this.laufzeit = laufzeit;
         this.altersfreigabe = altersfreigabe;
         this.verleihvorgaben = new ArrayList<>(verleihvorgaben);
         this.werbung = new ArrayList<>(werbung);
+        this.filmplakatAdresse = filmplakatAdresse;
     }
 
     UUID id() {
@@ -80,5 +85,9 @@ class FilmJpaEntity {
 
     List<WerbespotEmbeddable> werbung() {
         return werbung;
+    }
+
+    String filmplakatAdresse() {
+        return filmplakatAdresse;
     }
 }
