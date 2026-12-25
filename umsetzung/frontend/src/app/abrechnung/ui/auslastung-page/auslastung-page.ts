@@ -63,35 +63,47 @@ import { AUSLASTUNG_FEHLER } from '../fehlertexte';
           <p>Auslastung wird geladen …</p>
         }
       </div>
-      <app-fehlermeldung [fehler]="uebrigerFehler()" [texte]="texte" />
+      <app-fehlermeldung
+        [fehler]="uebrigerFehler()"
+        [texte]="texte"
+        [wiederholbar]="true"
+        (erneut)="laden()"
+      />
       @if (facade.auslastung.daten(); as vorstellungen) {
         @if (vorstellungen.length > 0) {
-          <div class="tabelle">
-            <table aria-label="Auslastung">
-              <thead>
-                <tr>
-                  <th scope="col">Vorstellung</th>
-                  <th scope="col">Beginn</th>
-                  <th scope="col" class="zahl">Verkaufte Kinokarten</th>
-                  <th scope="col" class="zahl">Plätze</th>
-                  <th scope="col" class="zahl">Auslastung</th>
-                  <th scope="col" class="zahl">Einnahmen</th>
+          <!-- Die Rollen stehen ausdrücklich da, weil die Zeilen auf dem Handy keine Tabelle mehr sind. -->
+          <div class="tabelle bloecke">
+            <table role="table" aria-label="Auslastung">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Vorstellung</th>
+                  <th role="columnheader" scope="col">Beginn</th>
+                  <th role="columnheader" scope="col" class="zahl">Verkaufte Kinokarten</th>
+                  <th role="columnheader" scope="col" class="zahl">Plätze</th>
+                  <th role="columnheader" scope="col" class="zahl">Auslastung</th>
+                  <th role="columnheader" scope="col" class="zahl">Einnahmen</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 @for (v of vorstellungen; track v.vorstellungId) {
-                  <tr [class.abgesetzt]="v.abgesetzt">
-                    <th scope="row">
+                  <tr role="row" [class.abgesetzt]="v.abgesetzt">
+                    <th role="rowheader" scope="row">
                       {{ v.titel }}
                       @if (v.abgesetzt) {
                         <span class="marke-klein">Abgesetzt</span>
                       }
                     </th>
-                    <td>{{ beginn(v.beginn) }}</td>
-                    <td class="zahl">{{ v.verkaufteKinokarten }}</td>
-                    <td class="zahl">{{ v.platzanzahl }}</td>
-                    <td class="zahl">{{ v.auslastungProzent.replace('.', ',') }} %</td>
-                    <td class="zahl">{{ geld(v.einnahmen) }}</td>
+                    <td role="cell">{{ beginn(v.beginn) }}</td>
+                    <td role="cell" class="zahl" data-spalte="Verkaufte Kinokarten">
+                      {{ v.verkaufteKinokarten }}
+                    </td>
+                    <td role="cell" class="zahl" data-spalte="Plätze">{{ v.platzanzahl }}</td>
+                    <td role="cell" class="zahl" data-spalte="Auslastung">
+                      {{ v.auslastungProzent.replace('.', ',') }} %
+                    </td>
+                    <td role="cell" class="zahl" data-spalte="Einnahmen">
+                      {{ geld(v.einnahmen) }}
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -141,6 +153,8 @@ export class AuslastungPage {
     this.fehlt.set([...(von ? [] : ['von' as const]), ...(bis ? [] : ['bis' as const])]);
     if (von && bis) {
       await this.facade.ladeAuslastungAnzeigen(von, bis);
+    } else {
+      this.facade.auslastungVerwerfen();
     }
     this.fokussiereFehler();
   }

@@ -165,6 +165,58 @@ h1:focus-visible {
       text-decoration: line-through;
     }
   }
+
+  /* Auf dem Handy je Zeile ein Block, oben die Überschrift. Die Tabelle braucht dafür ausdrückliche Rollen. */
+  @media (max-width: 40rem) {
+    .bloecke {
+      table,
+      tbody {
+        display: block;
+      }
+
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        align-items: center;
+        padding: 0.75rem 1rem;
+      }
+
+      tbody th,
+      tbody td {
+        height: auto;
+        padding: 0;
+      }
+
+      tbody th {
+        flex: 1 1 calc(100% - 9rem);
+        min-width: 0;
+        overflow-wrap: break-word;
+        hyphens: auto;
+      }
+
+      /* Zahlen brauchen ihre Spaltenüberschrift daneben. Vorgelesen wird sie schon durch die Tabelle. */
+      td[data-spalte] {
+        display: flex;
+        flex: 1 1 100%;
+        justify-content: space-between;
+
+        &::before {
+          content: attr(data-spalte);
+          content: attr(data-spalte) / '';
+          color: var(--mat-sys-on-surface-variant);
+        }
+      }
+    }
+  }
 }
 
 .formular {

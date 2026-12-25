@@ -77,4 +77,12 @@ export class Abfrage<T> {
       this._laedt.set(false);
     }
   }
+
+  /** Ohne gültige Angaben gibt es nichts zu zeigen, auch nicht das Ergebnis eines laufenden Ladens. */
+  verwerfen(): void {
+    this.letztesLaden++;
+    this._daten.set(undefined);
+    this._fehler.set(undefined);
+    this._laedt.set(false);
+  }
 }

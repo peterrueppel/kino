@@ -51,7 +51,7 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
         @for (t of tage(); track t.tag) {
           <h2>{{ tagLang(t.tag) }}</h2>
           <!-- Die Rollen stehen ausdrücklich da, weil die Zeilen auf dem Handy keine Tabelle mehr sind. -->
-          <div class="tabelle">
+          <div class="tabelle bloecke">
             <table role="table" [attr.aria-label]="tagLang(t.tag)">
               <thead role="rowgroup">
                 <tr role="row">
@@ -97,40 +97,6 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
         }
       }
     </main>
-  `,
-  styles: `
-    /* Auf dem Handy je Vorstellung ein Block: oben Titel und Uhrzeit, darunter Kauf und übrige Angaben. */
-    @media (max-width: 40rem) {
-      table,
-      tbody {
-        display: block;
-      }
-      thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
-      tbody tr {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.25rem 1rem;
-        align-items: center;
-        padding: 0.75rem 1rem;
-      }
-      tbody th,
-      tbody td {
-        height: auto;
-        padding: 0;
-      }
-      tbody th {
-        flex: 1 1 calc(100% - 9rem);
-        min-width: 0;
-        overflow-wrap: break-word;
-        hyphens: auto;
-      }
-    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -11,6 +11,10 @@ export class AuswertenFacade {
 
   readonly auslastung = new Abfrage<readonly Auslastung[]>();
 
+  auslastungVerwerfen(): void {
+    this.auslastung.verwerfen();
+  }
+
   ladeAuslastungAnzeigen(von: Tag, bis: Tag): Promise<void> {
     return this.auslastung.laden(() => this.port.auslastungAnzeigen(von, bis));
   }
