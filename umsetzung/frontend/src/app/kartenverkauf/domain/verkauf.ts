@@ -88,6 +88,32 @@ export function formatiereSitzplatz({ reihe, nummer }: Sitzplatz): string {
   return `Reihe ${reihe}, Platz ${nummer}`;
 }
 
+const AUFZAEHLUNG = new Intl.ListFormat('de-DE', { type: 'conjunction' });
+
+/** „Reihe 9, Platz 1; Reihe 10, Platz 3, 4 und 5“ */
+export function formatiereSitzplaetze(plaetze: readonly Sitzplatz[]): string {
+  const reihen = new Map<string, number[]>();
+  for (const { reihe, nummer } of plaetze) {
+    reihen.set(reihe, [...(reihen.get(reihe) ?? []), nummer]);
+  }
+  return [...reihen]
+    .map(([reihe, nummern]) => {
+      const sortiert = nummern.sort((a, b) => a - b).map(String);
+      return `Reihe ${reihe}, Platz ${AUFZAEHLUNG.format(sortiert)}`;
+    })
+    .join('; ');
+}
+
+const RUECKGABEFRIST_MS = 60 * 60 * 1000;
+
+/**
+ * Nur zur Benutzerführung nach der Uhr des Browsers, durchgesetzt wird INV-10 im Backend. An der Kasse bleibt die Rückgabe
+ * möglich: Bar bezahlte Kinokarten einer abgesetzten Vorstellung erstattet sie ohne Frist.
+ */
+export function rueckgabeAnbieten(beginn: Zeitpunkt, vertriebsweg: Vertriebsweg): boolean {
+  return vertriebsweg === 'KASSE' || Date.parse(beginn) - Date.now() > RUECKGABEFRIST_MS;
+}
+
 /** Plätze je Reihe, in der gelieferten Reihenfolge von vorne nach hinten. */
 export function jeReihe(
   plaetze: readonly PlatzBelegung[],

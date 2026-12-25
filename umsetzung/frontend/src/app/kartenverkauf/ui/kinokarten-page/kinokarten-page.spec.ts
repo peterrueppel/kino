@@ -42,7 +42,9 @@ describe('Seite Kinokarten', () => {
     return seite;
   }
 
+  afterEach(() => vi.useRealTimers());
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-08T17:59:59Z') });
     Object.values(gemerkt).forEach((m) => m.mockReset());
     port.kinokartenAnzeigen
       .mockReset()
@@ -77,6 +79,31 @@ describe('Seite Kinokarten', () => {
     await seite.klicke('Alle zurückgeben');
     await seite.klicke('Verbindlich zurückgeben');
     expect(seite.text).toContain(text);
+  });
+
+  it('online ist genau 1 Stunde vor Beginn Schluss', async () => {
+    vi.setSystemTime(new Date('2027-01-08T18:00:00Z'));
+    const seite = await suche();
+    expect(seite.text).toContain('Rückgabe nicht mehr möglich');
+    expect(() => seite.knopf('Kinokarte Reihe 2, Platz 1 zurückgeben')).toThrow();
+    expect(() => seite.knopf('Alle zurückgeben')).toThrow();
+  });
+
+  it('die Kasse bietet die Rückgabe auch nach der Frist an', async () => {
+    vi.setSystemTime(new Date('2027-01-08T18:00:00Z'));
+    const kasse = await oeffne('KASSE');
+    await kasse.fuelle('Auftragsnummer', 'a-1');
+    await kasse.klicke('Anzeigen');
+    expect(kasse.knopf('Kinokarte Reihe 2, Platz 1 zurückgeben')).toBeTruthy();
+    expect(kasse.knopf('Alle zurückgeben')).toBeTruthy();
+  });
+
+  it('ohne Auftragsnummer steht ein Fehler am Feld', async () => {
+    const seite = await oeffne();
+    await seite.klicke('Anzeigen');
+    expect(seite.fehlerAm('Auftragsnummer')).toBe('Gib die Auftragsnummer ein.');
+    expect(seite.fokus).toBe('Auftragsnummer');
+    expect(port.kinokartenAnzeigen).not.toHaveBeenCalled();
   });
 
   it('eine unbekannte Auftragsnummer', async () => {

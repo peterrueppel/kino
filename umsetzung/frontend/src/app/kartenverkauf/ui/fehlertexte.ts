@@ -29,6 +29,7 @@ export const PLAN_FEHLER = {
 } as const;
 
 export const KINOKARTEN_FEHLER = {
+  AuftragsnummerFehlt: 'Gib die Auftragsnummer ein.',
   AuftragUnbekannt: 'Zu dieser Auftragsnummer gibt es keine Kinokarten.',
   technisch: 'Die Kinokarten konnten nicht geladen werden.',
 } as const;

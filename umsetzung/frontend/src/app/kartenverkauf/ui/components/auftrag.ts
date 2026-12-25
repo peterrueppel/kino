@@ -24,6 +24,11 @@ import { Kinokartenliste } from './kinokartenliste';
         <p class="meldung">{{ meldung() }}</p>
       }
     </div>
+    <div aria-live="polite">
+      @if (facade.kinokarten.laedt()) {
+        <p>Kinokarten werden geladen …</p>
+      }
+    </div>
     <app-fehlermeldung
       [fehler]="facade.kinokarten.fehler()"
       [texte]="texte"
@@ -33,6 +38,7 @@ import { Kinokartenliste } from './kinokartenliste';
     @if (facade.kinokarten.daten(); as kinokarten) {
       <app-kinokartenliste
         [kinokarten]="kinokarten"
+        [vertriebsweg]="vertriebsweg()"
         [laedt]="facade.rueckgabe.laedt()"
         [fehler]="facade.rueckgabe.fehler()"
         (begonnen)="facade.rueckgabe.fehlerVerwerfen()"

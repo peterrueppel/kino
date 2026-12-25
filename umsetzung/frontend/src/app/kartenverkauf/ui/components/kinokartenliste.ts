@@ -13,7 +13,12 @@ import { Dialog } from '../../../shared/ui/dialog';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
 import { Fehlerart } from '../../../shared/vorgang';
 import { formatiereTagLang, tagVon, uhrzeitVon } from '../../../shared/zeit';
-import { formatiereSitzplatz, KinokarteAnsicht } from '../../domain/verkauf';
+import {
+  formatiereSitzplatz,
+  KinokarteAnsicht,
+  rueckgabeAnbieten,
+  Vertriebsweg,
+} from '../../domain/verkauf';
 import { RUECKGABE_FEHLER } from '../fehlertexte';
 import { QrCode } from './qr-code';
 
@@ -31,14 +36,18 @@ import { QrCode } from './qr-code';
           @if (k.status === 'GUELTIG') {
             <app-qr-code [text]="k.kartennummer" />
             <p class="nummer">{{ k.kartennummer }}</p>
-            <button
-              matButton
-              type="button"
-              [attr.aria-label]="'Kinokarte ' + platz(k.sitzplatz) + ' zurückgeben'"
-              (click)="fragen([k])"
-            >
-              Zurückgeben
-            </button>
+            @if (anbieten(k.beginn, vertriebsweg())) {
+              <button
+                matButton
+                type="button"
+                [attr.aria-label]="'Kinokarte ' + platz(k.sitzplatz) + ' zurückgeben'"
+                (click)="fragen([k])"
+              >
+                Zurückgeben
+              </button>
+            } @else {
+              <p class="frist">Rückgabe nicht mehr möglich</p>
+            }
           } @else {
             <p class="marke-klein">Zurückgegeben</p>
           }
@@ -47,8 +56,8 @@ import { QrCode } from './qr-code';
     </ul>
     <div class="aktionen">
       <button matButton="outlined" type="button" (click)="drucken()">Drucken</button>
-      @if (gueltige().length > 1) {
-        <button matButton type="button" (click)="fragen(gueltige())">Alle zurückgeben</button>
+      @if (rueckgebbare().length > 1) {
+        <button matButton type="button" (click)="fragen(rueckgebbare())">Alle zurückgeben</button>
       }
     </div>
     <app-dialog titel="Kinokarten zurückgeben" [laedt]="laedt()">
@@ -100,11 +109,13 @@ import { QrCode } from './qr-code';
     .nummer {
       font: var(--mat-sys-body-small);
     }
+    .frist,
     .zurueckgegeben {
       color: var(--mat-sys-on-surface-variant);
     }
     @media print {
       button,
+      .frist,
       .zurueckgegeben {
         display: none;
       }
@@ -114,6 +125,7 @@ import { QrCode } from './qr-code';
 })
 export class Kinokartenliste {
   readonly kinokarten = input.required<readonly KinokarteAnsicht[]>();
+  readonly vertriebsweg = input.required<Vertriebsweg>();
   readonly laedt = input(false);
   readonly fehler = input<Fehlerart | undefined>();
   /** Öffnen der Rückfrage, ein alter Fehler gilt dann nicht mehr. */
@@ -123,8 +135,11 @@ export class Kinokartenliste {
   protected readonly texte = RUECKGABE_FEHLER;
   protected readonly platz = formatiereSitzplatz;
   protected readonly uhrzeit = uhrzeitVon;
-  protected readonly gueltige = computed(() =>
-    this.kinokarten().filter((k) => k.status === 'GUELTIG'),
+  protected readonly anbieten = rueckgabeAnbieten;
+  protected readonly rueckgebbare = computed(() =>
+    this.kinokarten().filter(
+      (k) => k.status === 'GUELTIG' && rueckgabeAnbieten(k.beginn, this.vertriebsweg()),
+    ),
   );
   protected readonly auswahl = signal<readonly KinokarteAnsicht[]>([]);
   private readonly dialog = viewChild.required(Dialog);
