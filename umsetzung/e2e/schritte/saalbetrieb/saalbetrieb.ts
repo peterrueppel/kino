@@ -3,8 +3,21 @@ import { mitAngehaltenerAntwort } from '../../seiten/angehalten';
 import { isoTag } from '../../zeit';
 import { Given, Then, When } from '../test';
 import { oeffneAls } from '../../seiten/anmeldung';
+import type { Kino } from '../kino';
+import type { SaalbetriebAusgangslage } from './ausgangslage';
 
 const EISVERKAUF_LAUT_MODELL = 10;
+
+function ausstellen(
+  saalbetrieb: SaalbetriebAusgangslage,
+  kino: Kino,
+  titel: string,
+  beginn: string,
+  vorDemFilm: number,
+): void {
+  saalbetrieb.film('Saal 1', titel, beginn, vorDemFilm - EISVERKAUF_LAUT_MODELL, 154);
+  saalbetrieb.nachDerFreigabe(() => kino.kaufen([{ reihe: '2', nummer: 1 }]));
+}
 
 Given(
   'im Ablauf von {string} steht {string} am {string} mit {int} Minuten Werbung, {int} Minuten Eisverkauf und {int} Minuten Film',
@@ -29,16 +42,19 @@ Given(
 );
 Given(
   'für {string} am {string} ist eine Kinokarte ausgestellt',
-  async ({ saalbetrieb, kino }, titel: string, beginn: string) => {
-    saalbetrieb.film('Saal 1', titel, beginn, 16, 154);
-    saalbetrieb.nachDerFreigabe(() => kino.kaufen([{ reihe: '2', nummer: 1 }]));
-  },
+  async ({ saalbetrieb, kino }, titel: string, beginn: string) =>
+    ausstellen(saalbetrieb, kino, titel, beginn, 26),
+);
+Given(
+  'für {string} am {string} mit {int} Minuten Werbung und Eisverkauf ist eine Kinokarte ausgestellt',
+  async ({ saalbetrieb, kino }, titel: string, beginn: string, vorDemFilm: number) =>
+    ausstellen(saalbetrieb, kino, titel, beginn, vorDemFilm),
 );
 Given('am selben Tag läuft auch {string}', async ({ saalbetrieb }, titel: string) => {
   saalbetrieb.konzert('Saal 2', titel, saalbetrieb.tag, 120);
 });
 Given('die Kinokarte ist schon entwertet', async ({ saalbetrieb, kino }) => {
-  saalbetrieb.nachDerFreigabe(() => kino.entwerten());
+  saalbetrieb.waehrendDesEinlasses(() => kino.entwerten());
 });
 Given('die ausgestellte Kinokarte wurde zurückgegeben', async ({ saalbetrieb, kino }) => {
   saalbetrieb.nachDerFreigabe(() => kino.zurueckgeben());
@@ -58,12 +74,10 @@ async function ablaufplaeneOeffnen(page: Page, tag: string): Promise<void> {
 /** Seite Einlass. Der Scanner tippt die Kartennummer und schließt mit der Eingabetaste ab. */
 async function scannen(
   page: Page,
-  tag: string,
   titel: string,
   kartennummer: string,
 ): Promise<void> {
   await oeffneAls(page, 'einlass', '/saalbetrieb/einlass');
-  await page.getByLabel('Tag', { exact: true }).fill(isoTag(tag));
   const vorstellung = page.getByLabel('Vorstellung');
   const id = await vorstellung.locator('option', { hasText: titel }).getAttribute('value');
   await vorstellung.selectOption(id);
@@ -91,16 +105,21 @@ When(
   async ({ page, saalbetrieb, kino }, titel: string) => {
     await saalbetrieb.herstellen();
     const [kartennummer] = await kino.kartennummern();
-    await scannen(page, saalbetrieb.tag, titel, kartennummer);
+    await scannen(page, titel, kartennummer);
   },
 );
 When(
   'der Einlasser für {string} den Code {string} scannt',
   async ({ page, saalbetrieb }, titel: string, code: string) => {
     await saalbetrieb.herstellen();
-    await scannen(page, saalbetrieb.tag, titel, code);
+    await scannen(page, titel, code);
   },
 );
+
+When('der Einlasser den Einlass ansieht', async ({ page, saalbetrieb }) => {
+  await saalbetrieb.herstellen();
+  await oeffneAls(page, 'einlass', '/saalbetrieb/einlass');
+});
 
 const ablaufpunkt = (page: Page, bezeichnung: string) =>
   page
@@ -127,3 +146,17 @@ Then('erhält der Kinobesucher Zutritt', async ({ page, kino }) => {
   const [kartennummer] = await kino.kartennummern();
   await expect(page.getByRole('status')).toHaveText(`Zutritt Kinokarte ${kartennummer}`);
 });
+Then('ist gerade Einlass für {string}', async ({ page }, titel: string) => {
+  const auswahl = page.getByLabel('Vorstellung').locator('option');
+  await expect(auswahl).toHaveText(['Bitte wählen', new RegExp(titel)]);
+  // Ist nur eine möglich, ist sie schon gewählt.
+  await expect(auswahl.nth(1)).toHaveJSProperty('selected', true);
+});
+Then(
+  'beginnt der nächste Einlass um {string} für {string}',
+  async ({ page }, uhrzeit: string, titel: string) => {
+    await expect(
+      page.getByText(`Gerade ist kein Einlass. Der nächste beginnt um ${uhrzeit} Uhr für ${titel},`),
+    ).toBeVisible();
+  },
+);

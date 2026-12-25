@@ -11,6 +11,7 @@ Der Einlasser wählt die Vorstellung und scannt die Kinokarten.
 - INV-1: Eine Kinokarte wird höchstens einmal entwertet.
 - INV-2: Eine Kinokarte gilt nur für ihre Vorstellung.
 - INV-3: Eine gesperrte Kinokarte erhält keinen Zutritt.
+- INV-4: Zutritt gibt es nur während des Einlasses, von 1 Stunde vor Beginn der Vorstellung bis 30 Minuten nach Beginn des Films.
 
 ## Bezug
 - Kontext: Saalbetrieb

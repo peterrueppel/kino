@@ -62,11 +62,10 @@ test('Die angezeigte Kinokarte kommt durch die Kamera genau einmal hinein', asyn
   const qrCode = await page.getByRole('img', { name: `QR-Code ${kartennummer}` }).screenshot();
   const bild = `data:image/png;base64,${qrCode.toString('base64')}`;
 
+  await kino.stelleUhr('08.01.2027 19:30');
   await oeffneAls(page, 'einlass', '/saalbetrieb/einlass');
-  await page.getByLabel('Tag', { exact: true }).fill('2027-01-08');
-  const vorstellung = page.getByLabel('Vorstellung');
-  const id = await vorstellung.locator('option', { hasText: 'Pulp Fiction' }).getAttribute('value');
-  await vorstellung.selectOption(id);
+  // Nur für diese Vorstellung ist gerade Einlass, sie ist schon gewählt.
+  await expect(page.getByLabel('Vorstellung').locator('option:checked')).toContainText('Pulp Fiction');
   await page.getByRole('button', { name: 'Mit Kamera scannen' }).click();
   await expect(page.getByText('QR-Code der Kinokarte in den Rahmen halten')).toBeVisible();
 

@@ -19,6 +19,19 @@ valueObjects:
       - { name: sonderveranstaltung, type: boolean, description: "Wird im Plan markiert" }
     rules:
       - "ende liegt nach beginn"
+  - name: Einlass
+    description: "Zeitraum, in dem die Kinokarten einer Vorstellung kontrolliert werden. Ergibt sich aus ihren Ablaufpunkten"
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: titel, type: string }
+      - { name: saalName, type: string }
+      - { name: vorstellungsbeginn, type: datetime, description: "Beginn des ersten Ablaufpunkts der Vorstellung" }
+      - { name: beginn, type: datetime }
+      - { name: ende, type: datetime }
+    rules:
+      - "beginn liegt 1 Stunde vor vorstellungsbeginn, genau dann endet die Rückgabefrist im Kartenverkauf"
+      - "ende liegt 30 Minuten nach Beginn der Veranstaltung, also nach Werbung und Eisverkauf"
+      - "beginn und ende gehören dazu"
   - name: VorstellungId
     description: Kennung der Vorstellung aus Programm.
     attributes:
@@ -83,6 +96,7 @@ aggregates:
       - { id: INV-1, rule: "Eine Kinokarte wird höchstens einmal entwertet" }
       - { id: INV-2, rule: "Eine Kinokarte gilt nur für ihre Vorstellung" }
       - { id: INV-3, rule: "Eine gesperrte Kinokarte erhält keinen Zutritt" }
+      - { id: INV-4, rule: "Zutritt gibt es nur während des Einlasses der Vorstellung" }
     commands:
       - name: KinokarteBereitstellen
         creates: true
@@ -94,9 +108,9 @@ aggregates:
       - name: KinokarteEntwerten
         params:
           - { name: vorstellungId, type: VorstellungId, description: "Vorstellung, für die gerade eingelassen wird" }
-        checks: [INV-1, INV-2, INV-3]
+        checks: [INV-1, INV-2, INV-3, INV-4]
         emits: [KinokarteEntwertet]
-        failsWith: [KinokarteUnbekannt, KinokarteGesperrt, KinokarteBereitsEntwertet, FalscheVorstellung]
+        failsWith: [KinokarteUnbekannt, KinokarteGesperrt, KinokarteBereitsEntwertet, FalscheVorstellung, KeinEinlass]
       - name: KinokarteSperren
         emits: [KinokarteWurdeGesperrt]
     events:
@@ -133,6 +147,9 @@ queries:
     params:
       - { name: tag, type: date }
     returns: Gesamtablaufplan
+  - name: EinlassAnzeigen
+    description: "Jeder Einlass, der noch nicht zu Ende ist, von Vorstellungen bis zum Ende des nächsten Tages, nach vorstellungsbeginn und Saalname sortiert"
+    returns: list<Einlass>
 
 ports:
   driving:
@@ -141,7 +158,7 @@ ports:
       operations: [TagesablaufplanAnzeigen, GesamtablaufplanAnzeigen]
     - name: EinlassKontrollieren
       actor: Einlasser
-      operations: [KinokarteEntwerten]
+      operations: [EinlassAnzeigen, KinokarteEntwerten]
     - name: ProgrammUndVerkaeufeUebernehmen
       actor: system
       operations: [TagesablaufErstellen, VorstellungErgaenzen, VorstellungStreichen, KinokarteBereitstellen, KinokarteSperren]

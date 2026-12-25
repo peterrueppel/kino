@@ -3,7 +3,7 @@ import { Seite } from '../../../testing/seite';
 import { AblaufplaeneAnsehenPort } from '../application/ablaufplaene-ansehen.port';
 import { EinlassKontrollierenPort } from '../application/einlass-kontrollieren.port';
 import { GeraetPort, Kamera, KameraFehler, KameraStoerung } from '../application/geraet.port';
-import { Ablaufpunkt, AblaufpunktArt, Tagesablaufplan } from '../domain/ablauf';
+import { Ablaufpunkt, AblaufpunktArt, Einlass, Tagesablaufplan } from '../domain/ablauf';
 import { AblaufplaenePage } from './ablaufplaene-page/ablaufplaene-page';
 import { EinlassPage } from './einlass-page/einlass-page';
 
@@ -42,11 +42,32 @@ const saal2: Tagesablaufplan = {
   ],
 };
 
+const einlassFuer = (
+  vorstellungId: string,
+  titel: string,
+  saalName: string,
+  [vorstellungsbeginn, beginn, ende]: [string, string, string],
+): Einlass => ({
+  vorstellungId,
+  titel,
+  saalName,
+  vorstellungsbeginn: `2027-01-08T${vorstellungsbeginn}:00Z`,
+  beginn: `2027-01-08T${beginn}:00Z`,
+  ende: `2027-01-08T${ende}:00Z`,
+});
+const PULP = einlassFuer('v-1', 'Pulp Fiction', 'Saal 1', ['19:00', '18:00', '19:46']);
+const JAZZ = einlassFuer('v-2', 'Jazzabend', 'Saal 2', ['18:30', '17:30', '19:00']);
+/** Für beide ist gerade Einlass. */
+const BEIDE = new Date('2027-01-08T18:30:00Z');
+
 const plaene = {
   gesamtablaufplanAnzeigen: vi.fn<AblaufplaeneAnsehenPort['gesamtablaufplanAnzeigen']>(),
   tagesablaufplanAnzeigen: vi.fn<AblaufplaeneAnsehenPort['tagesablaufplanAnzeigen']>(),
 };
-const einlass = { kinokarteEntwerten: vi.fn<EinlassKontrollierenPort['kinokarteEntwerten']>() };
+const einlass = {
+  einlassAnzeigen: vi.fn<EinlassKontrollierenPort['einlassAnzeigen']>(),
+  kinokarteEntwerten: vi.fn<EinlassKontrollierenPort['kinokarteEntwerten']>(),
+};
 const geraet = {
   kameraOeffnen: vi.fn<GeraetPort['kameraOeffnen']>(),
   signalGeben: vi.fn<GeraetPort['signalGeben']>(),
@@ -64,6 +85,7 @@ beforeEach(() => {
     saele: tag === '2027-01-08' ? [saal1, saal2] : [],
   }));
   plaene.tagesablaufplanAnzeigen.mockReset().mockResolvedValue(saal2);
+  einlass.einlassAnzeigen.mockReset().mockResolvedValue([JAZZ, PULP]);
   einlass.kinokarteEntwerten.mockReset().mockResolvedValue();
   geraet.signalGeben.mockReset();
 });
@@ -104,11 +126,20 @@ describe('Seite Ablaufpläne', () => {
 });
 
 describe('Seite Einlass', () => {
-  async function bereit(): Promise<Seite> {
-    const seite = await Seite.oeffne(EinlassPage, providers);
-    await seite.fuelle('Tag', '2027-01-08');
-    return seite;
-  }
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: BEIDE });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const bereit = (): Promise<Seite> => Seite.oeffne(EinlassPage, providers);
+  const auswahl = (seite: Seite): (string | undefined)[] =>
+    Array.from(seite.element.querySelectorAll('option')).map((o) => o.textContent?.trim());
+  const gewaehlt = (seite: Seite): string | undefined =>
+    seite.element.querySelector('select')?.selectedOptions[0]?.textContent?.trim();
+  const vergehen = async (seite: Seite, minuten: number): Promise<void> => {
+    vi.advanceTimersByTime(minuten * 60_000);
+    await seite.ruhe();
+  };
 
   it('Zutritt für eine gültige Kinokarte, das Feld ist gleich wieder frei', async () => {
     const seite = await bereit();
@@ -138,20 +169,69 @@ describe('Seite Einlass', () => {
     expect(seite.fehlerAm('Kartennummer')).toBeUndefined();
   });
 
-  it('nennt das Laden und einen Tag ohne Vorstellungen', async () => {
+  it('bietet nur Vorstellungen an, für die gerade Einlass ist, und rückt mit der Uhrzeit weiter', async () => {
+    vi.setSystemTime(new Date('2027-01-08T17:59:00Z'));
     const seite = await bereit();
-    expect(seite.text).not.toContain('keine Vorstellungen');
-    let antworte = (): void => undefined;
-    plaene.gesamtablaufplanAnzeigen.mockImplementationOnce(
-      (tag) => new Promise((fertig) => (antworte = () => fertig({ tag, saele: [] }))),
-    );
-    await seite.fuelle('Tag', '2027-01-09');
-    expect(seite.text).toContain('Ablaufplan wird geladen …');
-    expect(seite.text).not.toContain('Pulp Fiction');
-    antworte();
-    await seite.ruhe();
-    expect(seite.text).toContain('An diesem Tag gibt es keine Vorstellungen.');
-    expect(seite.text).not.toContain('wird geladen');
+    expect(auswahl(seite)).toEqual(['Bitte wählen', '19:30 Jazzabend, Saal 2']);
+    expect(gewaehlt(seite)).toBe('19:30 Jazzabend, Saal 2');
+
+    await vergehen(seite, 2);
+    expect(auswahl(seite)).toEqual([
+      'Bitte wählen',
+      '19:30 Jazzabend, Saal 2',
+      '20:00 Pulp Fiction, Saal 1',
+    ]);
+    expect(gewaehlt(seite)).toBe('19:30 Jazzabend, Saal 2');
+
+    // Die gewählte bleibt nach dem Ende ihres Einlasses stehen, bis eine andere gewählt ist.
+    await vergehen(seite, 65);
+    expect(gewaehlt(seite)).toBe('19:30 Jazzabend, Saal 2');
+    await seite.fuelle('Vorstellung', 'v-1');
+    expect(auswahl(seite)).toEqual(['Bitte wählen', '20:00 Pulp Fiction, Saal 1']);
+  });
+
+  it('wählt bei zwei möglichen Vorstellungen keine aus', async () => {
+    expect(gewaehlt(await bereit())).toBe('Bitte wählen');
+  });
+
+  it('lädt alle 5 Minuten neu, ein Fehler dabei nimmt die gewählte Vorstellung nicht weg', async () => {
+    const seite = await bereit();
+    await seite.fuelle('Vorstellung', 'v-1');
+    einlass.einlassAnzeigen.mockRejectedValue(new Error('Netz weg'));
+    await vergehen(seite, 4);
+    expect(einlass.einlassAnzeigen).toHaveBeenCalledTimes(1);
+    await vergehen(seite, 1);
+    expect(einlass.einlassAnzeigen).toHaveBeenCalledTimes(2);
+    expect(seite.text).toContain('Die Vorstellungen konnten nicht geladen werden.');
+    expect(gewaehlt(seite)).toBe('20:00 Pulp Fiction, Saal 1');
+    await seite.fuelle('Kartennummer', 'k-1');
+    await seite.klicke('Prüfen');
+    expect(einlass.kinokarteEntwerten).toHaveBeenCalledExactlyOnceWith('k-1', 'v-1');
+  });
+
+  it.each([
+    [
+      '2027-01-08T12:00:00Z',
+      'Gerade ist kein Einlass. Der nächste beginnt um 18:30 Uhr für Jazzabend, Saal 2.',
+    ],
+    [
+      '2027-01-07T12:00:00Z',
+      'Der nächste beginnt am Freitag, 08.01.2027, um 18:30 Uhr für Jazzabend, Saal 2.',
+    ],
+    ['2027-01-08T20:00:00Z', 'Gerade ist kein Einlass, auch heute und morgen beginnt keiner mehr.'],
+  ])('kein Einlass um %s', async (jetzt, text) => {
+    vi.setSystemTime(new Date(jetzt));
+    const seite = await bereit();
+    expect(seite.text).toContain(text);
+    expect(auswahl(seite)).toEqual(['Bitte wählen']);
+    await seite.klicke('Mit Kamera scannen');
+    expect(seite.text).not.toContain('Wähle zuerst');
+    expect(geraet.kameraOeffnen).not.toHaveBeenCalled();
+  });
+
+  it('meldet das Laden', async () => {
+    einlass.einlassAnzeigen.mockReturnValue(new Promise(() => undefined));
+    expect((await bereit()).text).toContain('Vorstellungen werden geladen …');
   });
 
   it('der Ton lässt sich ausschalten und bleibt es auch mit der Kamera', async () => {
@@ -170,6 +250,15 @@ describe('Seite Einlass', () => {
     });
     await seite.klicke('Mit Kamera scannen');
     expect(seite.knopf('Ton aus')).toBeTruthy();
+  });
+
+  it('kein Zutritt, wenn der Einlass inzwischen zu Ende ist', async () => {
+    einlass.kinokarteEntwerten.mockRejectedValue(problem('saalbetrieb:kein-einlass'));
+    const seite = await bereit();
+    await seite.fuelle('Vorstellung', 'v-1');
+    await seite.fuelle('Kartennummer', 'k-1');
+    await seite.klicke('Prüfen');
+    expect(seite.text).toContain('Kein Zutritt: Für diese Vorstellung ist gerade kein Einlass.');
   });
 
   it('ein Scan während der Prüfung geht nicht verloren, jedes Ergebnis nennt seine Kinokarte', async () => {
@@ -233,13 +322,16 @@ describe('Einlass mit der Kamera', () => {
       lichtSchalten,
       schliessen,
     }));
-    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({
+      toFake: ['Date', 'performance', 'setTimeout', 'clearTimeout'],
+      now: BEIDE,
+    });
+    geraet.kameraOeffnen.mockClear();
   });
   afterEach(() => vi.useRealTimers());
 
   async function scannend(): Promise<Seite> {
     const seite = await Seite.oeffne(EinlassPage, providers);
-    await seite.fuelle('Tag', '2027-01-08');
     await seite.fuelle('Vorstellung', 'v-1');
     await seite.klicke('Mit Kamera scannen');
     expect(seite.text).toContain('20:00 Pulp Fiction, Saal 1');
@@ -270,7 +362,6 @@ describe('Einlass mit der Kamera', () => {
   ])('%s: Eingabe von Hand geht weiter', async (art, text) => {
     geraet.kameraOeffnen.mockRejectedValue(new KameraStoerung(art));
     const seite = await Seite.oeffne(EinlassPage, providers);
-    await seite.fuelle('Tag', '2027-01-08');
     await seite.fuelle('Vorstellung', 'v-1');
     await seite.klicke('Mit Kamera scannen');
     expect(seite.text).toContain(text);

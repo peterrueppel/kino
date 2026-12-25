@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -17,13 +19,16 @@ import { fehlerfokus, Feldfehler } from '../../../shared/ui/feldfehler';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
 import { Fehlerart } from '../../../shared/vorgang';
-import { heute, uhrzeitVon } from '../../../shared/zeit';
-import { AblaufplaeneAnsehenFacade } from '../../application/ablaufplaene-ansehen.facade';
+import { formatiereTagLang, tagVon, uhrzeitVon } from '../../../shared/zeit';
 import { EinlassKontrollierenFacade } from '../../application/einlass-kontrollieren.facade';
 import { KameraEinlassFacade } from '../../application/kamera-einlass.facade';
-import { Kartennummer, Veranstaltung, veranstaltungen } from '../../domain/ablauf';
+import { Einlass, istOffen, Kartennummer } from '../../domain/ablauf';
 import { KameraScan } from '../components/kamera-scan';
-import { EINLASS_FEHLER, KAMERA_FEHLER, PLAN_FEHLER } from '../fehlertexte';
+import { AUSWAHL_FEHLER, EINLASS_FEHLER, KAMERA_FEHLER } from '../fehlertexte';
+
+/** So oft rückt die Auswahl mit der Uhrzeit weiter. */
+const TAKT_MS = 10_000;
+const NEU_LADEN_MS = 5 * 60_000;
 
 interface Ergebnis {
   readonly kartennummer: Kartennummer;
@@ -45,7 +50,7 @@ interface Ergebnis {
     MatLabel,
     ReactiveFormsModule,
   ],
-  providers: [AblaufplaeneAnsehenFacade, EinlassKontrollierenFacade, KameraEinlassFacade],
+  providers: [EinlassKontrollierenFacade, KameraEinlassFacade],
   template: `
     <app-kopfzeile />
     <main class="seite">
@@ -54,52 +59,40 @@ interface Ergebnis {
       } @else {
         <div class="kopf"><h1>Einlass</h1></div>
         <app-fehlermeldung
-          [fehler]="plaene.gesamtablaufplan.fehler()"
-          [texte]="planFehler"
+          [fehler]="einlass.einlaesse.fehler()"
+          [texte]="auswahlFehler"
           [wiederholbar]="true"
-          (erneut)="plaene.ladeGesamtablaufplanAnzeigen(tag())"
+          (erneut)="laden()"
         />
         <form class="formular" (submit)="$event.preventDefault(); scannen()">
-          <div class="paar">
-            <mat-form-field>
-              <mat-label>Tag</mat-label>
-              <input
-                #tagFeld
-                matInput
-                type="date"
-                [value]="tag()"
-                (change)="tagWaehlen(tagFeld.value)"
-              />
-            </mat-form-field>
-            <mat-form-field>
-              <mat-label>Vorstellung</mat-label>
-              <select
-                #auswahl
-                #vorstellungFeld
-                matNativeControl
-                (change)="vorstellungWaehlen(auswahl.value)"
-              >
-                <option value="" [selected]="vorstellungId() === ''">Bitte wählen</option>
-                @for (v of auswahlliste(); track v.vorstellungId) {
-                  <option
-                    [value]="v.vorstellungId"
-                    [selected]="v.vorstellungId === vorstellungId()"
-                  >
-                    {{ beschriftung(v) }}
-                  </option>
-                }
-              </select>
-            </mat-form-field>
-          </div>
+          <mat-form-field>
+            <mat-label>Vorstellung</mat-label>
+            <select
+              #auswahl
+              #vorstellungFeld
+              matNativeControl
+              (change)="vorstellungWaehlen(auswahl.value)"
+            >
+              <option value="" [selected]="!gewaehlt()">Bitte wählen</option>
+              @for (v of auswahlliste(); track v.vorstellungId) {
+                <option
+                  [value]="v.vorstellungId"
+                  [selected]="v.vorstellungId === gewaehlt()?.vorstellungId"
+                >
+                  {{ beschriftung(v) }}
+                </option>
+              }
+            </select>
+          </mat-form-field>
           <div aria-live="polite">
-            @if (plaene.gesamtablaufplan.laedt()) {
-              <p class="hinweis">Ablaufplan wird geladen …</p>
-            } @else if (plan() && auswahlliste().length === 0) {
-              <p class="hinweis">An diesem Tag gibt es keine Vorstellungen.</p>
+            @if (einlass.einlaesse.laedt() && !einlass.einlaesse.daten()) {
+              <p class="hinweis">Vorstellungen werden geladen …</p>
+            } @else if (keinEinlass()) {
+              <p class="hinweis">{{ keinEinlass() }}</p>
             }
           </div>
           <app-fehlermeldung
-            [fehler]="ohneVorstellung() ? 'VorstellungFehlt' : kamera.fehler()"
+            [fehler]="ohneVorstellung() && !keinEinlass() ? 'VorstellungFehlt' : kamera.fehler()"
             [texte]="kameraFehler"
           />
           <button
@@ -185,15 +178,16 @@ interface Ergebnis {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EinlassPage {
-  protected readonly plaene = inject(AblaufplaeneAnsehenFacade);
   protected readonly einlass = inject(EinlassKontrollierenFacade);
   protected readonly kamera = inject(KameraEinlassFacade);
-  protected readonly planFehler = PLAN_FEHLER;
+  protected readonly auswahlFehler = AUSWAHL_FEHLER;
   protected readonly einlassFehler = EINLASS_FEHLER;
   protected readonly kameraFehler = KAMERA_FEHLER;
 
-  protected readonly tag = signal(heute());
-  protected readonly vorstellungId = signal('');
+  private readonly jetzt = signal(Date.now());
+  private geladenUm = 0;
+  /** Bleibt stehen, auch wenn der Einlass inzwischen zu Ende ist. Dann lehnt das Backend ab. */
+  protected readonly gewaehlt = signal<Einlass | undefined>(undefined);
   protected readonly ohneVorstellung = signal(false);
   protected readonly kartennummer = new FormControl('', { nonNullable: true });
   protected readonly nummerFehlt = signal<string | undefined>(undefined);
@@ -204,19 +198,36 @@ export class EinlassPage {
   private readonly ergebnisse = signal<readonly Ergebnis[]>([]);
   protected readonly zutritte = computed(() => this.ergebnisse().filter((e) => !e.fehler));
   protected readonly abgelehnte = computed(() => this.ergebnisse().filter((e) => e.fehler));
-  /** Beim Laden eines anderen Tages steht noch der bisherige Plan da, seine Vorstellungen gelten nicht mehr. */
-  protected readonly plan = computed(() => {
-    const plan = this.plaene.gesamtablaufplan.daten();
-    return plan?.tag === this.tag() ? plan : undefined;
-  });
+  private readonly offene = computed(() =>
+    (this.einlass.einlaesse.daten() ?? []).filter((e) => istOffen(e, this.jetzt())),
+  );
   protected readonly auswahlliste = computed(() => {
-    const plan = this.plan();
-    return plan ? veranstaltungen(plan) : [];
+    const gewaehlt = this.gewaehlt();
+    const offene = this.offene();
+    return !gewaehlt || offene.some((e) => e.vorstellungId === gewaehlt.vorstellungId)
+      ? offene
+      : [gewaehlt, ...offene];
+  });
+  protected readonly keinEinlass = computed(() => {
+    const einlaesse = this.einlass.einlaesse.daten();
+    if (!einlaesse || this.offene().length > 0) {
+      return undefined;
+    }
+    const naechster = einlaesse
+      .filter((e) => Date.parse(e.beginn) > this.jetzt())
+      .sort((a, b) => a.beginn.localeCompare(b.beginn))[0];
+    if (!naechster) {
+      return 'Gerade ist kein Einlass, auch heute und morgen beginnt keiner mehr.';
+    }
+    const tag = tagVon(naechster.beginn);
+    const wann = tag === tagVon(new Date(this.jetzt())) ? '' : `am ${formatiereTagLang(tag)}, `;
+    const uhrzeit = uhrzeitVon(naechster.beginn);
+    return `Gerade ist kein Einlass. Der nächste beginnt ${wann}um ${uhrzeit} Uhr für ${naechster.titel}, ${naechster.saalName}.`;
   });
 
   protected readonly gewaehlte = computed(() => {
-    const vorstellung = this.auswahlliste().find((v) => v.vorstellungId === this.vorstellungId());
-    return vorstellung ? this.beschriftung(vorstellung) : '';
+    const gewaehlt = this.gewaehlt();
+    return gewaehlt ? this.beschriftung(gewaehlt) : '';
   });
 
   private readonly codeFeld = viewChild<ElementRef<HTMLInputElement>>('codeFeld');
@@ -235,22 +246,38 @@ export class EinlassPage {
         knopf.nativeElement.focus();
       }
     });
-    effect(() => void this.plaene.ladeGesamtablaufplanAnzeigen(this.tag()));
+    // Ist nur eine möglich, ist sie schon gewählt.
+    effect(() => {
+      const offene = this.offene();
+      if (offene.length === 1 && !untracked(this.gewaehlt)) {
+        this.gewaehlt.set(offene[0]);
+        this.ohneVorstellung.set(false);
+      }
+    });
+    void this.laden();
+    const takt = setInterval(() => this.weiterstellen(), TAKT_MS);
+    inject(DestroyRef).onDestroy(() => clearInterval(takt));
   }
 
-  protected beschriftung(v: Veranstaltung): string {
-    return `${uhrzeitVon(v.beginn)} ${v.titel}, ${v.saalName}`;
+  protected beschriftung(v: Einlass): string {
+    return `${uhrzeitVon(v.vorstellungsbeginn)} ${v.titel}, ${v.saalName}`;
   }
 
-  protected tagWaehlen(tag: string): void {
-    if (tag) {
-      this.vorstellungWaehlen('');
-      this.tag.set(tag);
+  protected laden(): Promise<void> {
+    this.geladenUm = Date.now();
+    return this.einlass.ladeEinlassAnzeigen();
+  }
+
+  /** Abgesetzte und zusätzliche Vorstellungen kommen mit dem nächsten Laden. */
+  private weiterstellen(): void {
+    this.jetzt.set(Date.now());
+    if (Date.now() - this.geladenUm >= NEU_LADEN_MS) {
+      void this.laden();
     }
   }
 
   protected vorstellungWaehlen(id: string): void {
-    this.vorstellungId.set(id);
+    this.gewaehlt.set(this.auswahlliste().find((e) => e.vorstellungId === id));
     this.ohneVorstellung.set(false);
     this.nummerFehlt.set(undefined);
     this.kamera.fehlerVerwerfen();
@@ -262,12 +289,13 @@ export class EinlassPage {
     this.ergebnisse.set([]);
     this.nummerFehlt.set(undefined);
     this.kamera.fehlerVerwerfen();
-    if (!this.vorstellungId()) {
+    const vorstellungId = this.gewaehlt()?.vorstellungId;
+    if (!vorstellungId) {
       this.ohneVorstellung.set(true);
       this.vorstellungFeld()?.nativeElement.focus();
       return;
     }
-    await this.kamera.starten(this.vorstellungId());
+    await this.kamera.starten(vorstellungId);
   }
 
   protected async scannen(): Promise<void> {
@@ -277,14 +305,15 @@ export class EinlassPage {
       return;
     }
     this.einlass.tonVorbereiten();
-    this.ohneVorstellung.set(!this.vorstellungId());
+    const vorstellungId = this.gewaehlt()?.vorstellungId;
+    this.ohneVorstellung.set(!vorstellungId);
     this.nummerFehlt.set(undefined);
     // Sofort frei für die nächste Kinokarte, sonst hängt sich der nächste Scan an.
     this.feldLeeren();
     if (this.offen() === 0) {
       this.ergebnisse.set([]);
     }
-    if (this.ohneVorstellung()) {
+    if (!vorstellungId) {
       if (kartennummer) {
         this.einlass.signalGeben(false);
       }
@@ -296,7 +325,7 @@ export class EinlassPage {
       return;
     }
     this.offen.update((n) => n + 1);
-    const fehler = await this.einlass.kinokarteEntwerten(kartennummer, this.vorstellungId());
+    const fehler = await this.einlass.kinokarteEntwerten(kartennummer, vorstellungId);
     this.offen.update((n) => n - 1);
     this.einlass.signalGeben(!fehler);
     this.ergebnisse.update((bisher) => [...bisher, { kartennummer, fehler }]);

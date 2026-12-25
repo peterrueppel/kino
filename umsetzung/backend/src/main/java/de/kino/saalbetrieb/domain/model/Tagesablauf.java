@@ -2,6 +2,7 @@ package de.kino.saalbetrieb.domain.model;
 
 import de.kino.shared.domain.AggregateRoot;
 import de.kino.shared.domain.ValidationException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -48,6 +49,20 @@ public class Tagesablauf extends AggregateRoot {
     public void vorstellungStreichen(VorstellungId vorstellungId) {
         ablaufpunkte = ablaufpunkte.stream().filter(punkt -> !punkt.vorstellungId().equals(vorstellungId)).toList();
         registriere(new VorstellungGestrichen(id, vorstellungId));
+    }
+
+    /** Je Vorstellung der Einlass, nach Beginn sortiert. */
+    public List<Einlass> einlaesse() {
+        return ablaufpunkte.stream()
+                .filter(punkt -> punkt.art() == AblaufpunktArt.VERANSTALTUNG)
+                .map(punkt -> Einlass.fuer(punkt, saalName, beginnDer(punkt.vorstellungId())))
+                .toList();
+    }
+
+    /** Die Ablaufpunkte sind nach Beginn sortiert, der erste ist je nach Vorstellung Werbung, Eisverkauf oder Film. */
+    private Instant beginnDer(VorstellungId vorstellungId) {
+        return ablaufpunkte.stream().filter(punkt -> punkt.vorstellungId().equals(vorstellungId)).findFirst()
+                .orElseThrow().beginn();
     }
 
     /** INV-1: Ablaufpunkte eines Tagesablaufs überschneiden sich nicht. Liefert sie nach Beginn sortiert. */

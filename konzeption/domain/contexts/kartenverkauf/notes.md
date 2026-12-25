@@ -25,7 +25,7 @@ Es entfallen Vorbestellung ohne Bezahlung (vor Ort, telefonisch, online), Reserv
 - A4: Die Kasse unterscheidet sich nur in zwei Punkten: Sie darf bar kassieren (INV-7) und druckt Kinokarten bei Bedarf aus.
 - A5: Kartennummer und Auftragsnummer sind nicht erratbar, denn wer sie kennt, kommt an die Kinokarte.
 - A6: Online ist die E-Mail-Adresse Pflicht, an der Kasse freiwillig (INV-8).
-- A7: Auch einzelne Kinokarten eines Kaufs können zurückgegeben werden, mit voller Erstattung. Der Einlass beginnt erst nach Ablauf der Rückgabefrist, sonst könnte jemand nach dem Einlass noch zurückgeben.
+- A7: Auch einzelne Kinokarten eines Kaufs können zurückgegeben werden, mit voller Erstattung. Der Einlass beginnt erst nach Ablauf der Rückgabefrist, sonst könnte jemand nach dem Einlass noch zurückgeben. Bestätigt, *Saalbetrieb* prüft das mit INV-4 der Kinokarte (2026-12-25/E146).
 - A8: Beim Absetzen werden unbare Käufe automatisch erstattet, bare an der Kasse (INV-7).
 - A9: Die E-Mail-Adresse bleibt in *Kartenverkauf* und steht in keinem veröffentlichten Event.
 

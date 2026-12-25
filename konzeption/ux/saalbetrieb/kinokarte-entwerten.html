@@ -20,12 +20,11 @@ button.haupt{background:#1a1a1a;color:#fff;width:100%}
 .stoerung{padding:12px;border-left:6px solid #a40000;background:#fdeeee;margin-bottom:12px}
 :focus-visible{outline:3px solid #0057b8;outline-offset:2px}[hidden]{display:none!important}
 </style></head><body>
-<div id="schalter"><strong>Nicht Teil des Entwurfs</strong><span>Kinokarte vor die Kamera halten:</span><button data-k="ja">gültig</button><button data-k="gescannt">schon gescannt</button><button data-k="andere">andere Vorstellung</button><button data-k="zurueck">zurückgegeben</button><button data-k="unbekannt">fremder QR-Code</button><button data-k="technisch">Netz weg</button>
+<div id="schalter"><strong>Nicht Teil des Entwurfs</strong><span>Kinokarte vor die Kamera halten:</span><button data-k="ja">gültig</button><button data-k="gescannt">schon gescannt</button><button data-k="andere">andere Vorstellung</button><button data-k="zurueck">zurückgegeben</button><button data-k="unbekannt">fremder QR-Code</button><button data-k="ende">Einlass zu Ende</button><button data-k="technisch">Netz weg</button>
 <label style="margin:0;font-weight:400">Kamera <select id="lage"><option value="">geht</option><option value="verboten">nicht erlaubt</option><option value="unsicher">ohne HTTPS</option><option value="keine">keine vorhanden</option><option value="belegt">lässt sich nicht starten</option></select></label>
-<label style="margin:0;font-weight:400">Ablaufplan <select id="planlage"><option value="">da</option><option>Ablaufplan wird geladen …</option><option>An diesem Tag gibt es keine Vorstellungen.</option></select></label></div>
+<label style="margin:0;font-weight:400">Einlass <select id="planlage"><option value="">für drei Vorstellungen</option><option value="eine">für eine Vorstellung</option><option>Vorstellungen werden geladen …</option><option>Gerade ist kein Einlass. Der nächste beginnt um 19:00 Uhr für Avengers: Doomsday, Saal 1.</option></select></label></div>
 <main>
 <div id="start"><h1>Einlass</h1>
-<label>Tag<input type="date" value="2026-12-25"></label>
 <label>Vorstellung<select id="v"><option value="">Bitte wählen</option><option>19:45 Dune: Part 3, Saal 2</option><option>20:00 Avengers: Doomsday, Saal 1</option><option>20:15 Der Festländer, Saal 4</option></select></label>
 <p id="plan" role="status"></p>
 <div id="stoerung" class="stoerung" role="alert" hidden></div>
@@ -39,7 +38,7 @@ button.haupt{background:#1a1a1a;color:#fff;width:100%}
 <div class="knoepfe"><button class="ton" aria-pressed="true">Ton an</button><button id="licht" aria-pressed="false">Licht aus</button></div></div>
 </main><script>
 const $=i=>document.getElementById(i);let laeuft=false,pause=false,ton=true,timer,ac,n=0;
-const gruende={gescannt:'Diese Kinokarte wurde schon gescannt.',andere:'Diese Kinokarte gilt für eine andere Vorstellung.',zurueck:'Diese Kinokarte wurde zurückgegeben.',unbekannt:'Diese Kinokarte gibt es nicht.'};
+const gruende={gescannt:'Diese Kinokarte wurde schon gescannt.',andere:'Diese Kinokarte gilt für eine andere Vorstellung.',zurueck:'Diese Kinokarte wurde zurückgegeben.',unbekannt:'Diese Kinokarte gibt es nicht.',ende:'Für diese Vorstellung ist gerade kein Einlass.'};
 const lagen={verboten:'Der Browser darf die Kamera nicht benutzen. Erlaube sie in den Einstellungen des Browsers für diese Seite oder gib die Kartennummer ein.',unsicher:'Die Kamera geht nur über eine sichere Verbindung (HTTPS). Gib die Kartennummer ein oder nutze einen Scanner.',keine:'Dieses Gerät hat keine Kamera. Gib die Kartennummer ein oder nutze einen Scanner.',belegt:'Die Kamera lässt sich nicht starten. Schließe andere Apps, die sie benutzen, und versuche es noch einmal.'};
 function stoere(t){$('stoerung').textContent=t;$('stoerung').hidden=!t}
 function toene(ja){if(ja)navigator.vibrate?.(80);else navigator.vibrate?.([200,100,200]);if(!ton)return;ac=ac||new AudioContext();(ja?[[880,0,.15]]:[[220,0,.25],[220,.35,.25]]).forEach(([f,s,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=ja?'sine':'square';g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d)})}
@@ -55,7 +54,7 @@ $('weiter').onclick=bereit;
 $('los').onclick=()=>{if(!$('v').value){stoere('Wähle zuerst die Vorstellung.');return $('v').focus()}const l=$('lage').value;stoere(lagen[l]||'');if(l)return;laeuft=true;$('start').hidden=true;$('scan').hidden=false;$('wo').textContent=$('v').value;bereit();$('aendern').focus()};
 $('aendern').onclick=()=>{laeuft=false;bereit();$('scan').hidden=true;$('start').hidden=false;$('los').focus()};
 const tonknoepfe=document.querySelectorAll('.ton');tonknoepfe.forEach(b=>b.onclick=()=>{ton=!ton;tonknoepfe.forEach(k=>{k.textContent='Ton '+(ton?'an':'aus');k.setAttribute('aria-pressed',ton)})});
-$('planlage').onchange=e=>{$('plan').textContent=e.target.value;$('v').value='';[...$('v').options].slice(1).forEach(o=>o.hidden=!!e.target.value)};
+$('planlage').onchange=e=>{const l=e.target.value,eine=l==='eine';$('plan').textContent=eine?'':l;stoere('');[...$('v').options].slice(1).forEach((o,i)=>o.hidden=eine?i!==1:!!l);$('v').selectedIndex=eine?2:0};
 $('licht').onclick=e=>{const an=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',an);e.target.textContent='Licht '+(an?'an':'aus');$('kamera').style.background=an?'#777':'#2b2b2b'};
 $('v').onchange=()=>stoere('');
 $('hand').onsubmit=e=>{e.preventDefault();const nr=$('nr').value.trim(),p=$('handergebnis');$('nr').value=p.textContent=$('nrfehler').textContent='';p.style='';$('nr').focus();if(!$('v').value){if(nr)toene(false);return stoere('Wähle zuerst die Vorstellung.')}if(!nr)return $('nrfehler').textContent='Gib die Kartennummer ein.';p.style='background:#1b6e20;color:#fff;padding:12px;font-size:1.4rem';p.textContent='Zutritt, Kinokarte '+nr;toene(true)};

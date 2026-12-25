@@ -71,6 +71,22 @@ paths:
                 $ref: '#/components/schemas/Gesamtablaufplan'
         '400':
           $ref: '#/components/responses/UngueltigeEingabe'
+  /api/saalbetrieb/einlass-anzeigen:
+    get:
+      operationId: einlassAnzeigen
+      tags:
+        - EinlassKontrollieren
+      description: Jeder Einlass, der noch nicht zu Ende ist, von Vorstellungen bis zum Ende des nächsten Tages, nach vorstellungsbeginn
+        und Saalname sortiert
+      responses:
+        '200':
+          description: list<Einlass>
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Einlass'
   /api/saalbetrieb/kinokarte/{id}/kinokarte-entwerten:
     post:
       operationId: kinokarteEntwerten
@@ -97,7 +113,8 @@ paths:
         '404':
           $ref: '#/components/responses/NichtGefunden'
         '409':
-          description: 'Fachlicher Fehler: KinokarteUnbekannt, KinokarteGesperrt, KinokarteBereitsEntwertet, FalscheVorstellung'
+          description: 'Fachlicher Fehler: KinokarteUnbekannt, KinokarteGesperrt, KinokarteBereitsEntwertet, FalscheVorstellung,
+            KeinEinlass'
           content:
             application/problem+json:
               schema:
@@ -112,6 +129,7 @@ paths:
                           - urn:problem:saalbetrieb:kinokarte-gesperrt
                           - urn:problem:saalbetrieb:kinokarte-bereits-entwertet
                           - urn:problem:saalbetrieb:falsche-vorstellung
+                          - urn:problem:saalbetrieb:kein-einlass
 components:
   responses:
     UngueltigeEingabe:
@@ -203,6 +221,36 @@ components:
         sonderveranstaltung:
           type: boolean
           description: Wird im Plan markiert
+    Einlass:
+      type: object
+      description: 'Zeitraum, in dem die Kinokarten einer Vorstellung kontrolliert werden. Ergibt sich aus ihren Ablaufpunkten. Regeln:
+        beginn liegt 1 Stunde vor vorstellungsbeginn, genau dann endet die Rückgabefrist im Kartenverkauf; ende liegt 30 Minuten nach
+        Beginn der Veranstaltung, also nach Werbung und Eisverkauf; beginn und ende gehören dazu.'
+      required:
+        - vorstellungId
+        - titel
+        - saalName
+        - vorstellungsbeginn
+        - beginn
+        - ende
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+        titel:
+          type: string
+        saalName:
+          type: string
+        vorstellungsbeginn:
+          type: string
+          format: date-time
+          description: Beginn des ersten Ablaufpunkts der Vorstellung
+        beginn:
+          type: string
+          format: date-time
+        ende:
+          type: string
+          format: date-time
     AblaufpunktArt:
       type: string
       enum:

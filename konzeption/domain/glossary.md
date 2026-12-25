@@ -57,7 +57,7 @@
 | Tagesablauf | Saalbetrieb | Veranstaltungen, Werbung und Eisverkauf eines Tages in einem Saal, aus denen der Tagesablaufplan entsteht | Tagesablaufplan |
 | Tagesablaufplan | Saalbetrieb | Minutengenauer Ablauf eines Tages in **einem** Saal: Veranstaltungen, Werbung, Eisverkauf. Sonderveranstaltungen sind markiert | Gesamtablaufplan, Wochenplan |
 | Gesamtablaufplan | Saalbetrieb | Überblick über die Abläufe eines Tages in **allen** Sälen | Tagesablaufplan |
-| Einlass | Saalbetrieb | Kontrolle der Kinokarten vor dem Saal | |
+| Einlass | Saalbetrieb | Kontrolle der Kinokarten vor dem Saal, von 1 Stunde vor Beginn der Vorstellung bis 30 Minuten nach Beginn des Films oder der Veranstaltung | |
 | Sperren | Saalbetrieb | Eine zurückgegebene Kinokarte erhält keinen Zutritt mehr | Entwerten |
 | Entwerten | Saalbetrieb | Eine Kinokarte beim Scannen als benutzt kennzeichnen. Weitere Kopien derselben Kinokarte erhalten keinen Zutritt | |
 | Kinokarte (Saalbetrieb) | Saalbetrieb | Zutrittsberechtigung, die beim Einlass gescannt wird. Preis und Bezahlung spielen hier keine Rolle | Kinokarte (Kartenverkauf) |

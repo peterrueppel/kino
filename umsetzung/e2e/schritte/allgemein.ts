@@ -11,6 +11,7 @@ const fehlertexte: Record<string, string> = {
   FilmOderTitelFehlt: 'Eine Filmvorstellung braucht einen Film.',
   FilmtitelFehlt: 'Der Titel fehlt.',
   KartenpreisFehlt: 'Gib den Kartenpreis an.',
+  KeinEinlass: 'Kein Zutritt: Für diese Vorstellung ist gerade kein Einlass.',
   KinokarteBereitsEntwertet: 'Kein Zutritt: Diese Kinokarte wurde schon gescannt.',
   KinokarteGesperrt: 'Kein Zutritt: Diese Kinokarte wurde zurückgegeben.',
   KinokarteUnbekannt: 'Kein Zutritt: Diese Kinokarte gibt es nicht.',

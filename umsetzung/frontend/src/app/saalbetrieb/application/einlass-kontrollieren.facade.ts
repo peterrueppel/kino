@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 
-import { Fehlerart, Vorgang } from '../../shared/vorgang';
-import { Kartennummer, moeglicheKartennummer, VorstellungId } from '../domain/ablauf';
+import { Abfrage, Fehlerart, Vorgang } from '../../shared/vorgang';
+import { Einlass, Kartennummer, moeglicheKartennummer, VorstellungId } from '../domain/ablauf';
 import { EinlassKontrollierenPort } from './einlass-kontrollieren.port';
 import { GeraetPort } from './geraet.port';
 
@@ -10,12 +10,18 @@ export class EinlassKontrollierenFacade {
   private readonly port = inject(EinlassKontrollierenPort);
   private readonly geraet = inject(GeraetPort);
 
+  readonly einlaesse = new Abfrage<readonly Einlass[]>();
+
   private readonly _ton = signal(true);
   /** Gilt für die Kamera und den Scanner. */
   readonly ton = this._ton.asReadonly();
 
   private readonly entwerten = new Vorgang();
   private letzte: Promise<unknown> = Promise.resolve();
+
+  ladeEinlassAnzeigen(): Promise<void> {
+    return this.einlaesse.laden(() => this.port.einlassAnzeigen());
+  }
 
   tonSchalten(): void {
     this._ton.update((an) => !an);

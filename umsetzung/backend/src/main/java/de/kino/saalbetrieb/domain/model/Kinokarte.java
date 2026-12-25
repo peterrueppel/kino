@@ -31,11 +31,12 @@ public class Kinokarte extends AggregateRoot {
         return new Kinokarte(id, vorstellungId, platz, entwertet, gesperrt);
     }
 
-    /** Command KinokarteEntwerten für die Vorstellung, für die gerade eingelassen wird. */
-    public void kinokarteEntwerten(VorstellungId einlassFuer) {
+    /** Command KinokarteEntwerten. Der Einlasser hat einlassFuer gewählt, istEinlass sagt, ob dafür gerade Einlass ist. */
+    public void kinokarteEntwerten(VorstellungId einlassFuer, boolean istEinlass) {
         pruefeNichtGesperrt();
         pruefeVorstellung(einlassFuer);
         pruefeNichtEntwertet();
+        pruefeEinlass(istEinlass);
         entwertet = true;
         registriere(new KinokarteEntwertet(id));
     }
@@ -64,6 +65,13 @@ public class Kinokarte extends AggregateRoot {
     private void pruefeNichtGesperrt() {
         if (gesperrt) {
             throw new KinokarteGesperrt();
+        }
+    }
+
+    /** INV-4: Zutritt gibt es nur während des Einlasses der Vorstellung. */
+    private static void pruefeEinlass(boolean istEinlass) {
+        if (!istEinlass) {
+            throw new KeinEinlass();
         }
     }
 

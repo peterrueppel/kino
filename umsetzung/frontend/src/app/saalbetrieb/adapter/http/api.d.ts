@@ -36,6 +36,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saalbetrieb/einlass-anzeigen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Jeder Einlass, der noch nicht zu Ende ist, von Vorstellungen bis zum Ende des nächsten Tages, nach vorstellungsbeginn und Saalname sortiert */
+        get: operations["einlassAnzeigen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saalbetrieb/kinokarte/{id}/kinokarte-entwerten": {
         parameters: {
             query?: never;
@@ -85,6 +102,22 @@ export interface components {
             ende: string;
             /** @description Wird im Plan markiert */
             sonderveranstaltung: boolean;
+        };
+        /** @description Zeitraum, in dem die Kinokarten einer Vorstellung kontrolliert werden. Ergibt sich aus ihren Ablaufpunkten. Regeln: beginn liegt 1 Stunde vor vorstellungsbeginn, genau dann endet die Rückgabefrist im Kartenverkauf; ende liegt 30 Minuten nach Beginn der Veranstaltung, also nach Werbung und Eisverkauf; beginn und ende gehören dazu. */
+        Einlass: {
+            /** Format: uuid */
+            vorstellungId: string;
+            titel: string;
+            saalName: string;
+            /**
+             * Format: date-time
+             * @description Beginn des ersten Ablaufpunkts der Vorstellung
+             */
+            vorstellungsbeginn: string;
+            /** Format: date-time */
+            beginn: string;
+            /** Format: date-time */
+            ende: string;
         };
         /** @enum {string} */
         AblaufpunktArt: "WERBUNG" | "EISVERKAUF" | "VERANSTALTUNG";
@@ -199,6 +232,26 @@ export interface operations {
             400: components["responses"]["UngueltigeEingabe"];
         };
     };
+    einlassAnzeigen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description list<Einlass> */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Einlass"][];
+                };
+            };
+        };
+    };
     kinokarteEntwerten: {
         parameters: {
             query?: never;
@@ -224,7 +277,7 @@ export interface operations {
             };
             400: components["responses"]["UngueltigeEingabe"];
             404: components["responses"]["NichtGefunden"];
-            /** @description Fachlicher Fehler: KinokarteUnbekannt, KinokarteGesperrt, KinokarteBereitsEntwertet, FalscheVorstellung */
+            /** @description Fachlicher Fehler: KinokarteUnbekannt, KinokarteGesperrt, KinokarteBereitsEntwertet, FalscheVorstellung, KeinEinlass */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -232,7 +285,7 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"] & {
                         /** @enum {string} */
-                        type?: "urn:problem:saalbetrieb:kinokarte-unbekannt" | "urn:problem:saalbetrieb:kinokarte-gesperrt" | "urn:problem:saalbetrieb:kinokarte-bereits-entwertet" | "urn:problem:saalbetrieb:falsche-vorstellung";
+                        type?: "urn:problem:saalbetrieb:kinokarte-unbekannt" | "urn:problem:saalbetrieb:kinokarte-gesperrt" | "urn:problem:saalbetrieb:kinokarte-bereits-entwertet" | "urn:problem:saalbetrieb:falsche-vorstellung" | "urn:problem:saalbetrieb:kein-einlass";
                     };
                 };
             };

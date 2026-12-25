@@ -6,6 +6,7 @@ Status: **Discover abgeschlossen (Gerüst)**. Szenarien und API-Vertrag entstehe
 - Der Eisverkauf dauert 10 Minuten und liegt zwischen Werbung und Film. Es gibt ihn nur bei Filmvorstellungen. *Programm* legt ihn fest und veröffentlicht ihn mit dem Wochenplan.
 - Geschlossene Veranstaltungen laufen ohne Werbung und Eisverkauf.
 - Beim Einlass wird der Code der Kinokarte gescannt, vom Ausdruck oder vom Handy.
+- Einlass ist von 1 Stunde vor Beginn der Vorstellung bis 30 Minuten nach Beginn des Films. Vorher und nachher gibt es keinen Zutritt (2026-12-25/E146).
 
 ## Annahmen (zu bestätigen)
 - A1: Beim Scannen wird die Kinokarte entwertet. Das ist nötig, weil sich selbst gedruckte und digitale Kinokarten beliebig kopieren lassen: Nur die erste Kopie erhält Zutritt.

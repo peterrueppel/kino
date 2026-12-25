@@ -4,7 +4,7 @@ import { isoTag, kinowoche, zeitpunkt } from "../zeit";
 
 const backend = "http://localhost:18080";
 /** Gilt, solange ein Szenario nichts anderes sagt. */
-const MITTAGS_VOR_DER_KINOWOCHE = "04.01.2027 12:00";
+export const MITTAGS_VOR_DER_KINOWOCHE = "04.01.2027 12:00";
 const FILMPLAKAT =
   '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"/>';
 const E_MAIL = "besuch@example.org";
@@ -38,6 +38,8 @@ export class Kino {
 
   /** Vorstellung, um die es im Szenario geht. */
   vorstellungId = "";
+  /** Zeit, auf der die Uhr steht. */
+  jetzt = MITTAGS_VOR_DER_KINOWOCHE;
   private beginn = "";
   auftragsnummer = "";
 
@@ -59,6 +61,7 @@ export class Kino {
 
   /** Stellt die Uhr im Backend und im Browser. */
   async stelleUhr(zeit: string): Promise<void> {
+    this.jetzt = zeit;
     const jetzt = zeitpunkt(zeit);
     await this.sende("/test/uhr", { jetzt: jetzt.toISOString() });
     await this.page.clock.setFixedTime(jetzt);

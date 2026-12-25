@@ -103,6 +103,14 @@ class VerkaufIntegrationTest {
         gibZurueck(auftrag, erste).andExpect(status().isNoContent());
         entwerte(erste).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.type").value("urn:problem:saalbetrieb:kinokarte-gesperrt"));
+        entwerte(zweite).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("urn:problem:saalbetrieb:kein-einlass"));
+        stelleUhr("2027-01-08T18:30:00Z");
+        http.hole("/api/saalbetrieb/einlass-anzeigen").andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].vorstellungId").value(vorstellung))
+                .andExpect(jsonPath("$[0].saalName").value("Saal 1"))
+                .andExpect(jsonPath("$[0].beginn").value("2027-01-08T18:00:00Z"))
+                .andExpect(jsonPath("$[0].ende").value("2027-01-08T19:56:00Z"));
         entwerte(zweite).andExpect(status().isNoContent());
         entwerte(zweite).andExpect(jsonPath("$.type").value("urn:problem:saalbetrieb:kinokarte-bereits-entwertet"));
 

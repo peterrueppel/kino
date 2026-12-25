@@ -26,12 +26,19 @@ export interface Gesamtablaufplan {
   readonly saele: readonly Tagesablaufplan[];
 }
 
-export interface Veranstaltung {
+/** Zeitraum, in dem die Kinokarten einer Vorstellung kontrolliert werden. */
+export interface Einlass {
   readonly vorstellungId: VorstellungId;
   readonly titel: string;
   readonly saalName: string;
-  /** Beginn der Vorstellung, also vor Werbung und Eisverkauf. */
+  readonly vorstellungsbeginn: Zeitpunkt;
   readonly beginn: Zeitpunkt;
+  readonly ende: Zeitpunkt;
+}
+
+/** Nur für die Auswahl, nach der Uhr des Geräts. Zutritt gibt das Backend. */
+export function istOffen(einlass: Einlass, jetzt: number): boolean {
+  return Date.parse(einlass.beginn) <= jetzt && jetzt <= Date.parse(einlass.ende);
 }
 
 /**
@@ -40,22 +47,4 @@ export interface Veranstaltung {
  */
 export function moeglicheKartennummer(text: string): boolean {
   return /^[\p{L}\p{N}-]{1,100}$/u.test(text);
-}
-
-/** Vorstellungen eines Tages nach Beginn, zur Auswahl beim Einlass. */
-export function veranstaltungen(plan: Gesamtablaufplan): readonly Veranstaltung[] {
-  return plan.saele
-    .flatMap((saal) =>
-      saal.ablaufpunkte
-        .filter((punkt) => punkt.art === 'VERANSTALTUNG')
-        .map((punkt) => ({
-          vorstellungId: punkt.vorstellungId,
-          titel: punkt.bezeichnung,
-          saalName: saal.saalName,
-          beginn: saal.ablaufpunkte
-            .filter((p) => p.vorstellungId === punkt.vorstellungId)
-            .reduce((frueheste, p) => (p.beginn < frueheste ? p.beginn : frueheste), punkt.beginn),
-        })),
-    )
-    .sort((a, b) => a.beginn.localeCompare(b.beginn) || a.saalName.localeCompare(b.saalName));
 }
