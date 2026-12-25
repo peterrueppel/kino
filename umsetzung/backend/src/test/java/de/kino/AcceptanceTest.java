@@ -13,7 +13,10 @@ import org.junit.platform.suite.api.Suite;
 @Suite
 @IncludeEngines("cucumber")
 @SelectDirectories({
+        "../../konzeption/stories/abrechnung",
+        "../../konzeption/stories/kartenverkauf",
         "../../konzeption/stories/programm",
+        "../../konzeption/stories/saalbetrieb",
         "../../konzeption/stories/saalverwaltung"
 })
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "de.kino.acceptance")

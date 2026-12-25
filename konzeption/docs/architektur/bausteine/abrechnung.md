@@ -75,6 +75,7 @@ classDiagram
         }
         class D2["WochenabrechnungRepository"] {
             <<Driven Port, repository>>
+            findeZuErstemTag() WochenabrechnungId
         }
         class D3["Buchhaltung"] {
             <<Driven Port, gateway>>
@@ -121,5 +122,5 @@ Repositories bieten zusätzlich die Standardoperationen zum Laden und Speichern.
 | Port | Art | Operation | Parameter | Ergebnis | Zweck |
 |---|---|---|---|---|---|
 | `VorstellungsabrechnungRepository` | repository | `findeImZeitraum` | `von: date`, `bis: date` | `list<VorstellungId>` | Bestand von `Vorstellungsabrechnung` |
-| `WochenabrechnungRepository` | repository |  |  |  | Bestand von `Wochenabrechnung` |
+| `WochenabrechnungRepository` | repository | `findeZuErstemTag` | `ersterTag: date` | `WochenabrechnungId` | Bestand von `Wochenabrechnung` |
 | `Buchhaltung` | gateway | `einnahmenVerbuchen` | `ersterTag: date`, `positionen: list<Abrechnungsposition>` |  | Externe Buchhaltungssoftware (SAP) (extern: Buchhaltung (SAP)) |

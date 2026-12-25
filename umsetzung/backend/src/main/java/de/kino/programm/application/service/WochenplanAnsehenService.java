@@ -27,7 +27,7 @@ public class WochenplanAnsehenService implements WochenplanAnsehen {
     public WochenplanAnsicht wochenplanAnzeigen(WochenplanAnzeigenQuery query) {
         return wochenplaene.findeZuTag(query.tag())
                 .flatMap(wochenplaene::finde)
-                .filter(plan -> plan.status() == WochenplanStatus.FREIGEGEBEN)
+                .filter(wochenplan -> wochenplan.status() == WochenplanStatus.FREIGEGEBEN)
                 .map(plan -> Wochenplansichten.oeffentlich(plan, saele))
                 .orElseThrow(WochenplanUnbekannt::new);
     }

@@ -19,6 +19,8 @@
 |---|---|---|
 | M1 | `KinokarteAnsicht` erhält `vorstellungId` | Modelllücke: `KinokartenZurueckgeben` richtet sich an die Vorstellung, der Kinobesucher kennt aber nur die Auftragsnummer |
 | M2 | `TagesablaufplanAnzeigen` scheitert mit `TagesablaufUnbekannt`, wenn es für Saal und Tag keinen Tagesablauf gibt | Modelllücke: Das Ergebnis braucht einen Saalnamen, den es dann nicht gibt |
+| M3 | `TagesablaufRepository` sucht auch nach Saal und Tag sowie nach Tag | Modelllücke: Beide Abfragen und `ZusatzvorstellungGeplant` brauchen das |
+| M4 | `WochenabrechnungRepository` sucht nach dem ersten Tag | Modelllücke: INV-1 („nur einmal abgerechnet“) braucht das |
 
 ## Fachliches Verhalten
 | Nr. | Annahme | Grund, Alternative |
@@ -27,6 +29,12 @@
 | F2 | Zwei Säle dürfen gleich heißen | Im Modell nicht ausgeschlossen |
 | F3 | Ein eigener Titel aus Leerzeichen gilt beim Planen als nicht angegeben | Führt zu `FilmOderTitelFehlt` |
 | F4 | Beginnen Vorstellungen gleichzeitig, wird nach Saalname sortiert | Im Modell steht nur „nach Beginn“ |
+| F5 | Während der Zahlung bleibt die Vorstellung gesperrt, es zählt der Zeitpunkt zu Beginn des Abschlusses | Offene Frage im Kontext: So kann die Reservierung nicht während der Zahlung ablaufen. Mit einem echten, langsamen Bezahlsystem ungeeignet |
+| F6 | Gibt es für den Tag im Saal keine gültige Bestuhlung, kommt die Vorstellung nicht in den Verkauf | Modell nennt `SaalUnbekannt`, aber keine Folge. Der Fehler steht nur im Log |
+| F7 | Eine Rückgabe zählt genau bis 1 Stunde vor Beginn (einschließlich) | Modell sagt „bis 1 Stunde vor Beginn“ |
+| F8 | Abgesetzte Vorstellungen ohne verkaufte Kinokarten erscheinen weder in der Auslastung noch in der Wochenabrechnung | Im Modell nicht festgelegt |
+| F9 | Rückgaben nach der Wochenabrechnung ändern diese nicht mehr, nur die Auslastung | Offene Frage im Kontext bleibt **ungelöst** |
+| F10 | Beim Scannen wird zuerst auf Sperre, dann auf falsche Vorstellung, dann auf Entwertung geprüft | Reihenfolge im Modell offen |
 
 ## Technik
 | Nr. | Annahme | Grund, Alternative |
@@ -35,3 +43,8 @@
 | T2 | Externe Werbung und Presse sind simuliert, der Wochenplan wird nur protokolliert | Es gibt keine Schnittstellenbeschreibung |
 | T3 | Szenarien mit `@nur-fachlich` laufen im Backend, aber nicht durch die Oberfläche | Die Oberfläche lässt den Fall gar nicht zu, oder er hat keinen menschlichen Akteur |
 | T4 | Die ausführlichen Szenarien in den `notes.md` von *Programm* bleiben stehen, die Feature-Dateien enthalten eine Auswahl | Die Methodik verlangt sonst, sie zu verschieben |
+| T5 | Bezahlsystem und E-Mail-Versand sind simuliert. Jede Zahlung gelingt, E-Mails werden nur (ohne Adresse) protokolliert | Es gibt keine Schnittstellenbeschreibung. Im Profil `e2e` lässt sich eine Ablehnung einstellen |
+| T6 | Die Buchhaltung erhält eine CSV-Datei je Kinowoche, Verzeichnis `kino.buchhaltung.verzeichnis` | Wie der heutige Export. Das Format ist erfunden, die Frage nach einer SAP-Schnittstelle bleibt offen |
+| T7 | Gleichzeitige Änderungen an einem Aggregat laufen über eine Zeilensperre nacheinander | Verhindert doppelt vergebene Plätze. Alternative: Versionsnummer mit Wiederholung |
+| T8 | Events zwischen den Kontexten werden nach dem Commit im selben Prozess zugestellt und bei einem Fehler nicht wiederholt | Für den Betrieb bräuchte es eine Outbox, sonst kann z. B. ein Verkauf in der Abrechnung fehlen |
+| T9 | Es gibt keine Anmeldung und keine Rollenprüfung, auch „Kasse“ ist für jeden aufrufbar | Weder Modell noch Fallstudie beschreiben eine Anmeldung. Vor echtem Betrieb nötig |

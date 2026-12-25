@@ -74,6 +74,8 @@ classDiagram
         class D1["TagesablaufRepository"] {
             <<Driven Port, repository>>
             findeZuVorstellung() TagesablaufId
+            findeZuSaalUndTag() TagesablaufId
+            findeZuTag() list~TagesablaufId~
         }
         class D2["KinokarteRepository"] {
             <<Driven Port, repository>>
@@ -128,4 +130,6 @@ Repositories bieten zusätzlich die Standardoperationen zum Laden und Speichern.
 | Port | Art | Operation | Parameter | Ergebnis | Zweck |
 |---|---|---|---|---|---|
 | `TagesablaufRepository` | repository | `findeZuVorstellung` | `vorstellungId: VorstellungId` | `TagesablaufId` | Bestand von `Tagesablauf` |
+| `TagesablaufRepository` | repository | `findeZuSaalUndTag` | `saalId: SaalId`, `tag: date` | `TagesablaufId` |  |
+| `TagesablaufRepository` | repository | `findeZuTag` | `tag: date` | `list<TagesablaufId>` |  |
 | `KinokarteRepository` | repository |  |  |  | Bestand von `Kinokarte` |

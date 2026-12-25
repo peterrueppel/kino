@@ -63,12 +63,12 @@ class WochenplanJpaEntity {
     protected WochenplanJpaEntity() {
     }
 
-    static WochenplanJpaEntity von(Wochenplan plan) {
+    static WochenplanJpaEntity von(Wochenplan wochenplan) {
         WochenplanJpaEntity entity = new WochenplanJpaEntity();
-        entity.id = plan.id().value();
-        entity.ersterTag = plan.ersterTag();
-        entity.status = plan.status();
-        for (Vorstellung v : plan.vorstellungen()) {
+        entity.id = wochenplan.id().value();
+        entity.ersterTag = wochenplan.ersterTag();
+        entity.status = wochenplan.status();
+        for (Vorstellung v : wochenplan.vorstellungen()) {
             entity.vorstellungen.add(VorstellungEmbeddable.von(v));
             v.werbung().forEach(w ->
                     entity.werbung.add(new VorstellungWerbespotEmbeddable(v.id().value(), w.titel(), w.dauer())));

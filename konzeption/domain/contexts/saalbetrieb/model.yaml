@@ -154,6 +154,15 @@ ports:
           params:
             - { name: vorstellungId, type: VorstellungId }
           returns: TagesablaufId
+        - name: findeZuSaalUndTag
+          params:
+            - { name: saalId, type: SaalId }
+            - { name: tag, type: date }
+          returns: TagesablaufId
+        - name: findeZuTag
+          params:
+            - { name: tag, type: date }
+          returns: list<TagesablaufId>
     - { name: KinokarteRepository, kind: repository, aggregate: Kinokarte }
 
 integration:

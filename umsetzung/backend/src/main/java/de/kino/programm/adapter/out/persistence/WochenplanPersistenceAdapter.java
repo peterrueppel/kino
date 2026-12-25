@@ -5,6 +5,7 @@ import de.kino.programm.domain.model.Wochenplan;
 import de.kino.programm.domain.model.WochenplanExistiertBereits;
 import de.kino.programm.domain.model.WochenplanId;
 import de.kino.programm.domain.model.WochenplanStatus;
+import de.kino.shared.adapter.persistence.Zeilensperre;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -18,13 +19,16 @@ class WochenplanPersistenceAdapter implements WochenplanRepository {
     private static final int TAGE_BIS_ZUM_LETZTEN = 6;
 
     private final WochenplanJpaRepository jpa;
+    private final Zeilensperre zeilensperre;
 
-    WochenplanPersistenceAdapter(WochenplanJpaRepository jpa) {
+    WochenplanPersistenceAdapter(WochenplanJpaRepository jpa, Zeilensperre zeilensperre) {
         this.jpa = jpa;
+        this.zeilensperre = zeilensperre;
     }
 
     @Override
     public Optional<Wochenplan> finde(WochenplanId id) {
+        zeilensperre.sperre("wochenplan", id.value());
         return jpa.findById(id.value()).map(WochenplanJpaEntity::zuDomaene);
     }
 

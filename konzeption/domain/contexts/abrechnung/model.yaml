@@ -141,7 +141,15 @@ ports:
             - { name: von, type: date }
             - { name: bis, type: date }
           returns: list<VorstellungId>
-    - { name: WochenabrechnungRepository, kind: repository, aggregate: Wochenabrechnung }
+    - name: WochenabrechnungRepository
+      kind: repository
+      aggregate: Wochenabrechnung
+      operations:
+        - name: findeZuErstemTag
+          description: "Das Speichern lässt keine zwei Wochenabrechnungen mit demselben ersten Tag zu."
+          params:
+            - { name: ersterTag, type: date }
+          returns: WochenabrechnungId
     - name: Buchhaltung
       kind: gateway
       externalSystems: ["Buchhaltung (SAP)"]
