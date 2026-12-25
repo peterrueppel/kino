@@ -14,3 +14,5 @@ export const FEHLERTEXTE = {
   technisch: 'Der Saal konnte nicht gespeichert werden. Deine Eingaben bleiben erhalten.',
 } as const;
 export const LADEFEHLER = { technisch: 'Die Säle konnten nicht geladen werden.' } as const;
+export const UMBAUHINWEIS =
+  'Schon freigegebene Vorstellungen in diesem Saal werden ab dem ersten Tag abgesetzt und verkaufte Kinokarten erstattet. Das lässt sich nicht rückgängig machen.';

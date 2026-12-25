@@ -75,9 +75,11 @@ describe('Seite Säle', () => {
 
   it('ein Umbau beginnt mit der letzten Bestuhlung und behält bei Fehlern die Eingaben', async () => {
     const seite = await oeffne();
-    expect(seite.text).toContain('ab 01.01.2027: 1 Reihen, 12 Plätze');
+    expect(seite.text).toContain('ab 01.01.2027: 1 Reihe, 12 Plätze');
+    expect(seite.text).not.toContain('Das lässt sich nicht rückgängig machen.');
     port.saalUmbauen.mockRejectedValueOnce(problem('saalverwaltung:umbau-am-selben-tag-vorhanden'));
     await seite.klicke('Saal 1 umbauen');
+    expect(seite.text).toContain('Vorstellungen in diesem Saal werden ab dem ersten Tag abgesetzt');
     await seite.fuelle('Erster Tag', '2027-01-01');
     await seite.klicke('Umbau speichern');
     expect(seite.fehlerAm('Erster Tag')).toContain('Für diesen Tag gibt es schon eine Bestuhlung.');

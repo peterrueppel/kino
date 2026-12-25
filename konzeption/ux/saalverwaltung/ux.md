@@ -1,5 +1,6 @@
 ---
-status: entwurf
+status: freigegeben
+freigegeben: 2026-12-25
 ---
 
 # UX Saalverwaltung
@@ -7,7 +8,7 @@ status: entwurf
 ## Akteure und Ziele
 | Akteur | Ziel | Nutzungssituation (Gerät, Häufigkeit, Zeitdruck) |
 |---|---|---|
-| Kinoadmin | Säle einrichten und Umbauten rechtzeitig eintragen | Annahme: Desktop, selten, ohne Zeitdruck |
+| Kinoadmin | Säle einrichten und Umbauten rechtzeitig eintragen | Desktop, selten, ohne Zeitdruck |
 
 ## Seiten
 | Seite | Zweck | Operationen | Erreichbar über |
@@ -17,13 +18,14 @@ status: entwurf
 ## Operationen
 | Operation | Auslöser | Ablauf | Ergebnis |
 |---|---|---|---|
-| `SaeleAnzeigen` | Öffnen der Seite | Tabelle, je Bestuhlung „ab 01.01.2027: 10 Reihen, 120 Plätze“ | |
-| `SaalEinrichten` | „Neuer Saal“ | Dialog mit Name, erstem Tag und Reihen von vorne nach hinten. „Reihe hinzufügen“ zählt die Bezeichnung weiter und übernimmt die Platzzahl | „Saal „Saal 1“ wurde eingerichtet.“ |
-| `SaalUmbauen` | „Umbauen“ in der Zeile | derselbe Dialog ohne Name, vorbelegt mit den Reihen der letzten Bestuhlung | „Der Umbau von „Saal 1“ ab 01.07.2027 ist gespeichert.“ |
+| `SaeleAnzeigen` | Öffnen der Seite | Tabelle, je Bestuhlung „ab 01.01.2027: 10 Reihen, 120 Plätze“, bei einer Reihe oder einem Platz in der Einzahl | |
+| `SaalEinrichten` | „Neuer Saal“ | Dialog mit Name, erstem Tag und Reihen von vorne nach hinten. „Reihe hinzufügen“ zählt die Bezeichnung weiter und übernimmt die Platzzahl, „Entfernen“ nimmt eine Reihe weg. „Abbrechen“ schließt ohne zu speichern | „Saal „Saal 1“ wurde eingerichtet.“ |
+| `SaalUmbauen` | „Umbauen“ in der Zeile | derselbe Dialog ohne Name, vorbelegt mit den Reihen der letzten Bestuhlung. Über dem Formular steht: „Schon freigegebene Vorstellungen in diesem Saal werden ab dem ersten Tag abgesetzt und verkaufte Kinokarten erstattet. Das lässt sich nicht rückgängig machen.“ | „Der Umbau von „Saal 1“ ab 01.07.2027 ist gespeichert.“ |
 
 ## Zustände und Fehler
 | Fall | Text |
 |---|---|
+| lädt | Säle werden geladen … |
 | leer | Noch keine Säle eingerichtet. Mit „Neuer Saal“ richtest du den ersten ein. |
 | Laden gescheitert | Die Säle konnten nicht geladen werden. (mit „Erneut versuchen“) |
 | `SaalnameBereitsVergeben` | Es gibt schon einen Saal mit diesem Namen. Wähle einen anderen Namen. |
@@ -38,5 +40,7 @@ status: entwurf
 
 Fehler stehen am betroffenen Feld, das erste fehlerhafte Feld erhält den Fokus. Was zu keinem Feld gehört, steht über dem Formular. Die Eingaben bleiben erhalten. Nach dem Speichern ist der eingerichtete oder umgebaute Saal in der Tabelle hervorgehoben.
 
-## Offen
-- Ein Umbau setzt freigegebene Vorstellungen ab diesem Tag ab. Der Dialog weist darauf bisher nicht hin.
+## Entscheidungen
+| Datum | Entscheidung | Verworfene Alternativen | Grund |
+|---|---|---|---|
+| 2026-12-25 | Der Dialog „Umbauen“ weist auf die Folgen für freigegebene Vorstellungen hin, ohne ihre Anzahl | kein Hinweis | Vorschlag Claude: Ein falsches Datum löst sonst unbemerkt Erstattungen aus. Die Anzahl bräuchte eine Modelländerung |

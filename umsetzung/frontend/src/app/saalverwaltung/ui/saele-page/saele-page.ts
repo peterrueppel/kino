@@ -19,7 +19,7 @@ import { Kopfzeile } from '../../../shared/ui/kopfzeile';
 import { formatiereTag } from '../../../shared/zeit';
 import { SaeleVerwaltenFacade } from '../../application/saele-verwalten.facade';
 import { naechsteBezeichnung, platzanzahl, SaalId, SaalUebersicht } from '../../domain/saal';
-import { FEHLERTEXTE, LADEFEHLER } from '../fehlertexte';
+import { FEHLERTEXTE, LADEFEHLER, UMBAUHINWEIS } from '../fehlertexte';
 
 const reihe = (bezeichnung: string, anzahlPlaetze: number | null) =>
   new FormGroup({
@@ -72,6 +72,9 @@ const AM_FELD = ['SaalnameBereitsVergeben', 'UmbauAmSelbenTagVorhanden'];
       margin-bottom: 0.5rem;
       font: var(--mat-sys-title-small);
     }
+    .hinweis {
+      margin: 0 0 1.25rem;
+    }
     ul {
       margin: 0;
       padding: 0;
@@ -86,6 +89,9 @@ export class SaelePage {
   protected readonly ladefehler = LADEFEHLER;
   protected readonly tag = formatiereTag;
   protected readonly platzanzahl = platzanzahl;
+  protected readonly umbauhinweis = UMBAUHINWEIS;
+  protected readonly anzahl = (n: number, einzahl: string, mehrzahl: string): string =>
+    `${n} ${n === 1 ? einzahl : mehrzahl}`;
 
   private readonly dialog = viewChild.required(Dialog);
 

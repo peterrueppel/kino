@@ -39,8 +39,9 @@
                   <ul>
                     @for (b of saal.bestuhlungen; track b.gueltigAb) {
                       <li>
-                        ab {{ tag(b.gueltigAb) }}: {{ b.saalplan.reihen.length }} Reihen,
-                        {{ platzanzahl(b.saalplan) }} Plätze
+                        ab {{ tag(b.gueltigAb) }}:
+                        {{ anzahl(b.saalplan.reihen.length, 'Reihe', 'Reihen') }},
+                        {{ anzahl(platzanzahl(b.saalplan), 'Platz', 'Plätze') }}
                       </li>
                     }
                   </ul>
@@ -69,6 +70,9 @@
     [titel]="umbau() ? umbau()!.name + ' umbauen' : 'Neuer Saal'"
     [laedt]="facade.aendern.laedt()"
   >
+    @if (umbau()) {
+      <p class="hinweis">{{ umbauhinweis }}</p>
+    }
     <form class="formular" [formGroup]="form" (ngSubmit)="speichern()">
       <app-fehlermeldung [fehler]="fehler()" [texte]="texte" />
       @if (!umbau()) {
