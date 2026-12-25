@@ -1,0 +1,113 @@
+<app-kopfzeile [bereich]="vertriebsweg === 'KASSE' ? 'kasse' : 'kinobesucher'" />
+<main class="seite">
+  <app-fehlermeldung
+    [fehler]="facade.belegungsplan.fehler()"
+    [texte]="planFehler"
+    [wiederholbar]="facade.belegungsplan.fehler() === 'technisch'"
+    (erneut)="planLaden()"
+  />
+  <div aria-live="polite">
+    @if (facade.belegungsplan.laedt() && !plan()) {
+      <p>Belegungsplan wird geladen …</p>
+    }
+  </div>
+  @if (plan(); as plan) {
+    <div class="kopf">
+      <h1>{{ plan.titel }}</h1>
+      <span>{{ beginn() }}</span>
+      <span class="marke-klein">{{ geld(plan.kartenpreis) }} je Platz</span>
+    </div>
+    @if (auftragsnummer(); as nummer) {
+      <div role="status">
+        <p class="meldung">
+          Der Kauf ist abgeschlossen, Gesamtpreis {{ gesamtpreis() }}. Deine Auftragsnummer lautet
+          <strong>{{ nummer }}</strong>. Damit findest du die Kinokarten wieder.
+        </p>
+      </div>
+      <app-auftrag [auftragsnummer]="nummer" [vertriebsweg]="vertriebsweg" />
+    } @else {
+      <app-fehlermeldung [fehler]="fehler()" [texte]="kaufFehler" />
+      @if (reservierung(); as reservierung) {
+        <section class="bezahlen" aria-labelledby="bezahlen">
+          <h2 id="bezahlen">Bezahlen</h2>
+          <ul>
+            @for (p of auswahl(); track $index) {
+              <li>{{ platz(p) }}</li>
+            }
+          </ul>
+          <p>
+            Gesamtpreis <strong>{{ gesamtpreis() }}</strong>. Die Plätze sind bis
+            {{ reservierung.bis }} Uhr reserviert.
+          </p>
+          <form class="formular" [formGroup]="zahlung" (ngSubmit)="bezahlen()">
+            @if (vertriebsweg === 'KASSE') {
+              <mat-form-field>
+                <mat-label>Zahlungsart</mat-label>
+                <select matNativeControl formControlName="zahlungsart">
+                  <option value="UNBAR">Unbar</option>
+                  <option value="BAR">Bar</option>
+                </select>
+              </mat-form-field>
+            }
+            <mat-form-field>
+              <mat-label
+                >E-Mail-Adresse{{ vertriebsweg === 'KASSE' ? ' (freiwillig)' : '' }}</mat-label
+              >
+              <input
+                matInput
+                type="text"
+                inputmode="email"
+                autocomplete="email"
+                formControlName="email"
+              />
+            </mat-form-field>
+            <p class="hilfe">Die Kinokarten schicken wir zusätzlich an diese Adresse.</p>
+            <div class="aktionen">
+              <button matButton="filled" type="submit" [disabled]="facade.kauf.laedt()">
+                {{ vertriebsweg === 'KASSE' ? 'Kauf abschließen' : 'Jetzt bezahlen' }}
+              </button>
+              <button
+                matButton
+                type="button"
+                [disabled]="facade.kauf.laedt()"
+                (click)="abbrechen()"
+              >
+                Kauf abbrechen
+              </button>
+            </div>
+          </form>
+        </section>
+      } @else if (!plan.buchbar) {
+        <p class="leer">Für diese Vorstellung werden keine Kinokarten mehr verkauft.</p>
+      } @else {
+        <form class="formular zeile" (submit)="$event.preventDefault(); vorschlagen()">
+          <mat-form-field class="anzahl">
+            <mat-label>Anzahl Plätze</mat-label>
+            <input matInput type="number" min="1" [max]="hoechstens" [formControl]="anzahl" />
+          </mat-form-field>
+          <button matButton="outlined" type="submit" [disabled]="facade.vorschlag.laedt()">
+            Plätze vorschlagen
+          </button>
+        </form>
+        <p role="status">{{ hinweis() }}</p>
+        <app-platzauswahl
+          [plaetze]="plan.plaetze"
+          [auswahl]="auswahl()"
+          [gesperrt]="facade.kauf.laedt()"
+          (umschalten)="umschalten($event)"
+        />
+        <div class="aktionen">
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="auswahl().length === 0 || facade.kauf.laedt()"
+            (click)="reservieren()"
+          >
+            Weiter zum Bezahlen
+          </button>
+          <p aria-live="polite">{{ auswahl().length }} ausgewählt, {{ gesamtpreis() }}</p>
+        </div>
+      }
+    }
+  }
+</main>

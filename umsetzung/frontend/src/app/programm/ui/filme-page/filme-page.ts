@@ -4,25 +4,37 @@ import {
   Component,
   ElementRef,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 
+import { Kopfzeile } from '../../../shared/ui/kopfzeile';
 import { WochenplanErstellenFacade } from '../../application/wochenplan-erstellen.facade';
 import { FilmAnlegen } from '../../application/wochenplan-erstellen.port';
+import { FilmAuswahl, FilmId } from '../../domain/film';
 import { FilmAnlegenForm } from '../components/film-anlegen-form';
+import { FilmBearbeitenDialog } from '../components/film-bearbeiten-dialog';
 import { Filmliste } from '../components/filmliste';
-import { Hauptnavigation } from '../components/hauptnavigation';
+
 import { FEHLERTEXTE } from '../fehlertexte';
 
 @Component({
   selector: 'app-filme-page',
-  imports: [FilmAnlegenForm, Filmliste, Hauptnavigation, MatButton, MatIcon, MatProgressBar],
+  imports: [
+    FilmAnlegenForm,
+    FilmBearbeitenDialog,
+    Filmliste,
+    Kopfzeile,
+    MatButton,
+    MatIcon,
+    MatProgressBar,
+  ],
   providers: [WochenplanErstellenFacade],
   template: `
-    <app-hauptnavigation />
+    <app-kopfzeile />
     <main>
       <div class="kopf">
         <h1 #ueberschrift tabindex="-1">Filme</h1>
@@ -37,6 +49,8 @@ import { FEHLERTEXTE } from '../fehlertexte';
       <div role="status">
         @if (facade.angelegterTitel(); as titel) {
           <p class="meldung">Film „{{ titel }}“ wurde angelegt.</p>
+        } @else if (geaendert()) {
+          <p class="meldung">{{ geaendert() }}</p>
         }
       </div>
       <!-- bleibt immer im Dokument, damit Screenreader das Laden ankündigen -->
@@ -56,7 +70,11 @@ import { FEHLERTEXTE } from '../fehlertexte';
       }
       @if (facade.filme(); as filme) {
         @if (filme.length > 0) {
-          <app-filmliste [filme]="filme" [angelegterFilm]="facade.angelegterFilm()" />
+          <app-filmliste
+            [filme]="filme"
+            [angelegterFilm]="facade.angelegterFilm()"
+            (bearbeiten)="bearbeiten($event)"
+          />
         } @else if (!facade.filmeLaden()) {
           <p class="leer">Noch keine Filme angelegt. Mit „Neuer Film“ legst du den ersten an.</p>
         }
@@ -67,6 +85,23 @@ import { FEHLERTEXTE } from '../fehlertexte';
         (abgesendet)="facade.fehlerVerwerfen()"
         (filmAnlegen)="filmAnlegen($event)"
         (geschlossen)="fokusZurueck()"
+      />
+      <app-film-bearbeiten-dialog
+        [laedt]="facade.filmBearbeiten.laedt()"
+        [fehler]="facade.filmBearbeiten.fehler()"
+        (abgesendet)="facade.filmBearbeiten.fehlerVerwerfen()"
+        (korrigieren)="
+          aendern((id) => facade.filmKorrigieren(id, $event), 'Die Angaben sind gespeichert.')
+        "
+        (verleihvorgabeErfassen)="
+          aendern(
+            (id) => facade.verleihvorgabeErfassen(id, $event),
+            'Die Verleihvorgabe ist ergänzt.'
+          )
+        "
+        (werbungZuordnen)="
+          aendern((id) => facade.werbungZuordnen(id, $event), 'Die Werbung ist gespeichert.')
+        "
       />
     </main>
   `,
@@ -110,6 +145,9 @@ export class FilmePage {
   protected readonly facade = inject(WochenplanErstellenFacade);
   protected readonly texte = FEHLERTEXTE;
 
+  protected readonly geaendert = signal('');
+  private bearbeiteterFilm?: FilmId;
+  private readonly bearbeitenDialog = viewChild.required(FilmBearbeitenDialog);
   private readonly form = viewChild.required(FilmAnlegenForm);
   private readonly neuerFilm = viewChild.required<MatButton, ElementRef<HTMLButtonElement>>(
     'neuerFilm',
@@ -124,12 +162,31 @@ export class FilmePage {
 
   protected neuenFilmBeginnen(): void {
     this.facade.fehlerVerwerfen();
+    this.geaendert.set('');
     this.form().oeffnen();
   }
 
   protected async filmAnlegen(command: FilmAnlegen): Promise<void> {
     if (await this.facade.filmAnlegen(command)) {
       this.form().schliessen();
+      void this.facade.ladeFilmeZurPlanungAnzeigen();
+    }
+  }
+
+  protected bearbeiten(film: FilmAuswahl): void {
+    this.facade.filmBearbeiten.fehlerVerwerfen();
+    this.bearbeiteterFilm = film.filmId;
+    this.bearbeitenDialog().oeffnen(film);
+  }
+
+  protected async aendern(
+    command: (id: FilmId) => Promise<boolean>,
+    meldung: string,
+  ): Promise<void> {
+    if (this.bearbeiteterFilm && (await command(this.bearbeiteterFilm))) {
+      this.bearbeitenDialog().schliessen();
+      this.facade.bestaetigungVerwerfen();
+      this.geaendert.set(meldung);
       void this.facade.ladeFilmeZurPlanungAnzeigen();
     }
   }

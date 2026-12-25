@@ -1,0 +1,74 @@
+import { problem } from '../../../../testing/problem';
+import { Seite } from '../../../../testing/seite';
+import { WochenplanErstellenPort } from '../../application/wochenplan-erstellen.port';
+import { FilmId } from '../../domain/film';
+import { FilmePage } from './filme-page';
+
+describe('Seite Filme: Film bearbeiten', () => {
+  const port = {
+    filmeZurPlanungAnzeigen: vi.fn<WochenplanErstellenPort['filmeZurPlanungAnzeigen']>(),
+    filmKorrigieren: vi.fn<WochenplanErstellenPort['filmKorrigieren']>(),
+    verleihvorgabeErfassen: vi.fn<WochenplanErstellenPort['verleihvorgabeErfassen']>(),
+    werbungZuordnen: vi.fn<WochenplanErstellenPort['werbungZuordnen']>(),
+  };
+  let seite: Seite;
+
+  beforeEach(async () => {
+    Object.values(port).forEach((m) => m.mockReset());
+    port.filmeZurPlanungAnzeigen.mockResolvedValue([
+      {
+        filmId: 'f-1' as FilmId,
+        titel: 'Pulp Fictoin',
+        laufzeit: 'PT2H25M',
+        altersfreigabe: 'FSK12',
+        verleihvorgaben: [],
+        werbung: [{ titel: 'Limonade', dauer: 'PT1M30S' }],
+        dauerAlsFilmvorstellung: 'PT2H36M30S',
+      },
+    ]);
+    seite = await Seite.oeffne(FilmePage, [{ provide: WochenplanErstellenPort, useValue: port }]);
+    await seite.klicke('Pulp Fictoin bearbeiten');
+  });
+
+  // Titel und Laufzeit gibt es auch im Dialog „Neuer Film“, der zuerst kommt.
+  it('korrigiert die Angaben', async () => {
+    port.filmKorrigieren.mockRejectedValueOnce(problem('programm:filmtitel-fehlt'));
+    await seite.fuelle('Titel', '', 1);
+    await seite.klicke('Angaben speichern');
+    expect(seite.text).toContain('Der Titel fehlt.');
+
+    await seite.fuelle('Titel', 'Pulp Fiction', 1);
+    await seite.fuelle('Laufzeit in Minuten', '154', 1);
+    await seite.klicke('Angaben speichern');
+    expect(port.filmKorrigieren).toHaveBeenLastCalledWith('f-1', {
+      titel: 'Pulp Fiction',
+      laufzeit: 'PT154M',
+      altersfreigabe: 'FSK12',
+    });
+    expect(seite.text).toContain('Die Angaben sind gespeichert.');
+  });
+
+  it('ergänzt eine Verleihvorgabe', async () => {
+    await seite.klicke('Verleihvorgabe ergänzen');
+    expect(seite.text).toContain('Gib die Verleihvorgabe ein.');
+    await seite.fuelle('Verleihvorgabe', 'mindestens zwei Wochen');
+    await seite.klicke('Verleihvorgabe ergänzen');
+    expect(port.verleihvorgabeErfassen).toHaveBeenCalledExactlyOnceWith(
+      'f-1',
+      'mindestens zwei Wochen',
+    );
+  });
+
+  it('ordnet Werbung zu und behält die vorhandene', async () => {
+    await seite.klicke('Werbespot hinzufügen');
+    await seite.fuelle('Werbespot', 'Popcorn', 1);
+    await seite.klicke('Werbung speichern');
+    expect(seite.text).toContain('Jeder Werbespot braucht');
+    await seite.fuelle('Sekunden', '45', 1);
+    await seite.klicke('Werbung speichern');
+    expect(port.werbungZuordnen).toHaveBeenCalledExactlyOnceWith('f-1', [
+      { titel: 'Limonade', dauer: 'PT90S' },
+      { titel: 'Popcorn', dauer: 'PT45S' },
+    ]);
+  });
+});

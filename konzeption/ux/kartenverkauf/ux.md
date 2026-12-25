@@ -1,0 +1,40 @@
+---
+status: entwurf
+---
+
+# UX Kartenverkauf
+
+## Akteure und Ziele
+| Akteur | Ziel | Nutzungssituation (Gerät, Häufigkeit, Zeitdruck) |
+|---|---|---|
+| Kinobesucher | Plätze wählen, bezahlen, Kinokarten erhalten und bei Bedarf zurückgeben | Annahme: oft auf dem Handy, gelegentlich |
+| Kassenmitarbeiter | dasselbe für Kinobesucher vor Ort, auch bar | Annahme: Desktop, häufig, Zeitdruck vor Beginn |
+
+## Seiten
+| Seite | Zweck | Operationen | Erreichbar über |
+|---|---|---|---|
+| Kinokarten kaufen | Ein Ablauf vom Belegungsplan bis zu den Kinokarten | `BelegungsplanAnzeigen`, `PlaetzeVorschlagen`, `SitzplaetzeReservieren`, `KaufAbschliessen`, `KaufAbbrechen`, `KinokartenAnzeigen` | Verweis im Wochenplan |
+| Meine Kinokarten | Kinokarten wiederfinden und zurückgeben | `KinokartenAnzeigen`, `KinokartenZurueckgeben` | Navigation für Kinobesucher |
+
+Die Kasse nutzt beide Seiten unter eigener Adresse. Dort gibt es zusätzlich die Zahlungsart, und die E-Mail-Adresse ist freiwillig. Die zweite Seite heißt „Kinokarten zurücknehmen“.
+
+## Operationen
+| Operation | Auslöser | Ablauf | Ergebnis |
+|---|---|---|---|
+| `BelegungsplanAnzeigen` | Öffnen der Seite | Leinwand oben, je Reihe eine Zeile, je Platz ein Knopf „Reihe 2, Platz 1, frei“. Zustände unterscheiden sich auch ohne Farbe | |
+| `PlaetzeVorschlagen` | „Plätze vorschlagen“ mit Anzahl | Vorschlag ersetzt die Auswahl und lässt sich ändern | „Es gibt keine 6 freien Plätze nebeneinander.“ |
+| `SitzplaetzeReservieren` | „Weiter zum Bezahlen“ | höchstens 10 Plätze wählbar | Gesamtpreis und Uhrzeit, bis zu der reserviert ist |
+| `KaufAbschliessen` | „Jetzt bezahlen“, an der Kasse „Kauf abschließen“ | online mit E-Mail-Adresse und unbar | Auftragsnummer, Gesamtpreis und Kinokarten mit QR-Code |
+| `KaufAbbrechen` | „Kauf abbrechen“ | ohne Rückfrage | Belegungsplan, Plätze wieder frei |
+| `KinokartenAnzeigen` | nach dem Kauf oder mit der Auftragsnummer | je Kinokarte Titel, Beginn, Platz, QR-Code, Kartennummer, „Drucken“ | |
+| `KinokartenZurueckgeben` | „Zurückgeben“ an der Kinokarte oder „Alle zurückgeben“ | Rückfrage nennt die Plätze | „Die Kinokarte ist zurückgegeben.“ |
+
+## Fehler
+Alle Texte stehen in `umsetzung/frontend/src/app/kartenverkauf/ui/fehlertexte.ts`.
+- `SitzplatzBereitsVergeben`, `ReservierungAbgelaufen` und `VorstellungNichtBuchbar` führen zurück zum neu geladenen Belegungsplan.
+- Nach `ZahlungAbgelehnt` bleiben Reservierung und Eingaben stehen.
+- Fehler bei der Rückgabe stehen in der Rückfrage.
+
+## Offen
+- Eine laufende Reservierung wird beim Verlassen der Seite nicht aufgehoben, sie läuft nach 10 Minuten ab.
+- Die Auftragsnummer ist lang und nicht zum Abtippen gedacht.

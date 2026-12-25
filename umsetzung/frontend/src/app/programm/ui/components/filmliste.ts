@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 
@@ -16,6 +16,7 @@ export class Filmliste {
   readonly filme = input.required<readonly FilmAuswahl[]>();
   /** Gerade angelegter Film, wird hervorgehoben. */
   readonly angelegterFilm = input<FilmId | undefined>(undefined);
+  readonly bearbeiten = output<FilmAuswahl>();
 
   /** Nach jedem Laden sind alle Einzelheiten zugeklappt. */
   protected readonly aufgeklappt = linkedSignal<readonly FilmAuswahl[], ReadonlySet<FilmId>>({

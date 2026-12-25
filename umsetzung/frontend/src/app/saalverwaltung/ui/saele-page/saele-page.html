@@ -1,0 +1,122 @@
+<app-kopfzeile />
+<main class="seite">
+  <div class="kopf">
+    <h1>Säle</h1>
+    <button matButton="filled" type="button" (click)="oeffnen()">Neuer Saal</button>
+  </div>
+  <div role="status">
+    @if (meldung()) {
+      <p class="meldung">{{ meldung() }}</p>
+    }
+  </div>
+  <div aria-live="polite">
+    @if (facade.saele.laedt()) {
+      <p>Säle werden geladen …</p>
+    }
+  </div>
+  <app-fehlermeldung
+    [fehler]="facade.saele.fehler()"
+    [texte]="ladefehler"
+    [wiederholbar]="true"
+    (erneut)="facade.ladeSaeleAnzeigen()"
+  />
+  @if (facade.saele.daten(); as saele) {
+    @if (saele.length > 0) {
+      <div class="tabelle">
+        <table aria-label="Säle">
+          <thead>
+            <tr>
+              <th scope="col">Saal</th>
+              <th scope="col">Bestuhlungen</th>
+              <th scope="col">Umbau</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (saal of saele; track saal.saalId) {
+              <tr>
+                <th scope="row">{{ saal.name }}</th>
+                <td>
+                  <ul>
+                    @for (b of saal.bestuhlungen; track b.gueltigAb) {
+                      <li>
+                        ab {{ tag(b.gueltigAb) }}: {{ b.saalplan.reihen.length }} Reihen,
+                        {{ platzanzahl(b.saalplan) }} Plätze
+                      </li>
+                    }
+                  </ul>
+                </td>
+                <td>
+                  <button
+                    matButton
+                    type="button"
+                    [attr.aria-label]="saal.name + ' umbauen'"
+                    (click)="oeffnen(saal)"
+                  >
+                    Umbauen
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="leer">Noch keine Säle eingerichtet. Mit „Neuer Saal“ richtest du den ersten ein.</p>
+    }
+  }
+
+  <app-dialog
+    [titel]="umbau() ? umbau()!.name + ' umbauen' : 'Neuer Saal'"
+    [laedt]="facade.aendern.laedt()"
+  >
+    <form class="formular" [formGroup]="form" (ngSubmit)="speichern()">
+      <app-fehlermeldung [fehler]="fehler()" [texte]="texte" />
+      @if (!umbau()) {
+        <mat-form-field>
+          <mat-label>Name</mat-label>
+          <input matInput type="text" autocomplete="off" formControlName="name" />
+        </mat-form-field>
+      }
+      <mat-form-field>
+        <mat-label>Erster Tag</mat-label>
+        <input matInput type="date" formControlName="gueltigAb" />
+      </mat-form-field>
+      <fieldset formArrayName="reihen">
+        <legend>Reihen von vorne nach hinten</legend>
+        @for (r of form.controls.reihen.controls; track r; let i = $index) {
+          <div class="reihe" [formGroupName]="i">
+            <mat-form-field>
+              <mat-label>Reihe</mat-label>
+              <input matInput type="text" autocomplete="off" formControlName="bezeichnung" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Plätze</mat-label>
+              <input matInput type="number" min="1" formControlName="anzahlPlaetze" />
+            </mat-form-field>
+            <button
+              matButton
+              type="button"
+              [attr.aria-label]="'Reihe ' + r.value.bezeichnung + ' entfernen'"
+              (click)="reiheEntfernen(i)"
+            >
+              Entfernen
+            </button>
+          </div>
+        }
+        <div>
+          <button matButton="outlined" type="button" (click)="reiheHinzufuegen()">
+            Reihe hinzufügen
+          </button>
+        </div>
+      </fieldset>
+      <div class="aktionen">
+        <button matButton="filled" type="submit" [disabled]="facade.aendern.laedt()">
+          {{ umbau() ? 'Umbau speichern' : 'Saal einrichten' }}
+        </button>
+        <button matButton type="button" [disabled]="facade.aendern.laedt()" (click)="schliessen()">
+          Abbrechen
+        </button>
+      </div>
+    </form>
+  </app-dialog>
+</main>

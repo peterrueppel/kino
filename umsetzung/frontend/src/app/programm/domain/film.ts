@@ -55,14 +55,22 @@ export function formatiereLaufzeit(minuten: number): string {
 
 const ISO_DAUER = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/;
 
-/** PT1H57M15S wird zu „117 Min. 15 Sek.“, PT45S zu „45 Sek.“. Unlesbares bleibt unverändert. */
-export function formatiereDauer(dauer: Dauer): string {
+/** Ganze Sekunden, NaN bei Unlesbarem. */
+export function sekundenVon(dauer: Dauer): number {
   const teile = ISO_DAUER.exec(dauer);
   if (!teile) {
-    return dauer;
+    return NaN;
   }
   const [tage, stunden, minuten, sekunden] = teile.slice(1).map((teil) => Number(teil ?? 0));
-  const gesamt = Math.round(((tage * 24 + stunden) * 60 + minuten) * 60 + sekunden);
+  return Math.round(((tage * 24 + stunden) * 60 + minuten) * 60 + sekunden);
+}
+
+/** PT1H57M15S wird zu „117 Min. 15 Sek.“, PT45S zu „45 Sek.“. Unlesbares bleibt unverändert. */
+export function formatiereDauer(dauer: Dauer): string {
+  const gesamt = sekundenVon(dauer);
+  if (Number.isNaN(gesamt)) {
+    return dauer;
+  }
   const min = Math.floor(gesamt / 60);
   const sek = gesamt % 60;
   if (sek === 0) {

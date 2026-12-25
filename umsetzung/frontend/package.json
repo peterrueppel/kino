@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "eslint src/app",
-    "api": "openapi-typescript ../contracts/openapi/programm.yaml -o src/app/programm/adapter/http/api.d.ts"
+    "api": "for k in programm saalverwaltung kartenverkauf saalbetrieb abrechnung; do openapi-typescript ../contracts/openapi/$k.yaml -o src/app/$k/adapter/http/api.d.ts || exit 1; done"
   },
   "private": true,
   "packageManager": "npm@9.2.0",
@@ -22,6 +22,7 @@
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
     "@fontsource-variable/roboto": "^5.3.1",
+    "qrcode-generator": "^2.0.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

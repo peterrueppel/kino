@@ -5,6 +5,23 @@ export const routes: Routes = [
     path: 'programm',
     loadChildren: () => import('./programm/programm.routes').then((m) => m.programmRoutes),
   },
-  // Einstieg ist laut UX die Wochenplanung. Bis es sie gibt, führt jeder Weg zur Seite Filme.
-  { path: '**', redirectTo: 'programm/filme' },
+  {
+    path: 'saalverwaltung',
+    loadChildren: () =>
+      import('./saalverwaltung/saalverwaltung.routes').then((m) => m.saalverwaltungRoutes),
+  },
+  {
+    path: 'kartenverkauf',
+    loadChildren: () =>
+      import('./kartenverkauf/kartenverkauf.routes').then((m) => m.kartenverkaufRoutes),
+  },
+  {
+    path: 'saalbetrieb',
+    loadChildren: () => import('./saalbetrieb/saalbetrieb.routes').then((m) => m.saalbetriebRoutes),
+  },
+  {
+    path: 'abrechnung',
+    loadChildren: () => import('./abrechnung/abrechnung.routes').then((m) => m.abrechnungRoutes),
+  },
+  { path: '**', redirectTo: 'programm/wochenplanung' },
 ];

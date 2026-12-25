@@ -48,3 +48,15 @@
 | T7 | Gleichzeitige Änderungen an einem Aggregat laufen über eine Zeilensperre nacheinander | Verhindert doppelt vergebene Plätze. Alternative: Versionsnummer mit Wiederholung |
 | T8 | Events zwischen den Kontexten werden nach dem Commit im selben Prozess zugestellt und bei einem Fehler nicht wiederholt | Für den Betrieb bräuchte es eine Outbox, sonst kann z. B. ein Verkauf in der Abrechnung fehlen |
 | T9 | Es gibt keine Anmeldung und keine Rollenprüfung, auch „Kasse“ ist für jeden aufrufbar | Weder Modell noch Fallstudie beschreiben eine Anmeldung. Vor echtem Betrieb nötig |
+| T10 | Neue Abhängigkeit `qrcode-generator` im Frontend (MIT, ohne weitere Abhängigkeiten) | Kinokarten sollen einen QR-Code tragen. Er enthält nur die Kartennummer |
+
+## Oberfläche
+| Nr. | Annahme | Grund, Alternative |
+|---|---|---|
+| U1 | Eine gemeinsame Navigation für das Personal, eine eigene für Kinobesucher und eine für die Kasse | Ohne Anmeldung ist die Rolle unbekannt, siehe T9 |
+| U2 | Die Kasse nutzt Wochenplan und Kaufseite der Kinobesucher unter eigener Adresse | Das Modell kennt einen Kaufprozess mit zwei Vertriebswegen |
+| U3 | Bis wann reserviert ist, rechnet der Browser aus (jetzt plus 10 Minuten) | Der Vertrag liefert die Uhrzeit nicht. Bei falsch gehender Uhr stimmt die Anzeige nicht, die Regel prüft das Backend |
+| U4 | Die Auftragsnummer steht nicht in der Adresse | Wer sie kennt, kann Kinokarten zurückgeben. Nach dem Neuladen der Seite muss sie eingegeben werden |
+| U5 | In den neuen Dialogen stehen Fehler über dem Formular statt am Feld, geänderte Zeilen sind nicht hervorgehoben | **Weicht vom freigegebenen Muster ab** (Fehler am betroffenen Feld, Änderung hervorgehoben). Vor einer Übernahme nachholen |
+| U6 | Der Einlass geht von einem Scanner aus, der wie eine Tastatur arbeitet | Braucht keine Kamera und keine weitere Technik |
+| U7 | Preise werden nur in Euro eingegeben | Eine andere Währung kommt nirgends vor |

@@ -1,6 +1,5 @@
 ---
-status: freigegeben
-freigegeben: 2026-12-25
+status: entwurf
 ---
 
 # FilmeZurPlanungAnzeigen
@@ -23,6 +22,7 @@ freigegeben: 2026-12-25
 | Altersfreigabe | `FilmAuswahl.altersfreigabe` | Altersfreigabe | „FSK 16“ |
 | Dauer als Filmvorstellung | `FilmAuswahl.dauerAlsFilmvorstellung` | Dauer als Filmvorstellung | „180 Min.“, mit Sekunden „117 Min. 15 Sek.“. Hinweis unter der Liste: „Dauer als Filmvorstellung: Werbung, Eisverkauf und Laufzeit zusammen.“ |
 | Anzahl | `FilmAuswahl.verleihvorgaben`, `FilmAuswahl.werbung` | Verleihvorgaben und Werbung | Knopf zum Aufklappen, „2 Verleihvorgaben, 1 Werbespot“. Was es nicht gibt, entfällt. Gibt es beides nicht, steht dort „keine“ ohne Knopf |
+| Bearbeiten | | Bearbeiten | Letzte Spalte, Knopf „Bearbeiten“ je Film, öffnet den Dialog zum Film (siehe `ux.md`) |
 | Verleihvorgaben | `FilmAuswahl.verleihvorgaben` | Verleihvorgaben | aufgeklappt, als Aufzählung |
 | Werbung | `FilmAuswahl.werbung` | Werbung | aufgeklappt, je Werbespot Titel und Dauer, „Limonade, 45 Sek.“ |
 

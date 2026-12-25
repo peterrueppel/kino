@@ -1,6 +1,5 @@
 ---
-status: freigegeben
-freigegeben: 2026-12-25
+status: entwurf
 ---
 
 # UX Programm
@@ -16,13 +15,34 @@ freigegeben: 2026-12-25
 |---|---|---|---|
 | Filme | Alle Filme sehen und pflegen | `FilmeZurPlanungAnzeigen`, `FilmAnlegen`, `FilmKorrigieren`, `VerleihvorgabeErfassen`, `WerbungZuordnen` | Hauptnavigation |
 | Wochenplanung | Wochenplan einer Kinowoche erstellen und ändern | `WochenplanungAnzeigen`, `WochenplanAnlegen`, `VorstellungPlanen`, `VorstellungEntfernen`, `WochenplanFreigeben`, `VorstellungAbsetzen`, `ZusatzvorstellungPlanen`, `SaeleZurPlanungAnzeigen`, `FilmeZurPlanungAnzeigen` | Hauptnavigation, Einstieg des Kinomanagers |
-| Wochenplan | Öffentlicher, freigegebener Wochenplan | `WochenplanAnzeigen` | Eigener Einstieg für Kinobesucher |
+| Wochenplan | Öffentlicher, freigegebener Wochenplan, je Vorstellung ein Verweis zum Kauf | `WochenplanAnzeigen` | Eigener Einstieg für Kinobesucher |
+| Kasse | Derselbe Wochenplan, der Verweis führt zum Verkauf an der Kasse | `WochenplanAnzeigen` | Hauptnavigation |
 
 ## Navigation
-- Der Kinomanager hat eine Hauptnavigation mit **Wochenplanung** und **Filme**. Einstieg ist die Wochenplanung der aktuellen Kinowoche.
+- Der Kinomanager hat eine Hauptnavigation mit **Wochenplanung** und **Filme**. Weil es keine Anmeldung gibt, stehen dort auch die Seiten der anderen Kontexte für das Personal. Einstieg ist die Wochenplanung der aktuellen Kinowoche.
 - Die Kinowoche wird in der Wochenplanung vor- und zurückgeblättert. Gibt es noch keinen Wochenplan, bietet die leere Seite „Wochenplan anlegen“ an.
 - Fehlt beim Planen ein Film, führt ein Verweis zur Seite Filme.
-- Kinobesucher sehen nur den Wochenplan und wechseln zwischen dieser und der kommenden Kinowoche. Von dort führt kein Weg in die Planung.
+- Kinobesucher sehen den Wochenplan und „Meine Kinokarten“ und blättern zwischen Kinowochen. Von dort führt kein Weg in die Planung.
+
+## Operationen ohne eigene Spezifikation
+Im Experiment knapp beschrieben, die laufende Oberfläche dient als Entwurf (`konzeption/docs/experiment-annahmen.md`, V3).
+
+| Operation | Auslöser | Ablauf | Ergebnis |
+|---|---|---|---|
+| `FilmKorrigieren` | „Bearbeiten“ in der Zeile des Films, Abschnitt mit den Angaben | Titel, Laufzeit und Altersfreigabe sind vorbelegt. Hinweis, dass geplante Vorstellungen unverändert bleiben | „Die Angaben sind gespeichert.“ |
+| `VerleihvorgabeErfassen` | derselbe Dialog, Abschnitt „Verleihvorgabe ergänzen“ | Freitext | „Die Verleihvorgabe ist ergänzt.“ |
+| `WerbungZuordnen` | derselbe Dialog, Abschnitt „Werbung“ | Werbespots mit Minuten und Sekunden hinzufügen, ändern, entfernen, zusammen speichern | „Die Werbung ist gespeichert.“ |
+| `WochenplanungAnzeigen` | Seite Wochenplanung | Je Tag eine Tabelle, abgesetzte Vorstellungen durchgestrichen mit Grund, Zustand „Entwurf“ oder „Freigegeben“ | |
+| `WochenplanAnlegen` | „Wochenplan anlegen“, wenn es keinen gibt | ohne Eingaben, für die angezeigte Kinowoche | „Der Wochenplan ist angelegt.“ |
+| `VorstellungPlanen` | „Vorstellung planen“ im Entwurf | Dialog. Eigener Titel und Dauer erscheinen nur ohne Film, der Kartenpreis nur bei öffentlichen Veranstaltungen | „Die Vorstellung ist geplant.“ |
+| `SaeleZurPlanungAnzeigen` | Wahl des Tages im selben Dialog | Auswahl zeigt „Saal 1 (200 Plätze)“ | |
+| `VorstellungEntfernen` | „Entfernen“ in der Zeile, nur im Entwurf | sofort, ohne Rückfrage | „Die Vorstellung ist entfernt.“ |
+| `WochenplanFreigeben` | „Wochenplan freigeben“ | Rückfrage | „Der Wochenplan ist freigegeben.“ |
+| `VorstellungAbsetzen` | „Absetzen“ in der Zeile, nur nach der Freigabe | Rückfrage nennt Vorstellung und Folgen | „Die Vorstellung ist abgesetzt.“ |
+| `ZusatzvorstellungPlanen` | „Zusatzvorstellung planen“, nur solange Ersatz offen ist | derselbe Dialog wie beim Planen | „Die Zusatzvorstellung ist geplant.“ |
+| `WochenplanAnzeigen` | Seite Wochenplan oder Kasse | Je Tag eine Tabelle, „Kaufen“ oder „Verkaufen“ in der Zeile | |
+
+Die Texte zu allen fachlichen Fehlern stehen in `umsetzung/frontend/src/app/programm/ui/fehlertexte.ts`. Sie erscheinen über dem Formular oder in der Rückfrage.
 
 ## Gemeinsame Muster
 - **Bedienung:** Alles geht mit Tastatur und mit Berührung. Keine Funktion hängt am Überfahren mit der Maus, Ziele sind mindestens 44 × 44 Pixel.
