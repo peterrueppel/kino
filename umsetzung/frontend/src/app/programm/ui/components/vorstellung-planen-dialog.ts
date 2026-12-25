@@ -27,7 +27,7 @@ import {
   Veranstaltungsart,
   VERANSTALTUNGSARTEN,
 } from '../../domain/wochenplan';
-import { PLANUNG_FEHLER } from '../fehlertexte';
+import { AUSWAHL_LADEFEHLER, PLANUNG_FEHLER } from '../fehlertexte';
 
 /** Dialog für VorstellungPlanen und ZusatzvorstellungPlanen. Er zeigt nur Angaben, die zur Art passen. */
 @Component({
@@ -47,6 +47,12 @@ import { PLANUNG_FEHLER } from '../fehlertexte';
       [titel]="zusatz() ? 'Zusatzvorstellung planen' : 'Vorstellung planen'"
       [laedt]="laedt()"
     >
+      <app-fehlermeldung
+        [fehler]="ladenGescheitert() ? 'technisch' : undefined"
+        [texte]="ladefehler"
+        [wiederholbar]="true"
+        (erneut)="erneutLaden.emit(form.controls.tag.value)"
+      />
       <form class="formular" [formGroup]="form" (ngSubmit)="absenden()">
         <app-fehlermeldung [fehler]="eingabefehler() ?? fehler()" [texte]="texte" />
         <mat-form-field>
@@ -63,12 +69,12 @@ import { PLANUNG_FEHLER } from '../fehlertexte';
             <option value="">
               {{ art() === 'FILMVORSTELLUNG' ? 'Bitte wählen' : 'Kein Film, eigener Titel' }}
             </option>
-            @for (film of filme(); track film.filmId) {
+            @for (film of filme() ?? []; track film.filmId) {
               <option [value]="film.filmId">{{ film.titel }}</option>
             }
           </select>
         </mat-form-field>
-        @if (filme().length === 0) {
+        @if (filme()?.length === 0) {
           <p class="hilfe">
             Noch kein Film angelegt. <a routerLink="/programm/filme">Zur Seite Filme</a>
           </p>
@@ -135,16 +141,23 @@ import { PLANUNG_FEHLER } from '../fehlertexte';
 })
 export class VorstellungPlanenDialog {
   readonly zusatz = input(false);
-  readonly filme = input.required<readonly FilmAuswahl[]>();
+  /** Undefined, solange sie nicht geladen sind. */
+  readonly filme = input.required<readonly FilmAuswahl[] | undefined>();
   /** Säle, die am gewählten Tag verfügbar sind. */
   readonly saele = input.required<readonly SaalAuswahl[]>();
   readonly laedt = input(false);
   readonly fehler = input<Fehlerart | undefined>();
 
+  /** Filme oder Säle fehlen, weil das Laden gescheitert ist. */
+  readonly ladenGescheitert = input(false);
+
   readonly tagGewaehlt = output<Tag>();
+  /** Filme und Säle zum gewählten Tag noch einmal laden. */
+  readonly erneutLaden = output<Tag>();
   readonly planen = output<VorstellungPlanen>();
 
   protected readonly texte = PLANUNG_FEHLER;
+  protected readonly ladefehler = AUSWAHL_LADEFEHLER;
   protected readonly arten = Object.entries(VERANSTALTUNGSARTEN);
   protected readonly eingabefehler = signal<Fehlerart | undefined>(undefined);
   private readonly dialog = viewChild.required(Dialog);
@@ -182,7 +195,7 @@ export class VorstellungPlanenDialog {
     const w = this.form.getRawValue();
     // Der gewählte Saal kann nach einem Wechsel des Tages in der Liste fehlen.
     const saalId = this.saele().find((saal) => saal.saalId === w.saalId)?.saalId;
-    const film = this.filme().find((f) => f.filmId === w.filmId);
+    const film = this.filme()?.find((f) => f.filmId === w.filmId);
     const kartenpreis = this.mitPreis() ? leseEuro(w.kartenpreis) : undefined;
     if (!w.tag || !w.uhrzeit || !saalId) {
       this.eingabefehler.set('AngabenFehlen');

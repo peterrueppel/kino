@@ -79,6 +79,56 @@ describe('Seite Wochenplanung', () => {
     expect(port.wochenplanungAnzeigen).toHaveBeenLastCalledWith('2027-01-14');
   });
 
+  it('beim Blättern gilt der bisherige Wochenplan sofort nicht mehr', async () => {
+    const seite = await oeffne();
+    port.wochenplanungAnzeigen.mockReturnValueOnce(new Promise(() => undefined));
+    await seite.klicke('Nächste Kinowoche');
+    expect(seite.text).toContain('Wochenplan wird geladen');
+    expect(() => seite.knopf('Wochenplan freigeben')).toThrow();
+    expect(() => seite.knopf(`${zeile} entfernen`)).toThrow();
+  });
+
+  it.each([
+    ['gelingt', () => Promise.resolve()],
+    ['scheitert', () => Promise.reject(problem('programm:wochenplan-leer'))],
+  ])('blättert man während einer Änderung und sie %s, bleibt sie ohne Meldung', async (_, ende) => {
+    const seite = await oeffne();
+    let beende: () => void = () => undefined;
+    port.wochenplanFreigeben.mockReturnValueOnce(
+      new Promise<void>((fertig) => (beende = () => fertig(ende()))),
+    );
+    await seite.klicke('Wochenplan freigeben');
+    await seite.klicke('Verbindlich freigeben');
+    expect(seite.element.querySelectorAll('dialog[open]')).toHaveLength(1);
+
+    port.wochenplanungAnzeigen.mockResolvedValue({
+      ...entwurf,
+      wochenplanId: 'w-2',
+      ersterTag: '2027-01-14',
+      eintraege: [],
+    });
+    await seite.klicke('Nächste Kinowoche');
+    expect(seite.element.querySelectorAll('dialog[open]')).toHaveLength(0);
+    beende();
+    await seite.ruhe();
+    expect(seite.text).not.toContain('ist freigegeben');
+    expect(seite.text).not.toContain('ist leer');
+    expect(port.wochenplanungAnzeigen).toHaveBeenCalledTimes(2);
+  });
+
+  it('meldet im Dialog, wenn Filme oder Säle nicht geladen werden konnten', async () => {
+    const seite = await oeffne();
+    port.filmeZurPlanungAnzeigen.mockRejectedValueOnce(new Error('kein Netz'));
+    port.saeleZurPlanungAnzeigen.mockRejectedValueOnce(new Error('kein Netz'));
+    await seite.klicke('Vorstellung planen');
+    expect(seite.text).toContain('Filme oder Säle konnten nicht geladen werden.');
+    expect(seite.text).not.toContain('Noch kein Film angelegt.');
+
+    await seite.klicke('Erneut versuchen');
+    expect(seite.text).not.toContain('Filme oder Säle konnten nicht geladen werden.');
+    expect(seite.text).toContain('Saal 1 (200 Plätze)');
+  });
+
   it('plant eine Filmvorstellung in der Ortszeit des Kinos', async () => {
     const seite = await oeffne();
     await seite.klicke('Vorstellung planen');

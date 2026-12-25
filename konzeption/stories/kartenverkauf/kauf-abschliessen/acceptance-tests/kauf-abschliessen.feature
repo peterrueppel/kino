@@ -22,6 +22,8 @@ Funktionalität: Kauf abschließen
     Und das Bezahlsystem lehnt Zahlungen ab
     Wenn der Kinobesucher online mit der E-Mail-Adresse "besuch@example.org" bezahlt
     Dann wird der Vorgang mit "ZahlungAbgelehnt" abgelehnt
+    Wenn der Kinobesucher den Belegungsplan ansieht
+    Dann zeigt der Belegungsplan die Sitzplätze "2/1, 2/2" als "RESERVIERT"
 
   Szenario: INV-6 Die Reservierung ist abgelaufen
     Angenommen es ist der "04.01.2027 12:00"

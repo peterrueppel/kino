@@ -14,6 +14,7 @@ import de.kino.programm.api.FreigegebeneVorstellung;
 import de.kino.programm.api.VorstellungAbgesetzt;
 import de.kino.programm.api.WochenplanFreigegeben;
 import de.kino.programm.api.ZusatzvorstellungGeplant;
+import de.kino.shared.adapter.event.Einzeln;
 import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
@@ -32,7 +33,7 @@ class ProgrammUndVerkaeufeListener {
 
     @TransactionalEventListener
     void wochenplanFreigegeben(WochenplanFreigegeben event) {
-        event.vorstellungen().forEach(this::eroeffne);
+        Einzeln.uebernimm(event.vorstellungen(), this::eroeffne);
     }
 
     @TransactionalEventListener

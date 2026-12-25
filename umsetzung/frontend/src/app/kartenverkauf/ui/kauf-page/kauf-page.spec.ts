@@ -100,6 +100,19 @@ describe('Seite Kinokarten kaufen', () => {
     expect(seite.text).toContain('Es gibt keine 2 freien Plätze nebeneinander.');
   });
 
+  it('scheitert der Vorschlag, bleibt die Auswahl und ein neuer Versuch ist möglich', async () => {
+    const seite = await oeffne('ONLINE');
+    port.plaetzeVorschlagen
+      .mockRejectedValueOnce(new Error('kein Netz'))
+      .mockResolvedValueOnce([plan.plaetze[2].sitzplatz]);
+    await seite.klicke('Reihe 2, Platz 1, frei');
+    await seite.klicke('Plätze vorschlagen');
+    expect(seite.text).toContain('Es konnten keine Plätze vorgeschlagen werden.');
+    expect(seite.text).toContain('1 ausgewählt');
+    await seite.klicke('Plätze vorschlagen');
+    expect(seite.text).not.toContain('Es konnten keine Plätze vorgeschlagen werden.');
+  });
+
   it('während ein Vorschlag lädt, geht es nicht weiter', async () => {
     const seite = await oeffne('ONLINE');
     let antworte: (plaetze: readonly Sitzplatz[]) => void = () => undefined;

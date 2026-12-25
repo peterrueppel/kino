@@ -13,6 +13,9 @@ interface WochenplanJpaRepository extends JpaRepository<WochenplanJpaEntity, UUI
     @Query("select w.id from WochenplanJpaEntity w where w.ersterTag between :von and :bis")
     Optional<UUID> findeIdMitErstemTagZwischen(LocalDate von, LocalDate bis);
 
+    @Query("select w.ersterTag from WochenplanJpaEntity w where w.id = :id")
+    Optional<LocalDate> findeErstenTag(UUID id);
+
     @Query("select w.id from WochenplanJpaEntity w where w.status = :status and w.ersterTag >= :von order by w.ersterTag")
     List<UUID> findeIdsMitStatusAb(WochenplanStatus status, LocalDate von);
 }

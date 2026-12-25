@@ -32,7 +32,7 @@
     }
   </div>
   @if (ort() === 'seite') {
-    <app-fehlermeldung [fehler]="facade.planAendern.fehler()" [texte]="texte" />
+    <app-fehlermeldung [fehler]="aenderungsfehler()" [texte]="texte" />
   }
   @if (facade.planung.fehler() === 'WochenplanUnbekannt') {
     <div class="leer">
@@ -124,11 +124,13 @@
 
   <app-vorstellung-planen-dialog
     [zusatz]="wochenplan()?.status === 'FREIGEGEBEN'"
-    [filme]="facade.filme() ?? []"
+    [filme]="facade.filme()"
     [saele]="facade.saele.daten() ?? []"
+    [ladenGescheitert]="facade.filmeLadenGescheitert() || !!facade.saele.fehler()"
     [laedt]="facade.planAendern.laedt()"
-    [fehler]="ort() === 'planen' ? facade.planAendern.fehler() : undefined"
+    [fehler]="ort() === 'planen' ? aenderungsfehler() : undefined"
     (tagGewaehlt)="saeleLaden($event)"
+    (erneutLaden)="auswahlLaden($event)"
     (planen)="planen($event)"
   />
 
@@ -138,7 +140,7 @@
     [laedt]="facade.planAendern.laedt()"
   >
     @if (ort() === 'rueckfrage') {
-      <app-fehlermeldung [fehler]="facade.planAendern.fehler()" [texte]="texte" />
+      <app-fehlermeldung [fehler]="aenderungsfehler()" [texte]="texte" />
     }
     @if (absetzung(); as absetzung) {
       <p>

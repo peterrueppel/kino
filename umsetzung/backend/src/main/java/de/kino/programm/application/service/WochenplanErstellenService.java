@@ -126,11 +126,11 @@ public class WochenplanErstellenService implements WochenplanErstellen {
     @Override
     @Transactional
     public VorstellungId vorstellungPlanen(VorstellungPlanenCommand c) {
-        Wochenplan plan = lade(c.wochenplanId());
-        List<Belegung> nachbarn = belegungenDerNachbarn(plan);
+        PlanMitNachbarn geladen = ladeMitNachbarn(c.wochenplanId());
+        Wochenplan plan = geladen.plan();
         Vorstellung neue = bestimme(new Vorstellungsangaben(
                 c.art(), c.saalId(), c.beginn(), c.filmId(), c.titel(), c.dauer(), c.kartenpreis()));
-        VorstellungId id = plan.vorstellungPlanen(neue, nachbarn);
+        VorstellungId id = plan.vorstellungPlanen(neue, geladen.belegungenDerNachbarn());
         speichere(plan);
         return id;
     }
@@ -147,8 +147,9 @@ public class WochenplanErstellenService implements WochenplanErstellen {
     @Override
     @Transactional
     public void wochenplanFreigeben(WochenplanFreigebenCommand command) {
-        Wochenplan plan = lade(command.wochenplanId());
-        plan.wochenplanFreigeben(belegungenDerNachbarn(plan),
+        PlanMitNachbarn geladen = ladeMitNachbarn(command.wochenplanId());
+        Wochenplan plan = geladen.plan();
+        plan.wochenplanFreigeben(geladen.belegungenDerNachbarn(),
                 new Planveroeffentlichung(Wochenplansichten.saeleDes(plan, saele)));
         speichere(plan);
         verteiler.uebermitteln(Wochenplansichten.oeffentlich(plan, saele));
@@ -165,12 +166,12 @@ public class WochenplanErstellenService implements WochenplanErstellen {
     @Override
     @Transactional
     public VorstellungId zusatzvorstellungPlanen(ZusatzvorstellungPlanenCommand c) {
-        Wochenplan plan = lade(c.wochenplanId());
-        List<Belegung> nachbarn = belegungenDerNachbarn(plan);
+        PlanMitNachbarn geladen = ladeMitNachbarn(c.wochenplanId());
+        Wochenplan plan = geladen.plan();
         Vorstellung neue = bestimme(new Vorstellungsangaben(
                 c.art(), c.saalId(), c.beginn(), c.filmId(), c.titel(), c.dauer(), c.kartenpreis()));
         Saal saal = saele.finde(c.saalId()).orElseThrow();
-        VorstellungId id = plan.zusatzvorstellungPlanen(neue, nachbarn,
+        VorstellungId id = plan.zusatzvorstellungPlanen(neue, geladen.belegungenDerNachbarn(),
                 new Planveroeffentlichung(Map.of(saal.id(), saal)), uhr.instant());
         speichere(plan);
         return id;
@@ -200,13 +201,17 @@ public class WochenplanErstellenService implements WochenplanErstellen {
                 Optional.ofNullable(angaben.filmId()).flatMap(filme::finde), saele.finde(angaben.saalId()));
     }
 
-    /** Vor den Sälen laden: Gesperrt werden überall erst die Wochenpläne, dann die Säle. */
-    private List<Belegung> belegungenDerNachbarn(Wochenplan plan) {
-        return wochenplanabgrenzung.belegungenDerNachbarn(
-                Stream.of(plan.ersterTag().minusDays(KINOWOCHE), plan.ersterTag().plusDays(KINOWOCHE))
-                        .map(this::planZuTag)
-                        .flatMap(Optional::stream)
-                        .toList());
+    /**
+     * Lädt den Wochenplan zusammen mit denen der Nachbarwochen. Gesperrt werden sie dabei immer nach ihrem ersten Tag und vor
+     * den Sälen, damit sich gleichzeitige Änderungen an benachbarten Wochen nicht verklemmen.
+     */
+    private PlanMitNachbarn ladeMitNachbarn(WochenplanId id) {
+        LocalDate ersterTag = wochenplaene.findeErstenTag(id).orElseThrow(() -> unbekannt(id));
+        Optional<Wochenplan> vorige = planZuTag(ersterTag.minusDays(KINOWOCHE));
+        Wochenplan plan = lade(id);
+        Optional<Wochenplan> folgende = planZuTag(ersterTag.plusDays(KINOWOCHE));
+        return new PlanMitNachbarn(plan, wochenplanabgrenzung.belegungenDerNachbarn(
+                Stream.of(vorige, folgende).flatMap(Optional::stream).toList()));
     }
 
     private Optional<Wochenplan> planZuTag(LocalDate tag) {
@@ -218,7 +223,11 @@ public class WochenplanErstellenService implements WochenplanErstellen {
     }
 
     private Wochenplan lade(WochenplanId id) {
-        return wochenplaene.finde(id).orElseThrow(() -> new AggregatNichtGefunden("Wochenplan", id.value()));
+        return wochenplaene.finde(id).orElseThrow(() -> unbekannt(id));
+    }
+
+    private static AggregatNichtGefunden unbekannt(WochenplanId id) {
+        return new AggregatNichtGefunden("Wochenplan", id.value());
     }
 
     private void speichere(Film film) {
@@ -265,5 +274,8 @@ public class WochenplanErstellenService implements WochenplanErstellen {
         return new FilmAuswahl(film.id(), film.titel(), film.laufzeit(), film.altersfreigabe(),
                 film.verleihvorgaben(), film.werbung(), film.dauerAlsFilmvorstellung(),
                 film.filmplakat().orElse(null));
+    }
+
+    private record PlanMitNachbarn(Wochenplan plan, List<Belegung> belegungenDerNachbarn) {
     }
 }

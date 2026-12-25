@@ -23,6 +23,11 @@ public class InMemoryWochenplanRepository extends InMemory<WochenplanId, Wochenp
     }
 
     @Override
+    public Optional<LocalDate> findeErstenTag(WochenplanId id) {
+        return finde(id).map(Wochenplan::ersterTag);
+    }
+
+    @Override
     public List<WochenplanId> findeFreigegebeneAb(LocalDate tag) {
         return bestand.values().stream()
                 .filter(p -> p.status() == WochenplanStatus.FREIGEGEBEN && p.ersterTag().plusDays(6).compareTo(tag) >= 0)

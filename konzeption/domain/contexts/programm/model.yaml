@@ -458,6 +458,11 @@ ports:
           params:
             - { name: tag, type: date }
           returns: WochenplanId
+        - name: findeErstenTag
+          description: "Erster Tag eines Wochenplans, falls vorhanden. Er ändert sich nie"
+          params:
+            - { name: wochenplanId, type: WochenplanId }
+          returns: date
         - name: findeFreigegebeneAb
           description: "Freigegebene Wochenpläne, deren Kinowoche an oder nach dem Tag endet"
           params:

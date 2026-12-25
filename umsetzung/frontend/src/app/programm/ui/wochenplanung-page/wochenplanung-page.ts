@@ -48,7 +48,11 @@ export class WochenplanungPage {
   protected readonly uhrzeit = uhrzeitVon;
   protected readonly geld = formatiereGeld;
 
-  protected readonly wochenplan = this.facade.planung.daten;
+  /** Nur der Plan der angezeigten Kinowoche. Beim Blättern gilt der bisherige sofort nicht mehr. */
+  protected readonly wochenplan = computed(() => {
+    const plan = this.facade.planung.daten();
+    return plan?.ersterTag === this.kinowoche.ersterTag() ? plan : undefined;
+  });
   protected readonly tage = computed(() => jeTag(this.wochenplan()?.eintraege ?? []));
   protected readonly meldung = signal('');
   /** Fehler einer Änderung erscheinen nur dort, wo sie begonnen wurde. */
@@ -56,13 +60,27 @@ export class WochenplanungPage {
   /** Vorstellung, die abgesetzt werden soll, undefined beim Freigeben. */
   protected readonly absetzung = signal<PlanungsEintrag | undefined>(undefined);
 
+  /** Kinowoche, in der die letzte Änderung begonnen wurde. */
+  private readonly begonnenIn = signal('');
+  /** Fehler einer Änderung, die noch in der angezeigten Kinowoche begonnen wurde. */
+  protected readonly aenderungsfehler = computed(() =>
+    this.begonnenIn() === this.kinowoche.ersterTag() ? this.facade.planAendern.fehler() : undefined,
+  );
+
   private readonly planenDialog = viewChild.required(VorstellungPlanenDialog);
   private readonly rueckfrage = viewChild.required<Dialog>('rueckfrage');
 
   constructor() {
+    let bisher = '';
     effect(() => {
       const ersterTag = this.kinowoche.ersterTag();
       untracked(() => {
+        if (bisher) {
+          // Offen sind sie nur, wenn über den Browser geblättert wurde. Sie gehören zur bisherigen Kinowoche.
+          this.planenDialog().schliessen();
+          this.rueckfrage().schliessen();
+        }
+        bisher = ersterTag;
         this.meldung.set('');
         this.facade.planAendern.fehlerVerwerfen();
         void this.facade.ladeWochenplanungAnzeigen(ersterTag);
@@ -76,17 +94,22 @@ export class WochenplanungPage {
 
   protected async anlegen(): Promise<void> {
     this.beginne('seite');
-    if (await this.facade.wochenplanAnlegen(this.kinowoche.ersterTag())) {
-      this.gelungen('Der Wochenplan ist angelegt.');
+    const woche = this.kinowoche.ersterTag();
+    if (await this.facade.wochenplanAnlegen(woche)) {
+      this.gelungen(woche, 'Der Wochenplan ist angelegt.');
     }
   }
 
   protected planenOeffnen(): void {
     this.beginne('planen');
     const tag = this.kinowoche.ersterTag();
+    this.auswahlLaden(tag);
+    this.planenDialog().oeffnen(tag);
+  }
+
+  protected auswahlLaden(tag: string): void {
     void this.facade.ladeFilmeZurPlanungAnzeigen();
     this.saeleLaden(tag);
-    this.planenDialog().oeffnen(tag);
   }
 
   protected saeleLaden(tag: string): void {
@@ -105,8 +128,10 @@ export class WochenplanungPage {
       ? await this.facade.zusatzvorstellungPlanen(wochenplan.wochenplanId, command)
       : await this.facade.vorstellungPlanen(wochenplan.wochenplanId, command);
     if (gelungen) {
-      this.planenDialog().schliessen();
-      this.gelungen(zusatz ? 'Die Zusatzvorstellung ist geplant.' : 'Die Vorstellung ist geplant.');
+      this.gelungen(
+        wochenplan.ersterTag,
+        zusatz ? 'Die Zusatzvorstellung ist geplant.' : 'Die Vorstellung ist geplant.',
+      );
     }
   }
 
@@ -117,7 +142,7 @@ export class WochenplanungPage {
       wochenplan &&
       (await this.facade.vorstellungEntfernen(wochenplan.wochenplanId, eintrag.vorstellungId))
     ) {
-      this.gelungen('Die Vorstellung ist entfernt.');
+      this.gelungen(wochenplan.ersterTag, 'Die Vorstellung ist entfernt.');
     }
   }
 
@@ -137,8 +162,8 @@ export class WochenplanungPage {
       ? await this.facade.vorstellungAbsetzen(wochenplan.wochenplanId, absetzung.vorstellungId)
       : await this.facade.wochenplanFreigeben(wochenplan.wochenplanId);
     if (gelungen) {
-      this.rueckfrage().schliessen();
       this.gelungen(
+        wochenplan.ersterTag,
         absetzung ? 'Die Vorstellung ist abgesetzt.' : 'Der Wochenplan ist freigegeben.',
       );
     }
@@ -153,9 +178,16 @@ export class WochenplanungPage {
     this.facade.planAendern.fehlerVerwerfen();
     this.meldung.set('');
     this.ort.set(ort);
+    this.begonnenIn.set(this.kinowoche.ersterTag());
   }
 
-  private gelungen(meldung: string): void {
+  /** Wurde inzwischen geblättert, gehört die Meldung nicht zur angezeigten Kinowoche. */
+  private gelungen(woche: string, meldung: string): void {
+    if (woche !== this.kinowoche.ersterTag()) {
+      return;
+    }
+    this.planenDialog().schliessen();
+    this.rueckfrage().schliessen();
     this.meldung.set(meldung);
     this.laden();
   }

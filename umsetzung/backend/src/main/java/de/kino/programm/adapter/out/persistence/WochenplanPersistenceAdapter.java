@@ -48,6 +48,11 @@ class WochenplanPersistenceAdapter implements WochenplanRepository {
     }
 
     @Override
+    public Optional<LocalDate> findeErstenTag(WochenplanId id) {
+        return jpa.findeErstenTag(id.value());
+    }
+
+    @Override
     public List<WochenplanId> findeFreigegebeneAb(LocalDate tag) {
         return jpa.findeIdsMitStatusAb(WochenplanStatus.FREIGEGEBEN, tag.minusDays(TAGE_BIS_ZUM_LETZTEN)).stream()
                 .map(WochenplanId::new).toList();

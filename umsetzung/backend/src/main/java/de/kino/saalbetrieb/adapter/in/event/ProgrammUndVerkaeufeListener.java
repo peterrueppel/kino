@@ -18,6 +18,7 @@ import de.kino.saalbetrieb.domain.model.AblaufpunktArt;
 import de.kino.saalbetrieb.domain.model.Kartennummer;
 import de.kino.saalbetrieb.domain.model.SaalId;
 import de.kino.saalbetrieb.domain.model.VorstellungId;
+import de.kino.shared.adapter.event.Einzeln;
 import de.kino.shared.domain.Ortszeit;
 import java.time.Duration;
 import java.time.Instant;
@@ -46,9 +47,12 @@ class ProgrammUndVerkaeufeListener {
         Map<SaalUndTag, List<FreigegebeneVorstellung>> gruppen = event.vorstellungen().stream().collect(
                 Collectors.groupingBy(v -> new SaalUndTag(v.saalId(), Ortszeit.tagVon(v.beginn())),
                         LinkedHashMap::new, Collectors.toList()));
-        gruppen.forEach((gruppe, vorstellungen) -> uebernahme.tagesablaufErstellen(new TagesablaufErstellenCommand(
-                new SaalId(gruppe.saalId()), vorstellungen.getFirst().saalName(), gruppe.tag(),
-                vorstellungen.stream().flatMap(v -> ablaufpunkte(v).stream()).toList())));
+        Einzeln.uebernimm(gruppen.keySet(), gruppe -> {
+            List<FreigegebeneVorstellung> vorstellungen = gruppen.get(gruppe);
+            uebernahme.tagesablaufErstellen(new TagesablaufErstellenCommand(
+                    new SaalId(gruppe.saalId()), vorstellungen.getFirst().saalName(), gruppe.tag(),
+                    vorstellungen.stream().flatMap(v -> ablaufpunkte(v).stream()).toList()));
+        });
     }
 
     @TransactionalEventListener
@@ -65,14 +69,14 @@ class ProgrammUndVerkaeufeListener {
 
     @TransactionalEventListener
     void kinokartenVerkauft(KinokartenVerkauft event) {
-        event.kinokarten().forEach(k -> uebernahme.kinokarteBereitstellen(new KinokarteBereitstellenCommand(
+        Einzeln.uebernimm(event.kinokarten(), k -> uebernahme.kinokarteBereitstellen(new KinokarteBereitstellenCommand(
                 new Kartennummer(k.kartennummer()), new VorstellungId(event.vorstellungId()),
                 "Reihe " + k.reihe() + ", Platz " + k.nummer())));
     }
 
     @TransactionalEventListener
     void kinokartenZurueckgegeben(KinokartenZurueckgegeben event) {
-        event.kinokarten().forEach(k ->
+        Einzeln.uebernimm(event.kinokarten(), k ->
                 uebernahme.kinokarteSperren(new KinokarteSperrenCommand(new Kartennummer(k.kartennummer()))));
     }
 

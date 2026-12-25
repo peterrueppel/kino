@@ -21,6 +21,7 @@ status: entwurf
 ## Navigation
 - Der Kinomanager hat eine Hauptnavigation mit **Wochenplanung** und **Filme**. Weil es keine Anmeldung gibt, stehen dort auch die Seiten der anderen Kontexte für das Personal. Einstieg ist die Wochenplanung der aktuellen Kinowoche.
 - Die Kinowoche wird in der Wochenplanung vor- und zurückgeblättert. Gibt es noch keinen Wochenplan, bietet die leere Seite „Wochenplan anlegen“ an.
+- Beim Blättern verschwindet der bisherige Wochenplan sofort, offene Dialoge schließen sich. Eine noch laufende Änderung wird zu Ende geführt, ihr Ergebnis steht in ihrer Kinowoche.
 - Fehlt beim Planen ein Film, führt ein Verweis zur Seite Filme.
 - Kinobesucher sehen den Wochenplan und „Meine Kinokarten“ und blättern zwischen Kinowochen. Von dort führt kein Weg in die Planung.
 
@@ -40,7 +41,7 @@ Im Experiment knapp beschrieben, die laufende Oberfläche dient als Entwurf (`ko
 | `VorstellungEntfernen` | „Entfernen“ in der Zeile, nur im Entwurf | sofort, ohne Rückfrage | „Die Vorstellung ist entfernt.“ |
 | `WochenplanFreigeben` | „Wochenplan freigeben“ | Rückfrage | „Der Wochenplan ist freigegeben.“ |
 | `VorstellungAbsetzen` | „Absetzen“ in der Zeile, nur nach der Freigabe | Rückfrage nennt Vorstellung und Folgen | „Die Vorstellung ist abgesetzt.“ |
-| `ZusatzvorstellungPlanen` | „Zusatzvorstellung planen“, nur solange Ersatz offen ist | derselbe Dialog wie beim Planen | „Die Zusatzvorstellung ist geplant.“ |
+| `ZusatzvorstellungPlanen` | „Zusatzvorstellung planen“, nur solange Ersatz offen ist | derselbe Dialog wie beim Planen. Lassen sich Filme oder Säle nicht laden, steht das im Dialog mit „Erneut versuchen“ | „Die Zusatzvorstellung ist geplant.“ |
 | `WochenplanAnzeigen` | Seite Wochenplan oder Kasse | Je Tag eine Tabelle, „Kaufen“ oder „Verkaufen“ in der Zeile. Für Kinobesucher darüber die Filmplakate der Kinowoche, jeder Film einmal, mit Titel und Altersfreigabe. Fehlt das Bild oder lädt es nicht, steht dort eine Fläche mit dem Titel. Die Kasse zeigt keine Filmplakate, dort zählt Tempo | |
 
 Die Texte zu allen fachlichen Fehlern stehen in `umsetzung/frontend/src/app/programm/ui/fehlertexte.ts`. Sie erscheinen über dem Formular oder in der Rückfrage.

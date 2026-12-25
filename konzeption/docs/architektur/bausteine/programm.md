@@ -135,6 +135,7 @@ classDiagram
         class D3["WochenplanRepository"] {
             <<Driven Port, repository>>
             findeZuTag() WochenplanId
+            findeErstenTag() date
             findeFreigegebeneAb() list~WochenplanId~
         }
         class D4["WochenplanVerteiler"] {
@@ -227,6 +228,7 @@ Repositories bieten zusätzlich die Standardoperationen zum Laden und Speichern.
 | `FilmRepository` | repository | `findeAlle` |  | `list<FilmId>` | Bestand von `Film` |
 | `SaalRepository` | repository | `findeAlle` |  | `list<SaalId>` | Bestand von `Saal` |
 | `WochenplanRepository` | repository | `findeZuTag` | `tag: date` | `WochenplanId` | Bestand von `Wochenplan` |
+| `WochenplanRepository` | repository | `findeErstenTag` | `wochenplanId: WochenplanId` | `date` |  |
 | `WochenplanRepository` | repository | `findeFreigegebeneAb` | `tag: date` | `list<WochenplanId>` |  |
 | `WochenplanVerteiler` | gateway | `uebermitteln` | `wochenplan: WochenplanAnsicht` |  | Übermittelt den freigegebenen Wochenplan an externe Werbung und Presse, als Folge von WochenplanFreigegeben. Ein Fehlschlag macht die Freigabe nicht rückgängig. (extern: Externe Werbung, Presse) |
 | `ProgrammEreignisse` | publisher |  |  |  | Veröffentlicht: `WochenplanFreigegeben`, `VorstellungAbgesetzt`, `ZusatzvorstellungGeplant` |

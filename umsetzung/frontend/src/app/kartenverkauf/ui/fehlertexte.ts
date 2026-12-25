@@ -14,6 +14,11 @@ export const KAUF_FEHLER = {
   technisch: 'Das hat nicht geklappt. Versuche es noch einmal.',
 } as const;
 
+export const VORSCHLAG_FEHLER = {
+  VorstellungUnbekannt: 'Diese Vorstellung gibt es nicht.',
+  technisch: 'Es konnten keine Plätze vorgeschlagen werden. Versuche es noch einmal.',
+} as const;
+
 export const PLAN_FEHLER = {
   VorstellungUnbekannt: 'Diese Vorstellung gibt es nicht.',
   technisch: 'Der Belegungsplan konnte nicht geladen werden.',

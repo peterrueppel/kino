@@ -48,6 +48,10 @@ export const PLANUNG_FEHLER = {
   technisch: 'Das hat nicht geklappt. Deine Eingaben bleiben erhalten, versuche es noch einmal.',
 } as const;
 
+export const AUSWAHL_LADEFEHLER = {
+  technisch: 'Filme oder Säle konnten nicht geladen werden.',
+} as const;
+
 export const PLAN_LADEFEHLER = {
   technisch: 'Der Wochenplan konnte nicht geladen werden.',
 } as const;

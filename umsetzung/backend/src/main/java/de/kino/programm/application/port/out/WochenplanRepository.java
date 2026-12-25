@@ -16,6 +16,9 @@ public interface WochenplanRepository {
     /** Wochenplan, in dessen Kinowoche der Tag fällt. */
     Optional<WochenplanId> findeZuTag(LocalDate tag);
 
+    /** Erster Tag eines Wochenplans. Er ändert sich nie. */
+    Optional<LocalDate> findeErstenTag(WochenplanId id);
+
     /** Freigegebene Wochenpläne, deren Kinowoche an oder nach dem Tag endet. */
     List<WochenplanId> findeFreigegebeneAb(LocalDate tag);
 }

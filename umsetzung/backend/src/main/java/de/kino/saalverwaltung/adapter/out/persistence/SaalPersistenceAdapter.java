@@ -3,6 +3,7 @@ package de.kino.saalverwaltung.adapter.out.persistence;
 import de.kino.saalverwaltung.application.port.out.SaalRepository;
 import de.kino.saalverwaltung.domain.model.Saal;
 import de.kino.saalverwaltung.domain.model.SaalId;
+import de.kino.shared.adapter.persistence.Zeilensperre;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
@@ -11,13 +12,16 @@ import org.springframework.stereotype.Repository;
 class SaalPersistenceAdapter implements SaalRepository {
 
     private final SaalJpaRepository jpa;
+    private final Zeilensperre zeilensperre;
 
-    SaalPersistenceAdapter(SaalJpaRepository jpa) {
+    SaalPersistenceAdapter(SaalJpaRepository jpa, Zeilensperre zeilensperre) {
         this.jpa = jpa;
+        this.zeilensperre = zeilensperre;
     }
 
     @Override
     public Optional<Saal> finde(SaalId id) {
+        zeilensperre.sperre("saalverwaltung_saal", id.value());
         return jpa.findById(id.value()).map(SaalJpaEntity::zuDomaene);
     }
 

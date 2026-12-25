@@ -90,6 +90,7 @@
           </button>
         </form>
         <p role="status">{{ hinweis() }}</p>
+        <app-fehlermeldung [fehler]="facade.vorschlag.fehler()" [texte]="vorschlagFehler" />
         <app-platzauswahl
           [plaetze]="plan.plaetze"
           [auswahl]="auswahl()"

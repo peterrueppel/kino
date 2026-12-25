@@ -31,7 +31,7 @@ import {
 } from '../../domain/verkauf';
 import { Auftrag } from '../components/auftrag';
 import { Platzauswahl } from '../components/platzauswahl';
-import { KAUF_FEHLER, PLAN_FEHLER } from '../fehlertexte';
+import { KAUF_FEHLER, PLAN_FEHLER, VORSCHLAG_FEHLER } from '../fehlertexte';
 
 const PLATZ_NEU_WAEHLEN = [
   'SitzplatzBereitsVergeben',
@@ -81,6 +81,7 @@ export class KaufPage {
   private readonly vorstellungId = computed(() => this.parameter().get('id') ?? '');
 
   protected readonly planFehler = PLAN_FEHLER;
+  protected readonly vorschlagFehler = VORSCHLAG_FEHLER;
   protected readonly kaufFehler = KAUF_FEHLER;
   protected readonly geld = formatiereGeld;
   protected readonly platz = formatiereSitzplatz;
@@ -124,6 +125,7 @@ export class KaufPage {
 
   protected umschalten(platz: Sitzplatz): void {
     this.hinweis.set('');
+    this.facade.vorschlag.fehlerVerwerfen();
     this.facade.kauf.fehlerVerwerfen();
     const ohne = this.auswahl().filter((p) => !istGleich(p, platz));
     if (ohne.length < this.auswahl().length) {
@@ -137,6 +139,7 @@ export class KaufPage {
 
   protected async vorschlagen(): Promise<void> {
     this.hinweis.set('');
+    this.facade.vorschlag.fehlerVerwerfen();
     const anzahl = this.anzahl.value;
     if (!Number.isInteger(anzahl) || anzahl < 1 || anzahl > HOECHSTENS_SITZPLAETZE) {
       this.hinweis.set(`Gib eine Anzahl von 1 bis ${HOECHSTENS_SITZPLAETZE} ein.`);
@@ -152,6 +155,7 @@ export class KaufPage {
   }
 
   protected async reservieren(): Promise<void> {
+    this.facade.vorschlag.fehlerVerwerfen();
     const plaetze = this.auswahl();
     const id = await this.facade.sitzplaetzeReservieren(this.vorstellungId(), plaetze);
     if (id) {

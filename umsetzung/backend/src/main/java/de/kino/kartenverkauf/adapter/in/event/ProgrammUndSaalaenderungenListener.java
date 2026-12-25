@@ -17,6 +17,7 @@ import de.kino.programm.api.WochenplanFreigegeben;
 import de.kino.programm.api.ZusatzvorstellungGeplant;
 import de.kino.saalverwaltung.api.SaalEingerichtet;
 import de.kino.saalverwaltung.api.SaalUmgebaut;
+import de.kino.shared.adapter.event.Einzeln;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -48,7 +49,7 @@ class ProgrammUndSaalaenderungenListener {
 
     @TransactionalEventListener
     void wochenplanFreigegeben(WochenplanFreigegeben event) {
-        event.vorstellungen().forEach(this::uebernimm);
+        Einzeln.uebernimm(event.vorstellungen(), this::uebernimm);
     }
 
     @TransactionalEventListener
