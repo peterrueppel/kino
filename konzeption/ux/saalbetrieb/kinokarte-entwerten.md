@@ -49,6 +49,7 @@ Ohne Kamera geht es wie bisher: Ein Scanner oder die Hand füllt das Feld „Kar
 | `FalscheVorstellung` | Kein Zutritt: Diese Kinokarte gilt für eine andere Vorstellung. | ebenso | weiter scannen, bei falscher Wahl „Beenden“ |
 | Vorstellung fehlt | Wähle zuerst die Vorstellung. | über „Mit Kamera scannen“ | wählen |
 | Kamera nicht erlaubt | Der Browser darf die Kamera nicht benutzen. Erlaube sie in den Einstellungen des Browsers für diese Seite oder gib die Kartennummer ein. | ebenso | erlauben oder eingeben |
+| Verbindung ohne HTTPS | Die Kamera geht nur über eine sichere Verbindung (HTTPS). Gib die Kartennummer ein oder nutze einen Scanner. | ebenso | eingeben |
 | keine Kamera | Dieses Gerät hat keine Kamera. Gib die Kartennummer ein oder nutze einen Scanner. | ebenso | eingeben |
 | Kamera startet nicht | Die Kamera lässt sich nicht starten. Schließe andere Apps, die sie benutzen, und versuche es noch einmal. | ebenso | erneut versuchen |
 

@@ -30,7 +30,7 @@ describe('BrowserGeraetAdapter', () => {
   it('ohne sichere Verbindung bietet der Browser keine Kamera an', async () => {
     vi.stubGlobal('navigator', {});
     await expect(new BrowserGeraetAdapter().kameraOeffnen()).rejects.toMatchObject({
-      art: 'KameraNichtErlaubt',
+      art: 'KameraOhneHttps',
     });
   });
 

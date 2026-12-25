@@ -203,6 +203,7 @@ describe('Einlass mit der Kamera', () => {
 
   it.each<[KameraFehler, string]>([
     ['KameraNichtErlaubt', 'Der Browser darf die Kamera nicht benutzen.'],
+    ['KameraOhneHttps', 'Die Kamera geht nur über eine sichere Verbindung (HTTPS).'],
     ['KameraFehlt', 'Dieses Gerät hat keine Kamera.'],
     ['KameraBelegt', 'Die Kamera lässt sich nicht starten.'],
   ])('%s: Eingabe von Hand geht weiter', async (art, text) => {

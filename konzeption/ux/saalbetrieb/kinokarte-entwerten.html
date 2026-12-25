@@ -21,7 +21,7 @@ button.haupt{background:#1a1a1a;color:#fff;width:100%}
 :focus-visible{outline:3px solid #0057b8;outline-offset:2px}[hidden]{display:none!important}
 </style></head><body>
 <div id="schalter"><strong>Nicht Teil des Entwurfs</strong><span>Kinokarte vor die Kamera halten:</span><button data-k="ja">gültig</button><button data-k="gescannt">schon gescannt</button><button data-k="andere">andere Vorstellung</button><button data-k="zurueck">zurückgegeben</button><button data-k="unbekannt">fremder QR-Code</button><button data-k="technisch">Netz weg</button>
-<label style="margin:0;font-weight:400">Kamera <select id="lage"><option value="">geht</option><option value="verboten">nicht erlaubt</option><option value="keine">keine vorhanden</option><option value="belegt">lässt sich nicht starten</option></select></label></div>
+<label style="margin:0;font-weight:400">Kamera <select id="lage"><option value="">geht</option><option value="verboten">nicht erlaubt</option><option value="unsicher">ohne HTTPS</option><option value="keine">keine vorhanden</option><option value="belegt">lässt sich nicht starten</option></select></label></div>
 <main>
 <div id="start"><h1>Einlass</h1>
 <label>Tag<input type="date" value="2026-12-25"></label>
@@ -38,7 +38,7 @@ button.haupt{background:#1a1a1a;color:#fff;width:100%}
 </main><script>
 const $=i=>document.getElementById(i);let laeuft=false,pause=false,ton=true,timer,ac,n=0;
 const gruende={gescannt:'Diese Kinokarte wurde schon gescannt.',andere:'Diese Kinokarte gilt für eine andere Vorstellung.',zurueck:'Diese Kinokarte wurde zurückgegeben.',unbekannt:'Diese Kinokarte gibt es nicht.'};
-const lagen={verboten:'Der Browser darf die Kamera nicht benutzen. Erlaube sie in den Einstellungen des Browsers für diese Seite oder gib die Kartennummer ein.',keine:'Dieses Gerät hat keine Kamera. Gib die Kartennummer ein oder nutze einen Scanner.',belegt:'Die Kamera lässt sich nicht starten. Schließe andere Apps, die sie benutzen, und versuche es noch einmal.'};
+const lagen={verboten:'Der Browser darf die Kamera nicht benutzen. Erlaube sie in den Einstellungen des Browsers für diese Seite oder gib die Kartennummer ein.',unsicher:'Die Kamera geht nur über eine sichere Verbindung (HTTPS). Gib die Kartennummer ein oder nutze einen Scanner.',keine:'Dieses Gerät hat keine Kamera. Gib die Kartennummer ein oder nutze einen Scanner.',belegt:'Die Kamera lässt sich nicht starten. Schließe andere Apps, die sie benutzen, und versuche es noch einmal.'};
 function stoere(t){$('stoerung').textContent=t;$('stoerung').hidden=!t}
 function toene(ja){if(ja)navigator.vibrate?.(80);else navigator.vibrate?.([200,100,200]);if(!ton)return;ac=ac||new AudioContext();(ja?[[880,0,.15]]:[[220,0,.25],[220,.35,.25]]).forEach(([f,s,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=ja?'sine':'square';g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d)})}
 function bereit(){clearTimeout(timer);pause=false;$('ergebnis').hidden=$('qr').hidden=true;$('hilfe').hidden=false}

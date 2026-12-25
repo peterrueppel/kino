@@ -16,7 +16,7 @@ export class BrowserGeraetAdapter extends GeraetPort {
     // Ohne HTTPS bietet der Browser gar keine Kamera an.
     const medien = navigator.mediaDevices as MediaDevices | undefined;
     if (!medien) {
-      throw new KameraStoerung('KameraNichtErlaubt');
+      throw new KameraStoerung('KameraOhneHttps');
     }
     try {
       const video = {

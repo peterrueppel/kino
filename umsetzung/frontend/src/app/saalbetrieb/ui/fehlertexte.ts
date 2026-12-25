@@ -17,6 +17,8 @@ export const KAMERA_FEHLER = {
   VorstellungFehlt: EINLASS_FEHLER.VorstellungFehlt,
   KameraNichtErlaubt:
     'Der Browser darf die Kamera nicht benutzen. Erlaube sie in den Einstellungen des Browsers für diese Seite oder gib die Kartennummer ein.',
+  KameraOhneHttps:
+    'Die Kamera geht nur über eine sichere Verbindung (HTTPS). Gib die Kartennummer ein oder nutze einen Scanner.',
   KameraFehlt: 'Dieses Gerät hat keine Kamera. Gib die Kartennummer ein oder nutze einen Scanner.',
   KameraBelegt:
     'Die Kamera lässt sich nicht starten. Schließe andere Apps, die sie benutzen, und versuche es noch einmal.',

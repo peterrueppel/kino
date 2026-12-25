@@ -1,5 +1,6 @@
 /** Gründe aus konzeption/ux/saalbetrieb/kinokarte-entwerten.md, warum die Kamera nicht läuft. */
-export type KameraFehler = 'KameraNichtErlaubt' | 'KameraFehlt' | 'KameraBelegt';
+export type KameraFehler =
+  'KameraNichtErlaubt' | 'KameraOhneHttps' | 'KameraFehlt' | 'KameraBelegt';
 
 export class KameraStoerung extends Error {
   constructor(readonly art: KameraFehler) {
