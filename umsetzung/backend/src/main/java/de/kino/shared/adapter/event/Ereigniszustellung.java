@@ -1,136 +1,226 @@
 package de.kino.shared.adapter.event;
 
-import java.util.ArrayDeque;
+import jakarta.persistence.EntityManager;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Queue;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.locks.ReentrantLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Stellt Events zwischen den Kontexten nach dem Commit zu, eines nach dem anderen und in der Reihenfolge, in der sie
- * entstanden sind. Ein Event bekommt seinen Platz in der Reihe schon beim Veröffentlichen. Zu diesem Zeitpunkt hält die
- * Transaktion die Zeilensperre des Aggregats, deshalb kann kein späteres Event desselben Aggregats überholen, auch
- * wenn dessen Aufruf zuerst fertig ist.
+ * Outbox für Events zwischen den Kontexten (ADR 0001). Ein Event wird in der Transaktion gespeichert, in der es entsteht.
+ * Nach dem Commit bekommt es jeder Empfänger genau einmal, in der Reihenfolge der Commits.
  *
- * <p>Der auslösende Aufruf kehrt erst zurück, wenn seine Events und alle daraus folgenden zugestellt sind.
- * Bei einem Neustart gehen noch nicht zugestellte Events verloren.
+ * <p>Der auslösende Aufruf stellt selbst zu und kehrt danach zurück. Was dabei scheitert, wird im Hintergrund wiederholt.
+ * So lange warten alle späteren Events dieses Empfängers, die anderen Empfänger nicht. Nach dem letzten Versuch bleibt
+ * das Event mit dem Stand GESCHEITERT liegen, und es geht mit dem nächsten weiter.
  */
 @Component
 public class Ereigniszustellung {
 
     private static final Logger LOG = LoggerFactory.getLogger(Ereigniszustellung.class);
 
-    private final ApplicationEventPublisher publisher;
-    private final TransactionTemplate traeger = new TransactionTemplate(new OhneRessource());
+    private final JdbcTemplate jdbc;
+    private final TransactionTemplate neueTransaktion;
+    private final ObjectProvider<EntityManager> entityManager;
+    private final ObjectProvider<Ereignisempfaenger> empfaenger;
+    private final Duration wartezeit;
+    private final int versuche;
 
-    /** Zugriff nur mit dem Monitor von {@code reihe}. */
-    private final Queue<Sendung> reihe = new ArrayDeque<>();
+    /** Eigenes Format, unabhängig von dem der API-Verträge. */
+    private final JsonMapper json = JsonMapper.builder().build();
 
-    /** Es stellt immer nur ein Thread zu, dann aber alles, was an der Reihe ist. */
+    /** Je Prozess stellt nur ein Thread zu. Zwischen mehreren Prozessen sperrt die Zeile der Zustellung. */
     private final ReentrantLock zusteller = new ReentrantLock();
 
-    /** Zugriff nur mit {@code zusteller}. */
-    private Sendung aktuelle;
-
-    public Ereigniszustellung(ApplicationEventPublisher publisher) {
-        this.publisher = publisher;
+    /** @param empfaenger erst beim Zustellen aufgelöst, weil Empfänger selbst Events veröffentlichen */
+    public Ereigniszustellung(JdbcTemplate jdbc, PlatformTransactionManager transaktionen,
+            ObjectProvider<EntityManager> entityManager, ObjectProvider<Ereignisempfaenger> empfaenger,
+            @Value("${kino.outbox.wartezeit}") Duration wartezeit, @Value("${kino.outbox.versuche}") int versuche) {
+        this.jdbc = jdbc;
+        this.neueTransaktion = new TransactionTemplate(transaktionen);
+        this.neueTransaktion.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.entityManager = entityManager;
+        this.empfaenger = empfaenger;
+        this.wartezeit = wartezeit;
+        this.versuche = versuche;
     }
 
     /** Nur in einer Transaktion. Wird sie zurückgerollt, entfällt das Event. */
     public void veroeffentliche(Object event) {
-        Sendung sendung = new Sendung(event);
-        abschlussDerTransaktion().sendungen.add(sendung);
-        synchronized (reihe) {
-            reihe.add(sendung);
-        }
-    }
-
-    private Abschluss abschlussDerTransaktion() {
         for (TransactionSynchronization vorhandene : TransactionSynchronizationManager.getSynchronizations()) {
             if (vorhandene instanceof Abschluss abschluss) {
-                return abschluss;
+                abschluss.events.add(event);
+                return;
             }
         }
         Abschluss abschluss = new Abschluss();
+        abschluss.events.add(event);
         TransactionSynchronizationManager.registerSynchronization(abschluss);
-        return abschluss;
+    }
+
+    /** Holt nach, was beim ersten Versuch scheiterte oder vor einem Neustart liegen blieb. */
+    @Scheduled(fixedDelayString = "${kino.outbox.wartezeit}")
+    void stelleLiegengebliebeneZu() {
+        stelleZu();
+    }
+
+    /**
+     * Die Sperre auf outbox_reihe gilt bis zum Commit. Die Nummern folgen dadurch der Reihenfolge der Commits, auch über
+     * mehrere Prozesse hinweg. Vorher muss alles andere geschrieben sein, sonst könnten sich zwei Transaktionen verklemmen.
+     */
+    private void speichere(List<Object> events) {
+        entityManager.ifAvailable(EntityManager::flush);
+        jdbc.update("update outbox_reihe set letzte_nr = letzte_nr + ? where id = 1", events.size());
+        Long letzte = jdbc.queryForObject("select letzte_nr from outbox_reihe where id = 1", Long.class);
+        long nr = letzte - events.size();
+        OffsetDateTime jetzt = zeitpunkt(Instant.now());
+        for (Object event : events) {
+            nr++;
+            jdbc.update("insert into outbox_ereignis (nr, typ, inhalt) values (?, ?, ?)",
+                    nr, event.getClass().getName(), json.writeValueAsString(event));
+            for (Empfaenge e : alleEmpfaenge()) {
+                Empfaenge.Verarbeitung<?, ?> verarbeitung = e.zu(event.getClass());
+                int teile = verarbeitung == null ? 0 : verarbeitung.anzahlTeile(event);
+                for (int teil = 0; teil < teile; teil++) {
+                    jdbc.update("""
+                            insert into outbox_zustellung
+                            (empfaenger, ereignis_nr, teil, stand, versuche, naechster_versuch)
+                            values (?, ?, ?, 'OFFEN', 0, ?)""", e.empfaenger(), nr, teil, jetzt);
+                }
+            }
+        }
     }
 
     private void stelleZu() {
+        if (zusteller.isHeldByCurrentThread()) {
+            // Beim Zustellen entstanden: Die Schleife weiter außen stellt auch diese Events zu.
+            return;
+        }
         zusteller.lock();
         try {
-            for (Sendung sendung = naechste(); sendung != null; sendung = naechste()) {
-                aktuelle = sendung;
-                try {
-                    Object event = sendung.event;
-                    traeger.executeWithoutResult(status -> publisher.publishEvent(event));
-                } catch (RuntimeException e) {
-                    LOG.error("Event {} konnte nicht zugestellt werden", sendung.event.getClass().getSimpleName(), e);
-                } finally {
-                    aktuelle = null;
-                    sendung.abschliessen();
+            List<Empfaenge> alle = alleEmpfaenge();
+            boolean weiter = true;
+            while (weiter) {
+                weiter = false;
+                for (Empfaenge e : alle) {
+                    weiter |= stelleNaechstesZu(e);
                 }
             }
+            // Erledigte Events nicht aufheben: Sie enthalten Kartennummern.
+            neueTransaktion.executeWithoutResult(status -> jdbc.update("""
+                    delete from outbox_ereignis e
+                    where not exists (select 1 from outbox_zustellung z where z.ereignis_nr = e.nr)"""));
+        } catch (RuntimeException e) {
+            // Der auslösende Aufruf ist schon festgeschrieben und darf daran nicht scheitern.
+            LOG.error("Events konnten nicht zugestellt werden, sie bleiben gespeichert", e);
         } finally {
             zusteller.unlock();
         }
     }
 
-    /** Null, wenn die Reihe leer ist oder die vorderste Transaktion noch läuft. Deren Thread stellt danach weiter zu. */
-    private Sendung naechste() {
-        synchronized (reihe) {
-            while (!reihe.isEmpty() && reihe.peek().stand == Stand.VERWORFEN) {
-                reihe.remove().abschliessen();
+    /** @return ob es für diesen Empfänger weitergehen kann */
+    private boolean stelleNaechstesZu(Empfaenge empfaenge) {
+        Zustellung[] aktuelle = new Zustellung[1];
+        try {
+            return Boolean.TRUE.equals(neueTransaktion.execute(status -> {
+                Zustellung zustellung = sperreVorderste(empfaenge.empfaenger());
+                if (zustellung == null || zustellung.naechsterVersuch.isAfter(Instant.now())) {
+                    return false;
+                }
+                aktuelle[0] = zustellung;
+                verarbeite(empfaenge, zustellung);
+                jdbc.update("delete from outbox_zustellung where empfaenger = ? and ereignis_nr = ? and teil = ?",
+                        zustellung.empfaenger, zustellung.nr, zustellung.teil);
+                return true;
+            }));
+        } catch (RuntimeException e) {
+            if (aktuelle[0] == null) {
+                throw e;
             }
-            return reihe.isEmpty() || reihe.peek().stand == Stand.OFFEN ? null : reihe.remove();
+            return vermerkeFehlversuch(aktuelle[0], e);
         }
     }
 
-    private enum Stand { OFFEN, BEREIT, VERWORFEN }
-
-    private static final class Sendung {
-
-        private final Object event;
-        private final List<Sendung> folgen = new ArrayList<>();
-        private final CompletableFuture<Void> erledigt = new CompletableFuture<>();
-        private Stand stand = Stand.OFFEN;
-
-        private Sendung(Object event) {
-            this.event = event;
-        }
-
-        /** Erledigt ist eine Sendung erst mit allen Events, die beim Zustellen entstanden sind. */
-        private void abschliessen() {
-            CompletableFuture.allOf(folgen.stream().map(f -> f.erledigt).toArray(CompletableFuture[]::new))
-                    .thenRun(() -> erledigt.complete(null));
-        }
+    private Zustellung sperreVorderste(String name) {
+        return jdbc.query("""
+                select ereignis_nr, teil, versuche, naechster_versuch from outbox_zustellung
+                where empfaenger = ? and stand = 'OFFEN'
+                order by ereignis_nr, teil fetch first 1 row only for update""",
+                (zeile, i) -> new Zustellung(name, zeile.getLong(1), zeile.getInt(2), zeile.getInt(3),
+                        zeile.getObject(4, OffsetDateTime.class).toInstant()),
+                name).stream().findFirst().orElse(null);
     }
 
-    /** Gibt alle Events einer Transaktion gemeinsam frei. */
+    private void verarbeite(Empfaenge empfaenge, Zustellung zustellung) {
+        jdbc.query("select typ, inhalt from outbox_ereignis where nr = ?", zeile -> {
+            Empfaenge.Verarbeitung<?, ?> verarbeitung = empfaenge.zu(zeile.getString(1));
+            verarbeitung.verarbeite(json.readValue(zeile.getString(2), verarbeitung.event()), zustellung.teil);
+        }, zustellung.nr);
+    }
+
+    /** @return ob der Empfänger mit dem nächsten Event weitermacht */
+    private boolean vermerkeFehlversuch(Zustellung z, RuntimeException fehler) {
+        int bisher = z.versuche + 1;
+        boolean gescheitert = bisher >= versuche;
+        // Ohne den Inhalt: Kartennummern berechtigen zum Zutritt und gehören nicht ins Log.
+        if (gescheitert) {
+            LOG.error("Event {} (Teil {}) an {} ist nach {} Versuchen gescheitert und bleibt liegen",
+                    z.nr, z.teil, z.empfaenger, bisher, fehler);
+        } else {
+            LOG.warn("Event {} (Teil {}) an {}: Versuch {} gescheitert, wird wiederholt",
+                    z.nr, z.teil, z.empfaenger, bisher, fehler);
+        }
+        Instant naechster = Instant.now().plus(wartezeit.multipliedBy(1L << Math.min(bisher - 1, 20)));
+        neueTransaktion.executeWithoutResult(status -> jdbc.update("""
+                update outbox_zustellung set versuche = ?, stand = ?, naechster_versuch = ?
+                where empfaenger = ? and ereignis_nr = ? and teil = ?""",
+                bisher, gescheitert ? "GESCHEITERT" : "OFFEN", zeitpunkt(naechster), z.empfaenger, z.nr, z.teil));
+        return gescheitert;
+    }
+
+    private List<Empfaenge> alleEmpfaenge() {
+        return empfaenger.orderedStream().map(Ereignisempfaenger::empfaenge).toList();
+    }
+
+    private static OffsetDateTime zeitpunkt(Instant instant) {
+        return instant.truncatedTo(ChronoUnit.MILLIS).atOffset(ZoneOffset.UTC);
+    }
+
+    private record Zustellung(String empfaenger, long nr, int teil, int versuche, Instant naechsterVersuch) {
+    }
+
+    /** Speichert alle Events einer Transaktion unmittelbar vor deren Commit und stellt sie danach zu. */
     private final class Abschluss implements TransactionSynchronization {
 
-        private final List<Sendung> sendungen = new ArrayList<>();
+        private final List<Object> events = new ArrayList<>();
+
+        @Override
+        public void beforeCommit(boolean readOnly) {
+            speichere(events);
+        }
 
         @Override
         public void afterCompletion(int status) {
-            synchronized (reihe) {
-                sendungen.forEach(s -> s.stand = status == STATUS_COMMITTED ? Stand.BEREIT : Stand.VERWORFEN);
+            if (status == STATUS_COMMITTED) {
+                stelleZu();
             }
-            if (zusteller.isHeldByCurrentThread()) {
-                // Beim Zustellen entstanden: Die Schleife weiter außen stellt auch diese Events zu.
-                aktuelle.folgen.addAll(sendungen);
-                return;
-            }
-            stelleZu();
-            sendungen.forEach(s -> s.erledigt.join());
         }
     }
 }

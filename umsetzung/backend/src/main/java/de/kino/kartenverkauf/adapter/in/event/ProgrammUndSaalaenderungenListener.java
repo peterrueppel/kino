@@ -18,15 +18,15 @@ import de.kino.programm.api.WochenplanFreigegeben;
 import de.kino.programm.api.ZusatzvorstellungGeplant;
 import de.kino.saalverwaltung.api.SaalEingerichtet;
 import de.kino.saalverwaltung.api.SaalUmgebaut;
-import de.kino.shared.adapter.event.Einzeln;
+import de.kino.shared.adapter.event.Empfaenge;
+import de.kino.shared.adapter.event.Ereignisempfaenger;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
-class ProgrammUndSaalaenderungenListener {
+class ProgrammUndSaalaenderungenListener implements Ereignisempfaenger {
 
     private static final Set<String> OEFFENTLICH = Set.of("FILMVORSTELLUNG", "KONZERT");
 
@@ -36,30 +36,27 @@ class ProgrammUndSaalaenderungenListener {
         this.aenderungen = aenderungen;
     }
 
-    @TransactionalEventListener
-    void saalEingerichtet(SaalEingerichtet event) {
+    @Override
+    public Empfaenge empfaenge() {
+        return Empfaenge.fuer("kartenverkauf")
+                .von(SaalEingerichtet.class, this::saalEingerichtet)
+                .von(SaalUmgebaut.class, this::saalUmgebaut)
+                .jeTeil(WochenplanFreigegeben.class, WochenplanFreigegeben::vorstellungen, this::uebernimm)
+                .von(ZusatzvorstellungGeplant.class, event -> uebernimm(event.vorstellung()))
+                .von(VorstellungAbgesetzt.class, this::vorstellungAbgesetzt);
+    }
+
+    private void saalEingerichtet(SaalEingerichtet event) {
         aenderungen.saalUebernehmen(new SaalUebernehmenCommand(
                 new SaalId(event.saalId()), bestuhlung(event.gueltigAb(), event.reihen())));
     }
 
-    @TransactionalEventListener
-    void saalUmgebaut(SaalUmgebaut event) {
+    private void saalUmgebaut(SaalUmgebaut event) {
         aenderungen.bestuhlungErgaenzen(new BestuhlungErgaenzenCommand(
                 new SaalId(event.saalId()), bestuhlung(event.gueltigAb(), event.reihen())));
     }
 
-    @TransactionalEventListener
-    void wochenplanFreigegeben(WochenplanFreigegeben event) {
-        Einzeln.uebernimm(event.vorstellungen(), this::uebernimm);
-    }
-
-    @TransactionalEventListener
-    void zusatzvorstellungGeplant(ZusatzvorstellungGeplant event) {
-        uebernimm(event.vorstellung());
-    }
-
-    @TransactionalEventListener
-    void vorstellungAbgesetzt(VorstellungAbgesetzt event) {
+    private void vorstellungAbgesetzt(VorstellungAbgesetzt event) {
         aenderungen.vorstellungSchliessen(new VorstellungSchliessenCommand(new VorstellungId(event.vorstellungId())));
     }
 

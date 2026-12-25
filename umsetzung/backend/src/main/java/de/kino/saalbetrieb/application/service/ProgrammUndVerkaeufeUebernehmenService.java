@@ -12,10 +12,9 @@ import de.kino.saalbetrieb.domain.model.Kinokarte;
 import de.kino.saalbetrieb.domain.model.Tagesablauf;
 import java.util.List;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Läuft nach dem Commit des auslösenden Kontexts, deshalb je Aufruf in einer eigenen Transaktion. */
+/** Läuft nach dem Commit des auslösenden Kontexts, in der Transaktion der Zustellung. */
 @Service
 public class ProgrammUndVerkaeufeUebernehmenService implements ProgrammUndVerkaeufeUebernehmen {
 
@@ -28,14 +27,14 @@ public class ProgrammUndVerkaeufeUebernehmenService implements ProgrammUndVerkae
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void tagesablaufErstellen(TagesablaufErstellenCommand c) {
         tagesablaeufe.speichere(
                 Tagesablauf.tagesablaufErstellen(c.saalId(), c.saalName(), c.tag(), c.ablaufpunkte()));
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void vorstellungErgaenzen(VorstellungErgaenzenCommand c) {
         Tagesablauf ablauf = tagesablaeufe.findeZuSaalUndTag(c.saalId(), c.tag())
                 .flatMap(tagesablaeufe::finde)
@@ -45,7 +44,7 @@ public class ProgrammUndVerkaeufeUebernehmenService implements ProgrammUndVerkae
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void vorstellungStreichen(VorstellungStreichenCommand command) {
         tagesablaeufe.findeZuVorstellung(command.vorstellungId()).flatMap(tagesablaeufe::finde).ifPresent(ablauf -> {
             ablauf.vorstellungStreichen(command.vorstellungId());
@@ -54,7 +53,7 @@ public class ProgrammUndVerkaeufeUebernehmenService implements ProgrammUndVerkae
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void kinokarteBereitstellen(KinokarteBereitstellenCommand c) {
         // Eine wiederholte Meldung darf eine schon entwertete oder gesperrte Kinokarte nicht zurücksetzen.
         if (kinokarten.finde(c.kartennummer()).isEmpty()) {
@@ -63,7 +62,7 @@ public class ProgrammUndVerkaeufeUebernehmenService implements ProgrammUndVerkae
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void kinokarteSperren(KinokarteSperrenCommand command) {
         kinokarten.finde(command.kartennummer()).ifPresent(kinokarte -> {
             kinokarte.kinokarteSperren();

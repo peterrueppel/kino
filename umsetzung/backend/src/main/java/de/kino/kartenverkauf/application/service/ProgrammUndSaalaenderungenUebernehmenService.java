@@ -19,10 +19,9 @@ import de.kino.kartenverkauf.domain.service.Saalplanauswahl;
 import de.kino.shared.application.AggregatNichtGefunden;
 import java.util.List;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Läuft nach dem Commit des auslösenden Kontexts, deshalb je Aufruf in einer eigenen Transaktion. */
+/** Läuft nach dem Commit des auslösenden Kontexts, in der Transaktion der Zustellung. */
 @Service
 public class ProgrammUndSaalaenderungenUebernehmenService implements ProgrammUndSaalaenderungenUebernehmen {
 
@@ -43,13 +42,13 @@ public class ProgrammUndSaalaenderungenUebernehmenService implements ProgrammUnd
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void saalUebernehmen(SaalUebernehmenCommand command) {
         speichere(Saal.saalUebernehmen(command.saalId(), command.bestuhlung()));
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void bestuhlungErgaenzen(BestuhlungErgaenzenCommand command) {
         Saal saal = saele.finde(command.saalId())
                 .orElseThrow(() -> new AggregatNichtGefunden("Saal", command.saalId().value()));
@@ -58,7 +57,7 @@ public class ProgrammUndSaalaenderungenUebernehmenService implements ProgrammUnd
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void vorstellungUebernehmen(VorstellungUebernehmenCommand command) {
         if (vorstellungen.finde(command.vorstellungId()).isPresent()) {
             return;
@@ -70,7 +69,7 @@ public class ProgrammUndSaalaenderungenUebernehmenService implements ProgrammUnd
 
     /** Informiert alle Kinobesucher mit gültigen Kinokarten, auch wenn sie bar bezahlt haben. */
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void vorstellungSchliessen(VorstellungSchliessenCommand command) {
         vorstellungen.finde(command.vorstellungId()).ifPresent(vorstellung -> {
             List<Kauf> betroffene = vorstellung.kaeufe().stream()

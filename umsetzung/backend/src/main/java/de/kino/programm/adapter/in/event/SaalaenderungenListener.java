@@ -9,14 +9,15 @@ import de.kino.programm.domain.model.Saalgroesse;
 import de.kino.saalverwaltung.api.Reihe;
 import de.kino.saalverwaltung.api.SaalEingerichtet;
 import de.kino.saalverwaltung.api.SaalUmgebaut;
+import de.kino.shared.adapter.event.Empfaenge;
+import de.kino.shared.adapter.event.Ereignisempfaenger;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 /** Aus dem Saalplan zählt nur die Summe der Plätze. */
 @Component
-class SaalaenderungenListener {
+class SaalaenderungenListener implements Ereignisempfaenger {
 
     private final SaalaenderungenUebernehmen saalaenderungen;
 
@@ -24,15 +25,20 @@ class SaalaenderungenListener {
         this.saalaenderungen = saalaenderungen;
     }
 
-    @TransactionalEventListener
-    void saalEingerichtet(SaalEingerichtet event) {
+    @Override
+    public Empfaenge empfaenge() {
+        return Empfaenge.fuer("programm")
+                .von(SaalEingerichtet.class, this::saalEingerichtet)
+                .von(SaalUmgebaut.class, this::saalUmgebaut);
+    }
+
+    private void saalEingerichtet(SaalEingerichtet event) {
         saalaenderungen.saalUebernehmen(new SaalUebernehmenCommand(
                 new SaalId(event.saalId()), event.name(), groesse(event.gueltigAb(), event.reihen())));
     }
 
     /** Die Reihenfolge zählt: Das Anpassen wartet auf laufende Freigaben, danach wird kein Plan mehr mit der alten Größe freigegeben. */
-    @TransactionalEventListener
-    void saalUmgebaut(SaalUmgebaut event) {
+    private void saalUmgebaut(SaalUmgebaut event) {
         SaalId saalId = new SaalId(event.saalId());
         saalaenderungen.saalgroesseAnpassen(
                 new SaalgroesseAnpassenCommand(saalId, groesse(event.gueltigAb(), event.reihen())));

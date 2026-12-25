@@ -24,7 +24,9 @@ public class TestdatenController {
         jdbc.execute("SET REFERENTIAL_INTEGRITY FALSE");
         jdbc.queryForList(
                         "SELECT table_name FROM information_schema.tables "
-                                + "WHERE table_schema = 'PUBLIC' AND table_type = 'BASE TABLE'",
+                                + "WHERE table_schema = 'PUBLIC' AND table_type = 'BASE TABLE' "
+                                // Enthält keine Testdaten, sondern die laufende Nummer der Outbox
+                                + "AND table_name <> 'OUTBOX_REIHE'",
                         String.class)
                 .forEach(tabelle -> jdbc.execute("TRUNCATE TABLE \"" + tabelle + "\""));
         jdbc.execute("SET REFERENTIAL_INTEGRITY TRUE");

@@ -12,10 +12,9 @@ import de.kino.programm.domain.model.Wochenplan;
 import de.kino.shared.application.AggregatNichtGefunden;
 import java.time.Clock;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Läuft nach dem Commit der Saalverwaltung, deshalb je Aufruf in einer eigenen Transaktion. */
+/** Läuft nach dem Commit des auslösenden Kontexts, in der Transaktion der Zustellung. */
 @Service
 public class SaalaenderungenUebernehmenService implements SaalaenderungenUebernehmen {
 
@@ -33,13 +32,13 @@ public class SaalaenderungenUebernehmenService implements SaalaenderungenUeberne
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void saalUebernehmen(SaalUebernehmenCommand command) {
         speichere(Saal.saalUebernehmen(command.saalId(), command.name(), command.groesse()));
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void saalgroesseAnpassen(SaalgroesseAnpassenCommand command) {
         Saal saal = saele.finde(command.saalId())
                 .orElseThrow(() -> new AggregatNichtGefunden("Saal", command.saalId().value()));
@@ -48,7 +47,7 @@ public class SaalaenderungenUebernehmenService implements SaalaenderungenUeberne
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void vorstellungenWegenUmbauAbsetzen(VorstellungenWegenUmbauAbsetzenCommand command) {
         wochenplaene.findeFreigegebeneAb(command.umbauAb()).forEach(id -> {
             Wochenplan plan = wochenplaene.finde(id).orElseThrow();

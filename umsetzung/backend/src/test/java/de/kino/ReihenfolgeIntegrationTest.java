@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import de.kino.programm.api.WochenplanFreigegeben;
+import de.kino.shared.adapter.event.Empfaenge;
+import de.kino.shared.adapter.event.Ereignisempfaenger;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -21,7 +23,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 /** Freigabe, Absetzen und Saalumbau zur selben Zeit. */
 @Timeout(60)
@@ -134,7 +135,8 @@ class ReihenfolgeIntegrationTest {
 
     /** Führt mitten in der Freigabe etwas anderes aus. */
     @TestConfiguration
-    static class Unterbrechung {
+    @Order(Ordered.HIGHEST_PRECEDENCE)
+    static class Unterbrechung implements Ereignisempfaenger {
 
         Eingriff vorDemCommit;
         Eingriff vorDemZustellen;
@@ -149,12 +151,17 @@ class ReihenfolgeIntegrationTest {
         }
 
         /** Die Freigabe ist in der Datenbank, aber noch bei keinem anderen Kontext angekommen. */
-        @TransactionalEventListener
-        @Order(Ordered.HIGHEST_PRECEDENCE)
-        void freigegeben(WochenplanFreigegeben event) throws Exception {
-            if (vorDemZustellen != null) {
-                nebenher = vorDemZustellen.ausfuehren();
-            }
+        @Override
+        public Empfaenge empfaenge() {
+            return Empfaenge.fuer("test").von(WochenplanFreigegeben.class, event -> {
+                if (vorDemZustellen != null) {
+                    try {
+                        nebenher = vorDemZustellen.ausfuehren();
+                    } catch (Exception e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
+            });
         }
     }
 }

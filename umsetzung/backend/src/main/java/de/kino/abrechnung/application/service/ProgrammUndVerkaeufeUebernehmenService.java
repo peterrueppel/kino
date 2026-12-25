@@ -10,10 +10,9 @@ import de.kino.abrechnung.domain.model.VorstellungId;
 import de.kino.abrechnung.domain.model.Vorstellungsabrechnung;
 import de.kino.shared.application.AggregatNichtGefunden;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Läuft nach dem Commit des auslösenden Kontexts, deshalb je Aufruf in einer eigenen Transaktion. */
+/** Läuft nach dem Commit des auslösenden Kontexts, in der Transaktion der Zustellung. */
 @Service
 public class ProgrammUndVerkaeufeUebernehmenService implements ProgrammUndVerkaeufeUebernehmen {
 
@@ -24,7 +23,7 @@ public class ProgrammUndVerkaeufeUebernehmenService implements ProgrammUndVerkae
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void vorstellungsabrechnungEroeffnen(VorstellungsabrechnungEroeffnenCommand c) {
         if (abrechnungen.finde(c.vorstellungId()).isEmpty()) {
             abrechnungen.speichere(Vorstellungsabrechnung.vorstellungsabrechnungEroeffnen(
@@ -33,7 +32,7 @@ public class ProgrammUndVerkaeufeUebernehmenService implements ProgrammUndVerkae
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void verkaufVerbuchen(VerkaufVerbuchenCommand c) {
         Vorstellungsabrechnung abrechnung = lade(c.vorstellungId());
         abrechnung.verkaufVerbuchen(c.auftragsnummer(), c.anzahlKinokarten(), c.betrag());
@@ -41,7 +40,7 @@ public class ProgrammUndVerkaeufeUebernehmenService implements ProgrammUndVerkae
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void rueckgabeVerbuchen(RueckgabeVerbuchenCommand c) {
         Vorstellungsabrechnung abrechnung = lade(c.vorstellungId());
         abrechnung.rueckgabeVerbuchen(c.kartennummern(), c.betrag());
@@ -49,7 +48,7 @@ public class ProgrammUndVerkaeufeUebernehmenService implements ProgrammUndVerkae
     }
 
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void absetzungVermerken(AbsetzungVermerkenCommand command) {
         abrechnungen.finde(command.vorstellungId()).ifPresent(abrechnung -> {
             abrechnung.absetzungVermerken();

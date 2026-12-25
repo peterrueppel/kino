@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:h2:mem:kino;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
     hikari:
-      # Folgen eines Events laufen nach dem Commit in eigenen Transaktionen und brauchen je eine weitere Verbindung
+      # Ein Aufruf behält seine Verbindung, bis seine Events zugestellt sind. Das Zustellen braucht eine weitere
       maximum-pool-size: 40
   jpa:
     hibernate:
@@ -21,10 +21,14 @@ spring:
 server:
   tomcat:
     threads:
-      # Weniger als Verbindungen: Ein Aufruf behält seine, bis seine Events zugestellt sind, das Zustellen braucht weitere
+      # Weniger als Verbindungen, damit für das Zustellen der Events immer eine frei ist
       max: 30
 
 kino:
+  outbox:
+    # Pause nach dem ersten Fehlversuch, sie verdoppelt sich jedes Mal. Mit 8 Versuchen sind das gut 2 Minuten
+    wartezeit: 1s
+    versuche: 8
   buchhaltung:
     # Hierhin kommt die Wochenabrechnung als CSV-Datei
     verzeichnis: ${java.io.tmpdir}/kino-buchhaltung
