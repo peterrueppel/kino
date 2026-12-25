@@ -105,7 +105,7 @@ When(
 const ablaufpunkt = (page: Page, bezeichnung: string) =>
   page
     .getByRole('row')
-    .filter({ has: page.getByRole('rowheader', { name: bezeichnung, exact: true }) });
+    .filter({ has: page.getByRole('rowheader').getByText(bezeichnung, { exact: true }) });
 
 Then(
   'beginnt im Ablaufplan {string} um {string}',

@@ -12,7 +12,7 @@ import { MatInput } from '@angular/material/input';
 
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
-import { heute, uhrzeitVon } from '../../../shared/zeit';
+import { formatiereTagLang, heute, uhrzeitVon } from '../../../shared/zeit';
 import { AblaufplaeneAnsehenFacade } from '../../application/ablaufplaene-ansehen.facade';
 import { PLAN_FEHLER } from '../fehlertexte';
 
@@ -25,7 +25,9 @@ import { PLAN_FEHLER } from '../fehlertexte';
     <app-kopfzeile />
     <main class="seite">
       <div class="kopf">
-        <h1>Ablaufpläne</h1>
+        <h1>
+          Ablaufpläne<span class="ausdruck">, {{ gezeigterTag() }}</span>
+        </h1>
         <button matButton="outlined" type="button" (click)="drucken()">Drucken</button>
       </div>
       <div class="formular zeile">
@@ -51,6 +53,11 @@ import { PLAN_FEHLER } from '../fehlertexte';
           </select>
         </mat-form-field>
       </div>
+      <div aria-live="polite">
+        @if (abfrage().laedt()) {
+          <p>Ablaufplan wird geladen …</p>
+        }
+      </div>
       <app-fehlermeldung
         [fehler]="abfrage().fehler()"
         [texte]="texte"
@@ -66,20 +73,19 @@ import { PLAN_FEHLER } from '../fehlertexte';
                 <th scope="col">Ablaufpunkt</th>
                 <th scope="col">Beginn</th>
                 <th scope="col">Ende</th>
-                <th scope="col">Hinweis</th>
               </tr>
             </thead>
             <tbody>
               @for (punkt of plan.ablaufpunkte; track punkt.beginn) {
                 <tr>
-                  <th scope="row">{{ punkt.bezeichnung }}</th>
+                  <th scope="row">
+                    <span>{{ punkt.bezeichnung }}</span>
+                    @if (punkt.sonderveranstaltung) {
+                      <div><span class="marke-klein">Sonderveranstaltung</span></div>
+                    }
+                  </th>
                   <td>{{ uhrzeit(punkt.beginn) }}</td>
                   <td>{{ uhrzeit(punkt.ende) }}</td>
-                  <td>
-                    @if (punkt.sonderveranstaltung) {
-                      <span class="marke-klein">Sonderveranstaltung</span>
-                    }
-                  </td>
                 </tr>
               }
             </tbody>
@@ -93,7 +99,16 @@ import { PLAN_FEHLER } from '../fehlertexte';
     </main>
   `,
   styles: `
+    .marke-klein {
+      margin: 0.25rem 0;
+    }
+    .ausdruck {
+      display: none;
+    }
     @media print {
+      .ausdruck {
+        display: inline;
+      }
       button,
       .formular {
         display: none;
@@ -121,6 +136,11 @@ export class AblaufplaenePage {
         : []
       : (this.facade.gesamtablaufplan.daten()?.saele ?? []);
   });
+
+  /** Tag der gezeigten Pläne. Beim Laden eines anderen Tages stehen die bisherigen noch da. */
+  protected readonly gezeigterTag = computed(() =>
+    formatiereTagLang(this.plaene()[0]?.tag ?? this.tag()),
+  );
 
   constructor() {
     effect(() => void this.facade.ladeGesamtablaufplanAnzeigen(this.tag()));
