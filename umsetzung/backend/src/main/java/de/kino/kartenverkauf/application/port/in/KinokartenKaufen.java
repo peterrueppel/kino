@@ -9,6 +9,8 @@ public interface KinokartenKaufen {
 
     List<VorstellungZumVerkauf> vorstellungenZumVerkaufAnzeigen(VorstellungenZumVerkaufAnzeigenQuery query);
 
+    List<Vorstellungsauslastung> vorstellungsauslastungAnzeigen(VorstellungsauslastungAnzeigenQuery query);
+
     Belegungsplan belegungsplanAnzeigen(BelegungsplanAnzeigenQuery query);
 
     List<Sitzplatz> plaetzeVorschlagen(PlaetzeVorschlagenQuery query);

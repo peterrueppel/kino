@@ -12,6 +12,8 @@ import de.kino.kartenverkauf.application.port.in.PlaetzeVorschlagenQuery;
 import de.kino.kartenverkauf.application.port.in.SitzplaetzeReservierenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungZumVerkauf;
 import de.kino.kartenverkauf.application.port.in.VorstellungenZumVerkaufAnzeigenQuery;
+import de.kino.kartenverkauf.application.port.in.Vorstellungsauslastung;
+import de.kino.kartenverkauf.application.port.in.VorstellungsauslastungAnzeigenQuery;
 import de.kino.kartenverkauf.domain.model.Auftragsnummer;
 import de.kino.kartenverkauf.domain.model.EMail;
 import de.kino.kartenverkauf.domain.model.Kartennummer;
@@ -55,6 +57,11 @@ public class KinokartenKaufenController {
     @ErlaubtFuer(Rolle.KASSENMITARBEITER)
     List<VorstellungZumVerkauf> vorstellungenZumVerkaufAnzeigen(@RequestParam LocalDate tag) {
         return kinokartenKaufen.vorstellungenZumVerkaufAnzeigen(new VorstellungenZumVerkaufAnzeigenQuery(tag));
+    }
+
+    @GetMapping("/vorstellungsauslastung-anzeigen")
+    List<Vorstellungsauslastung> vorstellungsauslastungAnzeigen(@RequestParam LocalDate ersterTag) {
+        return kinokartenKaufen.vorstellungsauslastungAnzeigen(new VorstellungsauslastungAnzeigenQuery(ersterTag));
     }
 
     @GetMapping("/vorstellung/{id}/belegungsplan-anzeigen")

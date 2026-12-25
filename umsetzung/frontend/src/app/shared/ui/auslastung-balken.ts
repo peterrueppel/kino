@@ -1,6 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { auslastungsstufe } from '../../domain/verkauf';
+/** Stufe für die farbliche Darstellung der Auslastung. */
+type Auslastungsstufe = 'unverkauft' | 'frei' | 'voll' | 'ausgebucht';
+
+function auslastungsstufe(prozent: number): Auslastungsstufe {
+  if (prozent <= 0) {
+    return 'unverkauft';
+  }
+  if (prozent < 75) {
+    return 'frei';
+  }
+  return prozent < 100 ? 'voll' : 'ausgebucht';
+}
 
 /** Auslastung als Prozentzahl mit farbigem Balken. Die Farbe wiederholt nur, was die Zahl sagt. */
 @Component({

@@ -97,6 +97,11 @@ class VerkaufIntegrationTest {
                 .andExpect(jsonPath("$[0].kartenpreis.betrag").value("11.00"))
                 .andExpect(jsonPath("$[0].buchbar").value(true))
                 .andExpect(jsonPath("$[0].auslastungProzent").value(20));
+        http.hole("/api/kartenverkauf/vorstellungsauslastung-anzeigen?ersterTag=2027-01-07").andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].length()").value(2))
+                .andExpect(jsonPath("$[0].vorstellungId").value(vorstellung))
+                .andExpect(jsonPath("$[0].auslastungProzent").value(20));
         // Eine geschlossene Veranstaltung wird nicht verkauft.
         http.hole(KASSE + "2027-01-09").andExpect(jsonPath("$.length()").value(0));
 

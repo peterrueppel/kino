@@ -33,6 +33,31 @@ paths:
                   $ref: '#/components/schemas/VorstellungZumVerkauf'
         '400':
           $ref: '#/components/responses/UngueltigeEingabe'
+  /api/kartenverkauf/vorstellungsauslastung-anzeigen:
+    get:
+      operationId: vorstellungsauslastungAnzeigen
+      tags:
+        - KinokartenKaufen
+      description: Auslastung der Vorstellungen, die in den sieben Tagen ab dem ersten Tag (Ortszeit des Kinos) beginnen und noch
+        buchbar sind. Begonnene und abgesetzte fehlen; leer, wenn es keine gibt
+      parameters:
+        - name: ersterTag
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: list<Vorstellungsauslastung>
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vorstellungsauslastung'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
   /api/kartenverkauf/vorstellung/{id}/belegungsplan-anzeigen:
     get:
       operationId: belegungsplanAnzeigen
@@ -430,6 +455,20 @@ components:
           format: int64
           description: 'Verkaufte Plätze an allen Plätzen, ohne Reservierungen. Abgerundet, aber mindestens 1, sobald ein Platz verkauft
             ist: 0 heißt nichts verkauft, 100 heißt ausgebucht'
+    Vorstellungsauslastung:
+      type: object
+      description: Wie voll eine Vorstellung ist, mehr erfahren Kinobesucher über den Verkauf nicht
+      required:
+        - vorstellungId
+        - auslastungProzent
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+        auslastungProzent:
+          type: integer
+          format: int64
+          description: Berechnet wie in VorstellungZumVerkauf
     Altersfreigabe:
       type: string
       enum:

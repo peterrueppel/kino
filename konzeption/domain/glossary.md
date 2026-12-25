@@ -64,7 +64,7 @@
 | Einnahmen | Abrechnung | Erlös aus verkauften Kinokarten je Vorstellung, abzüglich Erstattungen | |
 | Vorstellungsabrechnung | Abrechnung | Laufende Summe verkaufter Kinokarten und Einnahmen einer Vorstellung | Wochenabrechnung |
 | Wochenabrechnung | Abrechnung | Vorstellungen einer Woche mit verkauften Kinokarten und Einnahmen, für die Buchhaltung | Wochenplan |
-| Auslastung | Abrechnung, Kartenverkauf | Anteil verkaufter Plätze an allen Plätzen einer Vorstellung, ohne Reservierungen. Hilft dem Kinomanager bei der Programmplanung und zeigt der Kasse, wie voll eine Vorstellung ist. Gleiche Bedeutung in beiden Kontexten | Besucherzahlen |
+| Auslastung | Abrechnung, Kartenverkauf | Anteil verkaufter Plätze an allen Plätzen einer Vorstellung, ohne Reservierungen. Hilft dem Kinomanager bei der Programmplanung und zeigt der Kasse und den Kinobesuchern, wie voll eine Vorstellung ist. Gleiche Bedeutung in beiden Kontexten | Besucherzahlen |
 
 ## Akteure
 

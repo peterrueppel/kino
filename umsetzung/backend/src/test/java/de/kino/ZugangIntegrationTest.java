@@ -102,6 +102,8 @@ class ZugangIntegrationTest {
     @Test
     void dieKasseIstDemKassenmitarbeiterVorbehalten() throws Exception {
         mvc.perform(get(KASSE)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/kartenverkauf/vorstellungsauslastung-anzeigen?ersterTag=2027-01-07"))
+                .andExpect(status().isOk());
         mvc.perform(get(KASSE).with(Personal.mit(Rolle.KASSENMITARBEITER))).andExpect(status().isOk());
 
         String kauf = """

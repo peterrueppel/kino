@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/kartenverkauf/vorstellungsauslastung-anzeigen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Auslastung der Vorstellungen, die in den sieben Tagen ab dem ersten Tag (Ortszeit des Kinos) beginnen und noch buchbar sind. Begonnene und abgesetzte fehlen; leer, wenn es keine gibt */
+        get: operations["vorstellungsauslastungAnzeigen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/kartenverkauf/vorstellung/{id}/belegungsplan-anzeigen": {
         parameters: {
             query?: never;
@@ -180,6 +197,16 @@ export interface components {
              */
             auslastungProzent: number;
         };
+        /** @description Wie voll eine Vorstellung ist, mehr erfahren Kinobesucher über den Verkauf nicht */
+        Vorstellungsauslastung: {
+            /** Format: uuid */
+            vorstellungId: string;
+            /**
+             * Format: int64
+             * @description Berechnet wie in VorstellungZumVerkauf
+             */
+            auslastungProzent: number;
+        };
         /** @enum {string} */
         Altersfreigabe: "FSK0" | "FSK6" | "FSK12" | "FSK16" | "FSK18";
         Belegungsplan: {
@@ -313,6 +340,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VorstellungZumVerkauf"][];
+                };
+            };
+            400: components["responses"]["UngueltigeEingabe"];
+        };
+    };
+    vorstellungsauslastungAnzeigen: {
+        parameters: {
+            query: {
+                ersterTag: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description list<Vorstellungsauslastung> */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vorstellungsauslastung"][];
                 };
             };
             400: components["responses"]["UngueltigeEingabe"];

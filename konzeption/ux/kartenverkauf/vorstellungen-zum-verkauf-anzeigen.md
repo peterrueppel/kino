@@ -26,6 +26,8 @@ freigegeben: 2026-12-25
 | Altersfreigabe | `altersfreigabe` | Altersfreigabe | „FSK 16“, leer ohne Film |
 | Kartenpreis | `kartenpreis` | Kartenpreis | |
 
+Auf schmalen Bildschirmen steht jede Vorstellung als eigener Block, wie im Wochenplan.
+
 ## Zustände
 | Zustand | Was der Akteur sieht | Was er tun kann |
 |---|---|---|

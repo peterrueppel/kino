@@ -1,21 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
 
-import { formatiereGeld } from '../../../shared/geld';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
 import { tagAusAdresse } from '../../../shared/ui/tag-aus-adresse';
-import { formatiereTagLang, heute, plusTage, tagVon, uhrzeitVon } from '../../../shared/zeit';
+import { Vorstellungstabelle } from '../../../shared/ui/vorstellungstabelle';
+import { formatiereTagLang, heute, plusTage, tagVon } from '../../../shared/zeit';
 import { KinokartenKaufenFacade } from '../../application/kinokarten-kaufen.facade';
-import { formatiereAltersfreigabe } from '../../domain/verkauf';
-import { AuslastungBalken } from '../components/auslastung-balken';
 import { KASSE_FEHLER } from '../fehlertexte';
 
 /** Einstieg der Kasse: Vorstellungen eines Tages mit ihrer Auslastung, zuerst die von heute. */
 @Component({
   selector: 'app-kasse-page',
-  imports: [AuslastungBalken, Fehlermeldung, Kopfzeile, MatButton, RouterLink],
+  imports: [Fehlermeldung, Kopfzeile, MatButton, Vorstellungstabelle],
   providers: [KinokartenKaufenFacade],
   template: `
     <app-kopfzeile />
@@ -47,53 +44,12 @@ import { KASSE_FEHLER } from '../fehlertexte';
         (erneut)="laden()"
       />
       @if (vorstellungen().length > 0) {
-        <div class="tabelle">
-          <table [attr.aria-label]="tagLang(adresse.tag())">
-            <thead>
-              <tr>
-                <th scope="col">Vorstellung</th>
-                <th scope="col">Beginn</th>
-                <th scope="col">Kinokarten</th>
-                <th scope="col">Auslastung</th>
-                <th scope="col">Saal</th>
-                <th scope="col">Altersfreigabe</th>
-                <th scope="col" class="zahl">Kartenpreis</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (v of vorstellungen(); track v.vorstellungId) {
-                <tr [class.begonnen]="!v.buchbar">
-                  <th scope="row">{{ v.titel }}</th>
-                  <td>{{ uhrzeit(v.beginn) }}</td>
-                  <td>
-                    @if (!v.buchbar) {
-                      Hat begonnen
-                    } @else if (v.auslastungProzent === 100) {
-                      Ausgebucht
-                    } @else {
-                      <a
-                        matButton="outlined"
-                        [routerLink]="['/kartenverkauf/kasse/vorstellung', v.vorstellungId]"
-                        [attr.aria-label]="
-                          'Kinokarten für ' +
-                          v.titel +
-                          ' um ' +
-                          uhrzeit(v.beginn) +
-                          ' Uhr verkaufen'
-                        "
-                        >Verkaufen</a
-                      >
-                    }
-                  </td>
-                  <td><app-auslastung-balken [prozent]="v.auslastungProzent" /></td>
-                  <td>{{ v.saalName }}</td>
-                  <td>{{ v.altersfreigabe ? altersfreigabe(v.altersfreigabe) : '' }}</td>
-                  <td class="zahl">{{ geld(v.kartenpreis) }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <app-vorstellungstabelle
+          [beschriftung]="tagLang(adresse.tag())"
+          [vorstellungen]="vorstellungen()"
+          aktion="Verkaufen"
+          ziel="/kartenverkauf/kasse/vorstellung"
+        />
       } @else if (!facade.vorstellungen.laedt() && !facade.vorstellungen.fehler()) {
         <p class="leer">
           An diesem Tag gibt es keine Vorstellungen, für die Kinokarten verkauft werden.
@@ -124,9 +80,6 @@ export class KassePage {
 
   protected readonly texte = KASSE_FEHLER;
   protected readonly tagLang = formatiereTagLang;
-  protected readonly uhrzeit = uhrzeitVon;
-  protected readonly geld = formatiereGeld;
-  protected readonly altersfreigabe = formatiereAltersfreigabe;
 
   protected readonly istHeute = computed(() => this.adresse.tag() === heute());
   /** Beim Blättern verschwinden die Vorstellungen des vorigen Tages sofort. */

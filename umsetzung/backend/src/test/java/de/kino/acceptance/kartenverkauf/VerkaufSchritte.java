@@ -22,6 +22,8 @@ import de.kino.kartenverkauf.application.port.in.VorstellungSchliessenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungUebernehmenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungZumVerkauf;
 import de.kino.kartenverkauf.application.port.in.VorstellungenZumVerkaufAnzeigenQuery;
+import de.kino.kartenverkauf.application.port.in.Vorstellungsauslastung;
+import de.kino.kartenverkauf.application.port.in.VorstellungsauslastungAnzeigenQuery;
 import de.kino.kartenverkauf.domain.model.Altersfreigabe;
 import de.kino.kartenverkauf.domain.model.Auftragsnummer;
 import de.kino.kartenverkauf.domain.model.Bestuhlung;
@@ -57,6 +59,7 @@ public class VerkaufSchritte {
     private VorstellungId vorstellung;
     private Belegungsplan plan;
     private List<VorstellungZumVerkauf> anDerKasse;
+    private List<Vorstellungsauslastung> auslastung;
     private List<Sitzplatz> ausgewaehlt;
     private List<Sitzplatz> vorschlag;
     private ReservierungAnsicht reservierung;
@@ -166,6 +169,27 @@ public class VerkaufSchritte {
     @Dann("ist {string} an der Kasse ausgebucht")
     public void istAusgebucht(String titel) {
         assertThat(anDerKasse(titel).auslastungProzent()).isEqualTo(100);
+    }
+
+    @Wenn("der Kinobesucher die Auslastung der Kinowoche ab {string} ansieht")
+    public void siehtAuslastungAn(String ab) {
+        auslastung = welt.kinokartenKaufen.vorstellungsauslastungAnzeigen(new VorstellungsauslastungAnzeigenQuery(tag(ab)));
+    }
+
+    @Dann("sieht der Kinobesucher {string} mit {int} Prozent Auslastung")
+    public void siehtAuslastung(String titel, int prozent) {
+        assertThat(welt.vorstellungen.finde(vorstellung).orElseThrow().titel()).isEqualTo(titel);
+        assertThat(auslastung).containsExactly(new Vorstellungsauslastung(vorstellung, prozent));
+    }
+
+    @Dann("sieht der Kinobesucher {string} als ausgebucht")
+    public void siehtAusgebucht(String titel) {
+        siehtAuslastung(titel, 100);
+    }
+
+    @Dann("sieht der Kinobesucher keine Auslastung")
+    public void siehtKeineAuslastung() {
+        assertThat(auslastung).isEmpty();
     }
 
     @Wenn("der Kinobesucher den Belegungsplan ansieht")

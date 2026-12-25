@@ -85,6 +85,12 @@ When(
     await new KasseSeite(page).oeffnen(isoTag(tag));
   },
 );
+When(
+  'der Kinobesucher die Auslastung der Kinowoche ab {string} ansieht',
+  async ({ page }, ab: string) => {
+    await page.goto(`/programm/wochenplan?tag=${isoTag(ab)}`);
+  },
+);
 When('der Kinobesucher den Belegungsplan ansieht', async ({ page, kino }) => {
   await new KaufSeite(page).oeffnen(kino.vorstellungId);
 });
@@ -167,6 +173,24 @@ Then('ist {string} an der Kasse ausgebucht', async ({ page }, titel: string) => 
   const seite = new KasseSeite(page);
   await expect(seite.vorstellung(titel).getByText('Ausgebucht')).toBeVisible();
   await expect(seite.verkaufen(titel)).toHaveCount(0);
+});
+Then(
+  'sieht der Kinobesucher {string} mit {int} Prozent Auslastung',
+  async ({ page }, titel: string, prozent: number) => {
+    const vorstellung = page.getByRole('row').filter({ hasText: titel });
+    await expect(vorstellung.getByText(`${prozent} %`, { exact: true })).toBeVisible();
+    await expect(vorstellung.getByRole('link', { name: /kaufen$/ })).toBeVisible();
+  },
+);
+Then('sieht der Kinobesucher {string} als ausgebucht', async ({ page }, titel: string) => {
+  const vorstellung = page.getByRole('row').filter({ hasText: titel });
+  await expect(vorstellung.getByText('100 %', { exact: true })).toBeVisible();
+  await expect(vorstellung.getByText('Ausgebucht')).toBeVisible();
+  await expect(vorstellung.getByRole('link')).toHaveCount(0);
+});
+Then('sieht der Kinobesucher keine Auslastung', async ({ page }) => {
+  await expect(page.locator('.leer')).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
 });
 Then(
   'zeigt der Belegungsplan die Sitzplätze {string} als {string}',

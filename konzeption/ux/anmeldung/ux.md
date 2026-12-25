@@ -32,7 +32,7 @@ Jede Rolle sieht in der Hauptnavigation nur ihre Seiten. ● = Einstieg nach der
 
 - Das Backend prüft dieselben Regeln bei jeder Operation, nicht nur die Oberfläche.
 - Verkauf, Barzahlung und Rückgabe mit dem Vertriebsweg KASSE sind nur Kassenmitarbeitern erlaubt.
-- Die Auslastung je Vorstellung in der Übersicht der Kasse ist nicht mehr öffentlich abrufbar.
+- Die Übersicht der Kasse ist nicht öffentlich abrufbar. Öffentlich ist nur die Auslastung kommender Vorstellungen in Prozent, sie steht im Wochenplan.
 
 ## Seiten
 | Seite | Zweck | Erreichbar über |

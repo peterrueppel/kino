@@ -58,6 +58,7 @@ Alle Texte stehen in `umsetzung/frontend/src/app/kartenverkauf/ui/fehlertexte.ts
 |---|---|---|---|
 | 2026-12-25 | Die Kasse zeigt einen Tag, zuerst heute, und blättert tageweise, auch zurück | ganze Kinowoche, kein Blättern in die Vergangenheit | vom Menschen vorgegeben |
 | 2026-12-25 | Auslastung als Balken mit Prozentzahl in vier festen Farben | fließender Farbübergang | Vorschlag Claude, vom Menschen gewählt. Die Grenzen bei 75 % und „ausgebucht“ sind deutlich zu sehen |
+| 2026-12-25 | Die Kasse zeigt dieselbe Tabelle wie der Wochenplan, auf schmalen Bildschirmen also Blöcke | eigene Tabelle, seitlich verschieben | gemeinsame Tabelle vom Menschen vorgegeben, auf dem Desktop bleibt alles gleich |
 | 2026-12-25 | Online verschwindet „Zurückgeben“ nach der Frist, an der Kasse nicht | überall anbieten und ablehnen | Vorschlag Claude: Die Ablehnung kam erst nach der Bestätigung |
 | 2026-12-25 | Der Platzvorschlag rückt ins Bild, die Plätze stehen mit Namen neben dem Knopf | Plätze verkleinern | Vorschlag Claude: Auf dem Handy ist nur ein Teil der Reihe zu sehen, kleinere Plätze wären kaum zu treffen |
 

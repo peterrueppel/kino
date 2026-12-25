@@ -14,6 +14,8 @@ import de.kino.kartenverkauf.application.port.in.ReservierungAnsicht;
 import de.kino.kartenverkauf.application.port.in.SitzplaetzeReservierenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungZumVerkauf;
 import de.kino.kartenverkauf.application.port.in.VorstellungenZumVerkaufAnzeigenQuery;
+import de.kino.kartenverkauf.application.port.in.Vorstellungsauslastung;
+import de.kino.kartenverkauf.application.port.in.VorstellungsauslastungAnzeigenQuery;
 import de.kino.kartenverkauf.application.port.out.Bezahlsystem;
 import de.kino.kartenverkauf.application.port.out.Kinobesucherbenachrichtigung;
 import de.kino.kartenverkauf.application.port.out.VerkaufsEreignisse;
@@ -42,6 +44,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class KinokartenKaufenService implements KinokartenKaufen {
 
+    private static final int TAGE_EINER_KINOWOCHE = 7;
+
     private final VorstellungRepository vorstellungen;
     private final Bezahlsystem bezahlsystem;
     private final Kinobesucherbenachrichtigung benachrichtigung;
@@ -69,6 +73,19 @@ public class KinokartenKaufenService implements KinokartenKaufen {
                         .thenComparing(v -> v.id().value()))
                 .map(v -> new VorstellungZumVerkauf(v.id(), v.titel(), v.beginn(), v.saalName(), v.altersfreigabe(),
                         v.kartenpreis(), v.istBuchbar(jetzt), v.auslastungProzent()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Vorstellungsauslastung> vorstellungsauslastungAnzeigen(VorstellungsauslastungAnzeigenQuery query) {
+        Instant jetzt = uhr.instant();
+        return query.ersterTag().datesUntil(query.ersterTag().plusDays(TAGE_EINER_KINOWOCHE))
+                .flatMap(tag -> vorstellungen.findeAmTag(tag).stream())
+                .map(vorstellungen::finde)
+                .flatMap(Optional::stream)
+                .filter(v -> v.istBuchbar(jetzt))
+                .map(v -> new Vorstellungsauslastung(v.id(), v.auslastungProzent()))
                 .toList();
     }
 

@@ -14,6 +14,7 @@ classDiagram
         class P1["KinokartenKaufen"] {
             <<Driving Port>>
             VorstellungenZumVerkaufAnzeigen() list~VorstellungZumVerkauf~
+            VorstellungsauslastungAnzeigen() list~Vorstellungsauslastung~
             BelegungsplanAnzeigen() Belegungsplan
             PlaetzeVorschlagen() list~Sitzplatz~
             SitzplaetzeReservieren() ReservierungAnsicht
@@ -197,6 +198,7 @@ Ausgefüllte Raute: Bestandteil. Gestrichelter Pfeil: nutzt oder verweist über 
 | Port | Akteur | Operation | Art | Parameter | Ergebnis | Fehler | ausgelöst durch |
 |---|---|---|---|---|---|---|---|
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `VorstellungenZumVerkaufAnzeigen` | Query | `tag: date` | `list<VorstellungZumVerkauf>` |  |  |
+| `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `VorstellungsauslastungAnzeigen` | Query | `ersterTag: date` | `list<Vorstellungsauslastung>` |  |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `BelegungsplanAnzeigen` | Query | `vorstellungId: VorstellungId` | `Belegungsplan` | `VorstellungUnbekannt` |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `PlaetzeVorschlagen` | Query | `vorstellungId: VorstellungId`, `anzahl: integer` | `list<Sitzplatz>` | `VorstellungUnbekannt` |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `SitzplaetzeReservieren` | Command | `sitzplaetze: list<Sitzplatz>` | `ReservierungAnsicht` | `SitzplatzBereitsVergeben`, `SitzplatzUnbekannt`, `UngueltigeAnzahlSitzplaetze`, `VorstellungNichtBuchbar` |  |
