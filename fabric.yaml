@@ -22,7 +22,7 @@ stack:
     path: umsetzung/frontend
     options:
       angular: latest
-      ui: none
+      ui: angular-material
       locale: de
   systemtest:
     binding: playwright

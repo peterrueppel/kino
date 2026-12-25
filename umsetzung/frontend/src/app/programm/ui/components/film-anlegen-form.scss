@@ -1,8 +1,11 @@
 dialog {
-  width: min(32rem, 94vw);
-  padding: 1.25rem;
-  border: 1px solid #555;
-  border-radius: 8px;
+  width: min(35rem, 94vw);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--mat-sys-corner-extra-large);
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface-container-high);
+  box-shadow: var(--mat-sys-level3);
 
   &::backdrop {
     background: rgb(0 0 0 / 40%);
@@ -10,88 +13,53 @@ dialog {
 }
 
 h2 {
-  margin-top: 0;
+  margin: 0 0 1.25rem;
+  font: var(--mat-sys-headline-small);
 }
 
-label,
-legend {
-  display: block;
-  margin: 0.875rem 0 0.25rem;
-  padding: 0;
-  font-weight: 600;
-}
-
-input[type='text'],
-input[type='number'] {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.5rem;
-  border: 1px solid #555;
-  border-radius: 4px;
-}
-
-input[type='number'] {
-  width: 8em;
-}
-
-fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.auswahl {
+mat-form-field {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 
-  label {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    min-width: 5rem;
-    min-height: 44px;
-    margin: 0;
-    padding: 0 0.625rem;
-    border: 1px solid #555;
-    border-radius: 4px;
-    font-weight: 400;
+  &.laufzeit {
+    margin-top: 1.25rem;
   }
-
-  &.ungueltig label {
-    border: 2px solid #a40000;
-  }
-}
-
-input[aria-invalid='true'] {
-  border: 2px solid #a40000 !important;
 }
 
 .hilfe {
-  margin: 0.25rem 0 0;
-  color: #444;
+  margin: 0.25rem 1rem 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.gruppe {
+  margin: 1.25rem 0 0.25rem;
+  font: var(--mat-sys-title-small);
+}
+
+mat-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+
+  &.ungueltig {
+    border-radius: var(--mat-sys-corner-small);
+    outline: 2px solid var(--mat-sys-error);
+  }
 }
 
 .fehler {
-  margin: 0.25rem 0 0;
-  color: #a40000;
-  font-weight: 600;
+  margin: 0.5rem 1rem 0;
+  color: var(--mat-sys-error);
+  font: var(--mat-sys-body-small);
 }
 
 .stoerung {
-  padding: 0 0.75rem 0.75rem;
-  border-left: 6px solid #a40000;
-  background: #fdeeee;
-  overflow: hidden;
-
-  p {
-    margin: 0.75rem 0;
-  }
+  margin-bottom: 1.25rem;
 }
 
 .aktionen {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
 }

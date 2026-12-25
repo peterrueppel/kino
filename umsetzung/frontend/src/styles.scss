@@ -1,3 +1,17 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: 'Roboto Variable',
+      density: 0,
+    )
+  );
+}
+
 *,
 *::before,
 *::after {
@@ -6,41 +20,40 @@
 
 body {
   margin: 0;
-  font:
-    1rem/1.45 system-ui,
-    sans-serif;
-  color: #1a1a1a;
-  background: #fff;
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface);
+  font: var(--mat-sys-body-large);
 }
 
-button,
-input {
-  font: inherit;
+/* Eingebettete Symbole füllen ihr mat-icon aus. */
+mat-icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentcolor;
 }
 
-button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 1.125rem;
-  border: 1px solid #1a1a1a;
-  border-radius: 4px;
-  color: #1a1a1a;
-  background: #fff;
-  cursor: pointer;
+/* Technischer Fehler mit „Erneut versuchen“, auf der Seite und im Dialog. */
+.stoerung {
+  padding: 1rem;
+  border-radius: var(--mat-sys-corner-medium);
+  color: var(--mat-sys-on-error-container);
+  background: var(--mat-sys-error-container);
+
+  > p {
+    margin: 0 0 0.75rem;
+  }
+
+  > button {
+    --mat-button-outlined-label-text-color: currentcolor;
+    --mat-button-outlined-outline-color: currentcolor;
+  }
 }
 
-button.haupt {
-  color: #fff;
-  background: #1a1a1a;
-}
-
-button:disabled {
-  color: #333;
-  background: #ddd;
-  cursor: default;
-}
-
-:focus-visible {
-  outline: 3px solid #0057b8;
+/* Deutlicher als die Fokusanzeige von Material. Eingabefelder haben ihre eigene. */
+a:focus-visible,
+button:focus-visible,
+h1:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
   outline-offset: 2px;
 }

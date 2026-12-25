@@ -14,6 +14,11 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
+import { ErrorStateMatcher } from '@angular/material/core';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 
 import { FilmAnlegenFehler } from '../../application/wochenplan-erstellen.facade';
 import { FilmAnlegen } from '../../application/wochenplan-erstellen.port';
@@ -37,7 +42,16 @@ interface Eingabefehler {
 /** Dialog „Neuer Film“ für die Operation FilmAnlegen. */
 @Component({
   selector: 'app-film-anlegen-form',
-  imports: [ReactiveFormsModule],
+  imports: [
+    MatButton,
+    MatError,
+    MatFormField,
+    MatInput,
+    MatLabel,
+    MatRadioButton,
+    MatRadioGroup,
+    ReactiveFormsModule,
+  ],
   templateUrl: './film-anlegen-form.html',
   styleUrl: './film-anlegen-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,9 +69,16 @@ export class FilmAnlegenForm {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly titelFeld = viewChild.required<ElementRef<HTMLInputElement>>('titelFeld');
   private readonly laufzeitFeld = viewChild.required<ElementRef<HTMLInputElement>>('laufzeitFeld');
-  private readonly ersteAuswahl =
-    viewChild.required<ElementRef<HTMLFieldSetElement>>('altersfreigabeAuswahl');
-  private readonly erneutKnopf = viewChild<ElementRef<HTMLButtonElement>>('erneutKnopf');
+  private readonly altersfreigabeAuswahl = viewChild.required<
+    MatRadioGroup,
+    ElementRef<HTMLElement>
+  >('altersfreigabeAuswahl', { read: ElementRef });
+  private readonly erneutKnopf = viewChild<MatButton, ElementRef<HTMLButtonElement>>(
+    'erneutKnopf',
+    {
+      read: ElementRef,
+    },
+  );
 
   protected readonly altersfreigaben = ALTERSFREIGABEN;
   protected readonly texte = FEHLERTEXTE;
@@ -84,6 +105,12 @@ export class FilmAnlegenForm {
       (this.fehler() === 'UngueltigeLaufzeit' ? FEHLERTEXTE.UngueltigeLaufzeit : undefined),
   );
   protected readonly altersfreigabeFehler = computed(() => this.eingabefehler().altersfreigabe);
+
+  /** Felder gelten nach den eigenen Prüfungen beim Absenden als fehlerhaft, nicht schon beim Verlassen. */
+  protected readonly titelStatus: ErrorStateMatcher = { isErrorState: () => !!this.titelFehler() };
+  protected readonly laufzeitStatus: ErrorStateMatcher = {
+    isErrorState: () => !!this.laufzeitFehler(),
+  };
 
   private readonly laufzeitEingabe = toSignal(this.form.controls.laufzeit.valueChanges);
 
@@ -141,7 +168,7 @@ export class FilmAnlegenForm {
     } else if (fehler.laufzeit) {
       this.fokussiere(() => this.laufzeitFeld().nativeElement);
     } else if (fehler.altersfreigabe) {
-      this.fokussiere(() => this.ersteAuswahl().nativeElement.querySelector('input'));
+      this.fokussiere(() => this.altersfreigabeAuswahl().nativeElement.querySelector('input'));
     } else if (laufzeit !== null && altersfreigabe !== null) {
       this.filmAnlegen.emit({ titel, laufzeit: laufzeitAusMinuten(laufzeit), altersfreigabe });
     }

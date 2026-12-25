@@ -1,5 +1,8 @@
 .breit {
   overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-medium);
+  background: var(--mat-sys-surface-container-lowest);
 }
 
 table {
@@ -9,9 +12,23 @@ table {
 
 th,
 td {
-  padding: 0.5rem;
-  border-bottom: 1px solid #ccc;
+  height: 3.25rem;
+  padding: 0.25rem 1rem;
   text-align: left;
+}
+
+thead th {
+  color: var(--mat-sys-on-surface-variant);
+  background: var(--mat-sys-surface-container);
+  font: var(--mat-sys-title-small);
+}
+
+tbody tr {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+tbody th {
+  font: var(--mat-sys-title-medium);
 }
 
 .zahl {
@@ -19,22 +36,53 @@ td {
   font-variant-numeric: tabular-nums;
 }
 
-.neu > * {
-  background: #e3f4e3;
+.freigabe {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: var(--mat-sys-corner-small);
+  font: var(--mat-sys-label-large);
+  white-space: nowrap;
+}
+
+.neu {
+  color: var(--mat-sys-on-secondary-container);
+  background: var(--mat-sys-secondary-container);
 }
 
 .neu > th {
-  box-shadow: inset 6px 0 #1d6b1d;
+  box-shadow: inset 6px 0 var(--mat-sys-primary);
+}
+
+/* Der Text des Knopfs beginnt auf Höhe der Spaltenüberschrift. */
+.aufklappen {
+  margin-left: -0.75rem;
+}
+
+mat-icon {
+  transition: transform 150ms;
+
+  &.offen {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+tbody .einzelheiten {
+  border-top: 0;
 }
 
 .einzelheiten > td {
-  padding: 0.5rem 1rem 1rem;
-  background: #f6f6f6;
+  padding: 0.25rem 1rem 1rem;
+  background: var(--mat-sys-surface-container-low);
 }
 
 h2 {
   margin: 0.75rem 0 0.25rem;
-  font-size: 1rem;
+  font: var(--mat-sys-title-small);
 }
 
 ul {
@@ -48,14 +96,7 @@ li {
   white-space: pre-line;
 }
 
-button {
-  padding: 0 0.5rem;
-  border: 0;
-  background: none;
-  text-align: left;
-  text-decoration: underline;
-}
-
 .hinweis {
-  color: #444;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
 }

@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 import { FilmAuswahl, FilmId, formatiereAltersfreigabe, formatiereDauer } from '../../domain/film';
 
 /** Tabelle der Filme für die Operation FilmeZurPlanungAnzeigen, in der gelieferten Reihenfolge. */
 @Component({
   selector: 'app-filmliste',
+  imports: [MatButton, MatIcon],
   templateUrl: './filmliste.html',
   styleUrl: './filmliste.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

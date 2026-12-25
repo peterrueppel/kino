@@ -9,64 +9,66 @@
     @if (fehler() === 'technisch') {
       <div class="stoerung" role="alert">
         <p>{{ texte.technisch }}</p>
-        <button #erneutKnopf type="submit">Erneut versuchen</button>
+        <button #erneutKnopf matButton="outlined" type="submit">Erneut versuchen</button>
       </div>
     }
 
-    <label for="titel">Titel</label>
-    <input
-      #titelFeld
-      id="titel"
-      type="text"
-      autocomplete="off"
-      formControlName="titel"
-      [attr.aria-invalid]="!!titelFehler()"
-      [attr.aria-describedby]="titelFehler() ? 'titel-fehler' : null"
-    />
-    @if (titelFehler(); as text) {
-      <p class="fehler" id="titel-fehler">{{ text }}</p>
-    }
+    <mat-form-field class="titel">
+      <mat-label>Titel</mat-label>
+      <input
+        #titelFeld
+        matInput
+        id="titel"
+        type="text"
+        autocomplete="off"
+        formControlName="titel"
+        [errorStateMatcher]="titelStatus"
+      />
+      @if (titelFehler(); as text) {
+        <mat-error id="titel-fehler">{{ text }}</mat-error>
+      }
+    </mat-form-field>
 
-    <label for="laufzeit">Laufzeit in Minuten</label>
-    <input
-      #laufzeitFeld
-      id="laufzeit"
-      type="number"
-      inputmode="numeric"
-      formControlName="laufzeit"
-      [attr.aria-invalid]="!!laufzeitFehler()"
-      [attr.aria-describedby]="
-        laufzeitFehler() ? 'laufzeit-hilfe laufzeit-fehler' : 'laufzeit-hilfe'
-      "
-    />
+    <!-- Die Hilfe steht außerhalb des Feldes, damit sie auch neben einem Fehler sichtbar bleibt. -->
+    <mat-form-field class="laufzeit">
+      <mat-label>Laufzeit in Minuten</mat-label>
+      <input
+        #laufzeitFeld
+        matInput
+        id="laufzeit"
+        type="number"
+        inputmode="numeric"
+        formControlName="laufzeit"
+        aria-describedby="laufzeit-hilfe"
+        [errorStateMatcher]="laufzeitStatus"
+      />
+      @if (laufzeitFehler(); as text) {
+        <mat-error id="laufzeit-fehler">{{ text }}</mat-error>
+      }
+    </mat-form-field>
     <p class="hilfe" id="laufzeit-hilfe" aria-live="polite">{{ laufzeitHilfe() }}</p>
-    @if (laufzeitFehler(); as text) {
-      <p class="fehler" id="laufzeit-fehler">{{ text }}</p>
-    }
 
-    <fieldset
+    <p class="gruppe" id="altersfreigabe-beschriftung">Altersfreigabe</p>
+    <mat-radio-group
       #altersfreigabeAuswahl
+      formControlName="altersfreigabe"
+      aria-labelledby="altersfreigabe-beschriftung"
+      [class.ungueltig]="!!altersfreigabeFehler()"
       [attr.aria-describedby]="altersfreigabeFehler() ? 'altersfreigabe-fehler' : null"
     >
-      <legend>Altersfreigabe</legend>
-      <div class="auswahl" [class.ungueltig]="!!altersfreigabeFehler()">
-        @for (stufe of altersfreigaben; track stufe) {
-          <label>
-            <input type="radio" formControlName="altersfreigabe" [value]="stufe" />
-            {{ stufe.replace('FSK', 'FSK ') }}
-          </label>
-        }
-      </div>
-    </fieldset>
+      @for (stufe of altersfreigaben; track stufe) {
+        <mat-radio-button [value]="stufe">{{ stufe.replace('FSK', 'FSK ') }}</mat-radio-button>
+      }
+    </mat-radio-group>
     @if (altersfreigabeFehler(); as text) {
       <p class="fehler" id="altersfreigabe-fehler">{{ text }}</p>
     }
 
     <div class="aktionen">
-      <button type="submit" class="haupt" [disabled]="laedt()">
+      <button matButton="filled" type="submit" [disabled]="laedt()">
         {{ laedt() ? 'Wird angelegt …' : 'Film anlegen' }}
       </button>
-      <button type="button" [disabled]="laedt()" (click)="schliessen()">Abbrechen</button>
+      <button matButton type="button" [disabled]="laedt()" (click)="schliessen()">Abbrechen</button>
     </div>
   </form>
 </dialog>

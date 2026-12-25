@@ -6,6 +6,9 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatProgressBar } from '@angular/material/progress-bar';
 
 import { WochenplanErstellenFacade } from '../../application/wochenplan-erstellen.facade';
 import { FilmAnlegen } from '../../application/wochenplan-erstellen.port';
@@ -16,14 +19,17 @@ import { FEHLERTEXTE } from '../fehlertexte';
 
 @Component({
   selector: 'app-filme-page',
-  imports: [FilmAnlegenForm, Filmliste, Hauptnavigation],
+  imports: [FilmAnlegenForm, Filmliste, Hauptnavigation, MatButton, MatIcon, MatProgressBar],
   providers: [WochenplanErstellenFacade],
   template: `
     <app-hauptnavigation />
     <main>
       <div class="kopf">
         <h1 #ueberschrift tabindex="-1">Filme</h1>
-        <button #neuerFilm type="button" class="haupt" (click)="neuenFilmBeginnen()">
+        <button #neuerFilm matButton="filled" type="button" (click)="neuenFilmBeginnen()">
+          <mat-icon>
+            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" /></svg>
+          </mat-icon>
           Neuer Film
         </button>
       </div>
@@ -37,19 +43,22 @@ import { FEHLERTEXTE } from '../fehlertexte';
       <div aria-live="polite">
         @if (facade.filmeLaden()) {
           <p>Filme werden geladen …</p>
+          <mat-progress-bar mode="indeterminate" aria-hidden="true" />
         }
       </div>
       @if (facade.filmeLadenGescheitert()) {
         <div class="stoerung" role="alert">
           <p>{{ texte.filmeLadenGescheitert }}</p>
-          <button type="button" (click)="erneutLaden()">Erneut versuchen</button>
+          <button matButton="outlined" type="button" (click)="erneutLaden()">
+            Erneut versuchen
+          </button>
         </div>
       }
       @if (facade.filme(); as filme) {
         @if (filme.length > 0) {
           <app-filmliste [filme]="filme" [angelegterFilm]="facade.angelegterFilm()" />
         } @else if (!facade.filmeLaden()) {
-          <p>Noch keine Filme angelegt. Mit „Neuer Film“ legst du den ersten an.</p>
+          <p class="leer">Noch keine Filme angelegt. Mit „Neuer Film“ legst du den ersten an.</p>
         }
       }
       <app-film-anlegen-form
@@ -63,7 +72,7 @@ import { FEHLERTEXTE } from '../fehlertexte';
   `,
   styles: `
     main {
-      padding: 1rem;
+      padding: 1.5rem;
     }
     .kopf {
       display: flex;
@@ -71,19 +80,28 @@ import { FEHLERTEXTE } from '../fehlertexte';
       gap: 0.5rem;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      margin: 0;
+      font: var(--mat-sys-headline-medium);
+    }
+    mat-progress-bar {
+      margin-bottom: 1rem;
     }
     .meldung {
-      padding: 0.75rem;
-      border-left: 6px solid #1d6b1d;
-      background: #eef8ee;
+      margin: 0 0 1rem;
+      padding: 1rem;
+      border-radius: var(--mat-sys-corner-medium);
+      color: var(--mat-sys-on-primary-container);
+      background: var(--mat-sys-primary-container);
     }
-    .stoerung {
-      padding: 0.75rem;
-      border-left: 6px solid #a40000;
-      background: #fdeeee;
-    }
-    .stoerung p {
-      margin: 0 0 0.75rem;
+    .leer {
+      padding: 3rem 1.5rem;
+      border: 1px dashed var(--mat-sys-outline);
+      border-radius: var(--mat-sys-corner-medium);
+      color: var(--mat-sys-on-surface-variant);
+      text-align: center;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -93,7 +111,10 @@ export class FilmePage {
   protected readonly texte = FEHLERTEXTE;
 
   private readonly form = viewChild.required(FilmAnlegenForm);
-  private readonly neuerFilm = viewChild.required<ElementRef<HTMLButtonElement>>('neuerFilm');
+  private readonly neuerFilm = viewChild.required<MatButton, ElementRef<HTMLButtonElement>>(
+    'neuerFilm',
+    { read: ElementRef },
+  );
   private readonly ueberschrift = viewChild.required<ElementRef<HTMLElement>>('ueberschrift');
 
   constructor() {

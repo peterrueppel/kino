@@ -14,18 +14,26 @@
         <tr [class.neu]="film.filmId === angelegterFilm()">
           <th scope="row">{{ film.titel }}</th>
           <td class="zahl">{{ dauer(film.laufzeit) }}</td>
-          <td>{{ altersfreigabe(film.altersfreigabe) }}</td>
+          <td>
+            <span class="freigabe">{{ altersfreigabe(film.altersfreigabe) }}</span>
+          </td>
           <td class="zahl">{{ dauer(film.dauerAlsFilmvorstellung) }}</td>
           <td>
             @if (anzahl(film); as text) {
               <button
+                matButton
+                class="aufklappen"
                 type="button"
                 [attr.aria-expanded]="aufgeklappt().has(film.filmId)"
                 [attr.aria-controls]="'einzelheiten-' + film.filmId"
                 [attr.aria-label]="text + ' zu ' + film.titel"
                 (click)="umschalten(film.filmId)"
               >
-                <span aria-hidden="true">{{ aufgeklappt().has(film.filmId) ? '▾' : '▸' }}</span>
+                <mat-icon [class.offen]="aufgeklappt().has(film.filmId)">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M10 6 8.6 7.4l4.6 4.6-4.6 4.6L10 18l6-6z" />
+                  </svg>
+                </mat-icon>
                 {{ text }}
               </button>
             } @else {

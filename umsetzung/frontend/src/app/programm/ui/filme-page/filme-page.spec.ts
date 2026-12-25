@@ -54,8 +54,8 @@ describe('Seite Filme: FilmAnlegen', () => {
       feld.dispatchEvent(new Event('input'));
     }
     if (fsk) {
-      Array.from(seite.querySelectorAll('fieldset label'))
-        .find((l) => l.textContent?.trim() === fsk)
+      Array.from(seite.querySelectorAll('mat-radio-button'))
+        .find((r) => r.textContent?.trim() === fsk)
         ?.querySelector('input')
         ?.click();
     }
@@ -190,7 +190,7 @@ describe('Seite Filme: FilmAnlegen', () => {
     await gibEin('Pulp Fiction', '154');
     await klicke('Film anlegen');
 
-    erwarteFehler('fieldset', 'altersfreigabe-fehler', 'Wähle eine Altersfreigabe.');
+    erwarteFehler('mat-radio-group', 'altersfreigabe-fehler', 'Wähle eine Altersfreigabe.');
     expect(document.activeElement).toBe(element('input[type=radio]'));
     expect(port.filmAnlegen).not.toHaveBeenCalled();
   });

@@ -159,8 +159,8 @@ describe('Seite Filme: FilmeZurPlanungAnzeigen', () => {
     ]);
     expect(zeilen().map(zellen)).toEqual([
       ['Casablanca', '154 Min.', 'FSK 16', '164 Min.', 'keine'],
-      ['Paddington', '95 Min.', 'FSK 0', '107 Min. 15 Sek.', '▸ 2 Werbespots'],
-      ['Pulp Fiction', '154 Min.', 'FSK 16', '180 Min.', '▸ 2 Verleihvorgaben, 1 Werbespot'],
+      ['Paddington', '95 Min.', 'FSK 0', '107 Min. 15 Sek.', '2 Werbespots'],
+      ['Pulp Fiction', '154 Min.', 'FSK 16', '180 Min.', '2 Verleihvorgaben, 1 Werbespot'],
     ]);
     expect(zeilen()[0].querySelector('button')).toBeNull();
     expect(hervorgehoben()).toEqual([]);
