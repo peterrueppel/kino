@@ -28,4 +28,4 @@ Das Binding sieht `@TransactionalEventListener` mit `REQUIRES_NEW` vor. Hier mel
 - Schreibende Aufrufe, die Events auslösen, werden beim Commit kurz nacheinander abgearbeitet. Für ein Kino ist das unerheblich.
 - Bezahlsystem und E-Mail-Versand liegen außerhalb der Datenbank. Eine Erstattung kann bei einer Wiederholung doppelt ausgelöst werden. Mit einem echten Bezahlsystem braucht sie eine eindeutige Vorgangsnummer (Annahmen T5, F5).
 - Gescheiterte Events muss der Betrieb im Log oder in `outbox_zustellung` erkennen, eine Oberfläche dafür gibt es nicht. Vor dem erneuten Zustellen (`stand = 'OFFEN'`, `versuche = 0`) ist zu prüfen, ob spätere Events desselben Empfängers schon verarbeitet sind.
-- Vor einem Neustart schützt die Outbox erst mit einer dauerhaften Datenbank. Lokal liegt H2 im Speicher.
+- Vor einem Neustart schützt die Outbox, weil die Datenbank in einer Datei liegt (ADR 0003).

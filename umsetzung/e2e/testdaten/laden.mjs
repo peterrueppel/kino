@@ -76,7 +76,7 @@ async function pruefeLeer() {
     hole('/api/saalverwaltung/saele-anzeigen'),
   ]);
   if (filme.length > 0 || saele.length > 0) {
-    throw new Error('Das Backend enthält schon Daten. Starte es neu, dann ist die Datenbank leer.');
+    throw new Error('Das Backend enthält schon Daten. Zum Neuanfang beenden, umsetzung/backend/daten/ löschen und neu starten.');
   }
 }
 

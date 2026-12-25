@@ -1,5 +1,8 @@
 # Nur für die Systemtests. Die Passwörter sind öffentlich bekannt.
 kino:
+  datenbank:
+    # Die Tests leeren die Datenbank vor jedem Szenario, sie dürfen nie eine Datei treffen
+    ort: mem:kino;DB_CLOSE_DELAY=-1
   anmeldung:
     benutzer:
       - { name: kinomanager, passwort: "{noop}kino-test", rollen: [KINOMANAGER] }

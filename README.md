@@ -23,11 +23,21 @@ cd umsetzung/frontend && npm start                  # http://localhost:4200
 cd umsetzung/e2e && npm run testdaten               # füllt das leere Backend
 ```
 
-Der Testdatenstand steht in `umsetzung/e2e/testdaten/programm.mjs`: 12 Filme aus den Kinos im Dezember 2026 mit Filmplakat, 4 Säle und das Programm der aktuellen und der beiden folgenden Kinowochen (die dritte als Entwurf), dazu verkaufte Kinokarten. Die Datenbank liegt im Speicher: Ein Neustart des Backends leert sie, danach die Testdaten neu laden.
+Der Testdatenstand steht in `umsetzung/e2e/testdaten/programm.mjs`: 12 Filme aus den Kinos im Dezember 2026 mit Filmplakat, 4 Säle und das Programm der aktuellen und der beiden folgenden Kinowochen (die dritte als Entwurf), dazu verkaufte Kinokarten. Geladen wird nur in eine leere Datenbank.
 
 - Kinobesucher: <http://localhost:4200>, ohne Anmeldung
 - Personal: <http://localhost:4200/anmelden> als `kinomanager`, `kinoadmin`, `kasse` oder `einlass`, Passwort jeweils `kino-test`. Diese Benutzer gibt es nur im Profil `lokal`, das `spring-boot:run` einstellt
 - Die Filmplakate lädt der Browser von kino.de, filmstarts.de und themoviedb.org, dafür braucht er Internet. Sie sind urheberrechtlich geschützt und nur für lokale Tests verlinkt.
+
+## Datenbank
+
+Das Backend speichert in einer Datei, `umsetzung/backend/daten/kino.mv.db`. Sie entsteht beim ersten Start und übersteht jeden Neustart. Einen eigenen Datenbankserver gibt es nicht (`konzeption/docs/decisions/0003-datenbank-in-einer-datei.md`).
+
+- **Neu anfangen:** Backend beenden, den Ordner `umsetzung/backend/daten/` löschen, Backend starten, Testdaten laden
+- **Sichern:** Backend beenden und die Datei kopieren
+- **Anderer Ort:** `kino.datenbank.ort`, z. B. `file:/var/lib/kino/kino`
+
+Die Datei enthält E-Mail-Adressen und Kartennummern und wird nicht versioniert. Tests nutzen eine eigene Datenbank im Speicher.
 
 ## Einlass auf dem Handy erproben
 

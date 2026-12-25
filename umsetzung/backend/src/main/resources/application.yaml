@@ -2,14 +2,20 @@ spring:
   application:
     name: kino
   datasource:
-    url: jdbc:h2:mem:kino;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    # Jeder Commit wird sofort geschrieben (WRITE_DELAY). Beim Beenden schließt Spring die Datenbank, nicht H2 selbst
+    url: jdbc:h2:${kino.datenbank.ort};LOCK_TIMEOUT=10000;WRITE_DELAY=0;DB_CLOSE_ON_EXIT=FALSE
     hikari:
       # Ein Aufruf behält seine Verbindung, bis seine Events zugestellt sind. Das Zustellen braucht eine weitere
       maximum-pool-size: 40
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      # Legt fehlende Tabellen und Spalten an und löscht nie etwas (ADR 0003)
+      ddl-auto: update
     open-in-view: false
+  sql:
+    init:
+      # schema.sql auch bei einer Datei ausführen, nicht nur im Speicher
+      mode: always
   jackson:
     # Nicht erforderliche Felder ohne Wert fehlen (umsetzung/contracts/openapi)
     default-property-inclusion: non_null
@@ -31,6 +37,9 @@ server:
       max: 30
 
 kino:
+  datenbank:
+    # Ordner und Dateiname, relativ zum Startverzeichnis. Die Datei enthält E-Mail-Adressen und Kartennummern (ADR 0003)
+    ort: file:./daten/kino
   outbox:
     # Pause nach dem ersten Fehlversuch, sie verdoppelt sich jedes Mal. Mit 8 Versuchen sind das gut 2 Minuten
     wartezeit: 1s

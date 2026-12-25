@@ -16,6 +16,8 @@ Thumbs.db
 
 # Backend (Maven)
 umsetzung/backend/target/
+# Datenbank mit E-Mail-Adressen und Kartennummern
+umsetzung/backend/daten/
 
 # Frontend (Angular)
 umsetzung/frontend/node_modules/

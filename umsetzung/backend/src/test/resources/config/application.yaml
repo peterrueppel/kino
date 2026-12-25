@@ -1,0 +1,4 @@
+# Gilt für alle Tests und geht der Konfiguration der Anwendung vor: nie in die Datei schreiben.
+kino:
+  datenbank:
+    ort: mem:kino;DB_CLOSE_DELAY=-1
