@@ -246,9 +246,13 @@ Then(
   "im Wochenplan ab {string} sind noch {int} Zusatzvorstellungen möglich",
   async ({ page }, ab: string, anzahl: number) => {
     await new WochenplanungSeite(page).oeffnen(ab);
-    await expect(
-      page.getByText(`Noch ${anzahl} Zusatzvorstellungen`),
-    ).toBeVisible();
+    await expect(page.getByText("Freigegeben", { exact: true })).toBeVisible();
+    const hinweis = page.getByText("als Ersatz nach einem Saalumbau möglich.");
+    if (anzahl === 0) await expect(hinweis).toHaveCount(0);
+    else
+      await expect(hinweis).toContainText(
+        `Noch ${anzahl} ${anzahl === 1 ? "Zusatzvorstellung" : "Zusatzvorstellungen"} als`,
+      );
   },
 );
 for (const [schritt, zustand] of [

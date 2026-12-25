@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { formatiereGeld } from '../../../shared/geld';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
-import { formatiereTagLang, uhrzeitVon } from '../../../shared/zeit';
+import { formatiereTagLang, hatBegonnen, uhrzeitVon } from '../../../shared/zeit';
 import { WochenplanAnsehenFacade } from '../../application/wochenplan-ansehen.facade';
 import { formatiereAltersfreigabe } from '../../domain/film';
 import { filmeIm, jeTag } from '../../domain/wochenplan';
@@ -50,36 +50,43 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
         }
         @for (t of tage(); track t.tag) {
           <h2>{{ tagLang(t.tag) }}</h2>
+          <!-- Die Rollen stehen ausdrücklich da, weil die Zeilen auf dem Handy keine Tabelle mehr sind. -->
           <div class="tabelle">
-            <table [attr.aria-label]="tagLang(t.tag)">
-              <thead>
-                <tr>
-                  <th scope="col">Vorstellung</th>
-                  <th scope="col">Beginn</th>
-                  <th scope="col">Kinokarten</th>
-                  <th scope="col">Saal</th>
-                  <th scope="col">Altersfreigabe</th>
-                  <th scope="col" class="zahl">Kartenpreis</th>
+            <table role="table" [attr.aria-label]="tagLang(t.tag)">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Vorstellung</th>
+                  <th role="columnheader" scope="col">Beginn</th>
+                  <th role="columnheader" scope="col">Kinokarten</th>
+                  <th role="columnheader" scope="col">Saal</th>
+                  <th role="columnheader" scope="col">Altersfreigabe</th>
+                  <th role="columnheader" scope="col" class="zahl">Kartenpreis</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 @for (v of t.eintraege; track v.vorstellungId) {
-                  <tr>
-                    <th scope="row">{{ v.titel }}</th>
-                    <td>{{ uhrzeit(v.beginn) }}</td>
-                    <td>
-                      <a
-                        matButton="outlined"
-                        [routerLink]="['/kartenverkauf/vorstellung', v.vorstellungId]"
-                        [attr.aria-label]="
-                          'Kinokarten für ' + v.titel + ' um ' + uhrzeit(v.beginn) + ' Uhr kaufen'
-                        "
-                        >Kaufen</a
-                      >
+                  <tr role="row" [class.begonnen]="hatBegonnen(v.beginn)">
+                    <th role="rowheader" scope="row">{{ v.titel }}</th>
+                    <td role="cell">{{ uhrzeit(v.beginn) }}</td>
+                    <td role="cell">
+                      @if (hatBegonnen(v.beginn)) {
+                        Hat begonnen
+                      } @else {
+                        <a
+                          matButton="outlined"
+                          [routerLink]="['/kartenverkauf/vorstellung', v.vorstellungId]"
+                          [attr.aria-label]="
+                            'Kinokarten für ' + v.titel + ' um ' + uhrzeit(v.beginn) + ' Uhr kaufen'
+                          "
+                          >Kaufen</a
+                        >
+                      }
                     </td>
-                    <td>{{ v.saalName }}</td>
-                    <td>{{ v.altersfreigabe ? altersfreigabe(v.altersfreigabe) : '' }}</td>
-                    <td class="zahl">{{ geld(v.kartenpreis) }}</td>
+                    <td role="cell">{{ v.saalName }}</td>
+                    <td role="cell">
+                      {{ v.altersfreigabe ? altersfreigabe(v.altersfreigabe) : '' }}
+                    </td>
+                    <td role="cell" class="zahl">{{ geld(v.kartenpreis) }}</td>
                   </tr>
                 }
               </tbody>
@@ -91,6 +98,40 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
       }
     </main>
   `,
+  styles: `
+    /* Auf dem Handy je Vorstellung ein Block: oben Titel und Uhrzeit, darunter Kauf und übrige Angaben. */
+    @media (max-width: 40rem) {
+      table,
+      tbody {
+        display: block;
+      }
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        align-items: center;
+        padding: 0.75rem 1rem;
+      }
+      tbody th,
+      tbody td {
+        height: auto;
+        padding: 0;
+      }
+      tbody th {
+        flex: 1 1 calc(100% - 9rem);
+        min-width: 0;
+        overflow-wrap: break-word;
+        hyphens: auto;
+      }
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WochenplanPage {
@@ -100,6 +141,7 @@ export class WochenplanPage {
   protected readonly texte = PLAN_LADEFEHLER;
   protected readonly tagLang = formatiereTagLang;
   protected readonly uhrzeit = uhrzeitVon;
+  protected readonly hatBegonnen = hatBegonnen;
   protected readonly geld = formatiereGeld;
   protected readonly altersfreigabe = formatiereAltersfreigabe;
   protected readonly tage = computed(() => jeTag(this.facade.wochenplan.daten()?.eintraege ?? []));

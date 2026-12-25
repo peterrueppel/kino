@@ -115,9 +115,6 @@ import { KASSE_FEHLER } from '../fehlertexte';
         text-align: center;
       }
     }
-    .begonnen {
-      color: var(--mat-sys-on-surface-variant);
-    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

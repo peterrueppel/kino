@@ -55,10 +55,11 @@
     />
   }
   @if (wochenplan(); as wochenplan) {
-    @if (wochenplan.status === 'FREIGEGEBEN') {
+    @if (wochenplan.offenerErsatz > 0) {
       <p>
-        Noch {{ wochenplan.offenerErsatz }} Zusatzvorstellungen als Ersatz nach einem Saalumbau
-        möglich.
+        Noch {{ wochenplan.offenerErsatz }}
+        {{ wochenplan.offenerErsatz === 1 ? 'Zusatzvorstellung' : 'Zusatzvorstellungen' }} als
+        Ersatz nach einem Saalumbau möglich.
       </p>
     }
     @for (t of tage(); track t.tag) {
@@ -81,11 +82,12 @@
             @for (v of t.eintraege; track v.vorstellungId) {
               <tr
                 [class.abgesetzt]="v.absetzungsgrund"
+                [class.begonnen]="wochenplan.status === 'FREIGEGEBEN' && hatBegonnen(v.beginn)"
                 [class.neu]="v.vorstellungId === hervorgehoben()"
               >
                 <th scope="row">{{ v.titel }}</th>
                 <td>{{ arten[v.art] }}</td>
-                <td>{{ v.saalName }}</td>
+                <td class="einzeilig">{{ v.saalName }}</td>
                 <td class="durchgestrichen">{{ uhrzeit(v.beginn) }}</td>
                 <td class="durchgestrichen">{{ uhrzeit(v.ende) }}</td>
                 <td class="zahl">{{ v.kartenpreis ? geld(v.kartenpreis) : '' }}</td>
@@ -93,7 +95,7 @@
                   {{ v.absetzungsgrund ? absetzungsgrund[v.absetzungsgrund] : 'Geplant'
                   }}{{ v.zusatzvorstellung ? ', Zusatzvorstellung' : '' }}
                 </td>
-                <td>
+                <td class="einzeilig">
                   @if (wochenplan.status === 'ENTWURF') {
                     <button
                       matButton
@@ -104,7 +106,11 @@
                     >
                       Entfernen
                     </button>
-                  } @else if (!v.absetzungsgrund) {
+                  } @else if (v.absetzungsgrund) {
+                    <!-- Den Grund nennt der Zustand. -->
+                  } @else if (hatBegonnen(v.beginn)) {
+                    Hat begonnen
+                  } @else {
                     <button
                       matButton
                       type="button"

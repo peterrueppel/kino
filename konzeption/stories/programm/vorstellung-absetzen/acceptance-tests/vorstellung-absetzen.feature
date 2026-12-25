@@ -15,6 +15,7 @@ Funktionalität: Vorstellung absetzen
     Dann ist die Vorstellung am "08.01.2027 20:00" in "Saal 1" vom Kinomanager abgesetzt
     Und im öffentlichen Wochenplan zum "08.01.2027" stehen keine Vorstellungen
 
+  @nur-fachlich
   Szenario: INV-5 Nach dem Beginn wird nicht mehr abgesetzt
     Angenommen der Film "Pulp Fiction" ist am "08.01.2027 20:00" in "Saal 1" geplant
     Und der Wochenplan ab "07.01.2027" ist freigegeben

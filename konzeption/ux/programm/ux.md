@@ -1,5 +1,6 @@
 ---
-status: entwurf
+status: freigegeben
+freigegeben: 2026-12-25
 ---
 
 # UX Programm
@@ -8,7 +9,7 @@ status: entwurf
 | Akteur | Ziel | Nutzungssituation (Gerät, Häufigkeit, Zeitdruck) |
 |---|---|---|
 | Kinomanager | Filme vorab pflegen, den Wochenplan einer Kinowoche erstellen, freigeben und bei Bedarf ändern | Desktop und Tablet. Filme werden vorab gepflegt, vor der Planung. Häufigkeit und Zeitdruck nicht erhoben |
-| Kinobesucher | Sehen, was in dieser und der kommenden Kinowoche läuft | Annahme: auch auf dem Handy, gelegentlich |
+| Kinobesucher | Sehen, was in dieser und der kommenden Kinowoche läuft | Auch auf dem Handy, gelegentlich |
 
 ## Seiten
 | Seite | Zweck | Operationen | Erreichbar über |
@@ -25,7 +26,7 @@ status: entwurf
 - Kinobesucher sehen den Wochenplan und „Meine Kinokarten“ und blättern zwischen Kinowochen. Von dort führt kein Weg in die Planung.
 
 ## Operationen ohne eigene Spezifikation
-Im Experiment knapp beschrieben, die laufende Oberfläche dient als Entwurf (`konzeption/docs/experiment-annahmen.md`, V3).
+Knapp beschrieben, die laufende Oberfläche dient als Entwurf (`konzeption/docs/experiment-annahmen.md`, V3). Der Dialog „Bearbeiten“ hat je Abschnitt einen eigenen Knopf zum Speichern. Er bleibt danach offen und bestätigt im Abschnitt, Eingaben in den anderen Abschnitten bleiben stehen. „Schließen“ beendet ihn.
 
 | Operation | Auslöser | Ablauf | Ergebnis |
 |---|---|---|---|
@@ -33,15 +34,26 @@ Im Experiment knapp beschrieben, die laufende Oberfläche dient als Entwurf (`ko
 | `VerleihvorgabeErfassen` | derselbe Dialog, Abschnitt „Verleihvorgabe ergänzen“ | Freitext | „Die Verleihvorgabe ist ergänzt.“ |
 | `WerbungZuordnen` | derselbe Dialog, Abschnitt „Werbung“ | Werbespots mit Minuten und Sekunden hinzufügen, ändern, entfernen, zusammen speichern | „Die Werbung ist gespeichert.“ |
 | `FilmplakatZuordnen` | derselbe Dialog, Abschnitt „Filmplakat“ | Adresse des Bildes, leer entfernt es. Hinweis, dass geplante Vorstellungen unverändert bleiben. In der Liste steht das Filmplakat klein vor dem Titel | „Das Filmplakat ist gespeichert.“ |
-| `WochenplanungAnzeigen` | Seite Wochenplanung | Je Tag eine Tabelle, abgesetzte Vorstellungen durchgestrichen mit Grund, Zustand „Entwurf“ oder „Freigegeben“ | |
+| `WochenplanungAnzeigen` | Seite Wochenplanung | Je Tag eine Tabelle, abgesetzte Vorstellungen durchgestrichen mit Grund, Zustand „Entwurf“ oder „Freigegeben“. Sind Zusatzvorstellungen möglich, steht darüber „Noch 1 Zusatzvorstellung als Ersatz nach einem Saalumbau möglich.“ | |
 | `WochenplanAnlegen` | „Wochenplan anlegen“, wenn es keinen gibt | ohne Eingaben, für die angezeigte Kinowoche | „Der Wochenplan ist angelegt.“ |
 | `VorstellungPlanen` | „Vorstellung planen“ im Entwurf | Dialog. Eigener Titel und Dauer erscheinen nur ohne Film, der Kartenpreis nur bei öffentlichen Veranstaltungen | „Die Vorstellung ist geplant.“ |
 | `SaeleZurPlanungAnzeigen` | Wahl des Tages im selben Dialog | Auswahl zeigt „Saal 1 (200 Plätze)“ | |
 | `VorstellungEntfernen` | „Entfernen“ in der Zeile, nur im Entwurf | sofort, ohne Rückfrage | „Die Vorstellung ist entfernt.“ |
 | `WochenplanFreigeben` | „Wochenplan freigeben“ | Rückfrage | „Der Wochenplan ist freigegeben.“ |
-| `VorstellungAbsetzen` | „Absetzen“ in der Zeile, nur nach der Freigabe | Rückfrage nennt Vorstellung und Folgen | „Die Vorstellung ist abgesetzt.“ |
+| `VorstellungAbsetzen` | „Absetzen“ in der Zeile, nur nach der Freigabe und vor dem Beginn. Danach steht dort „Hat begonnen“, die Zeile ist blasser | Rückfrage nennt Vorstellung und Folgen | „Die Vorstellung ist abgesetzt.“ |
 | `ZusatzvorstellungPlanen` | „Zusatzvorstellung planen“, nur solange Ersatz offen ist | derselbe Dialog wie beim Planen. Lassen sich Filme oder Säle nicht laden, steht das im Dialog mit „Erneut versuchen“ | „Die Zusatzvorstellung ist geplant.“ |
-| `WochenplanAnzeigen` | Seite Wochenplan | Je Tag eine Tabelle, „Kaufen“ in der Zeile. Darüber die Filmplakate der Kinowoche, jeder Film einmal, mit Titel und Altersfreigabe. Fehlt das Bild oder lädt es nicht, steht dort eine Fläche mit dem Titel. Die Kasse hat eine eigene Übersicht in *Kartenverkauf* | |
+| `WochenplanAnzeigen` | Seite Wochenplan | Je Tag eine Tabelle, „Kaufen“ in der Zeile. Nach dem Beginn steht dort „Hat begonnen“, die Zeile ist blasser. Auf dem Handy je Vorstellung ein Block statt einer Tabellenzeile: oben Titel und Uhrzeit, darunter „Kaufen“, Saal, Altersfreigabe und Kartenpreis. Darüber die Filmplakate der Kinowoche, jeder Film einmal, mit Titel und Altersfreigabe. Fehlt das Bild oder lädt es nicht, steht dort eine Fläche mit dem Titel. Die Kasse hat eine eigene Übersicht in *Kartenverkauf* | |
+
+Ob eine Vorstellung begonnen hat, zeigt die Seite nach der Uhr des Browsers. Die Regeln prüft das Backend.
+
+### Zustände von Wochenplan und Wochenplanung
+| Zustand | Wochenplan | Wochenplanung |
+|---|---|---|
+| lädt | Wochenplan wird geladen … | ebenso |
+| kein Wochenplan | Für diese Kinowoche gibt es noch keinen Wochenplan. | ebenso, mit „Wochenplan anlegen“ |
+| leer | In dieser Kinowoche gibt es keine öffentlichen Vorstellungen. | Noch keine Vorstellungen geplant. |
+| Laden gescheitert | Der Wochenplan konnte nicht geladen werden. (mit „Erneut versuchen“) | ebenso |
+| Freigeben, Absetzen, Entfernen oder Anlegen technisch gescheitert | | Das hat nicht geklappt. Versuche es noch einmal. |
 
 Die Texte zu allen fachlichen Fehlern stehen in `umsetzung/frontend/src/app/programm/ui/fehlertexte.ts`. Sie erscheinen am betroffenen Feld, sonst über dem Formular oder in der Rückfrage. Fehlen mehrere Angaben, steht an jedem Feld ein eigener Text, das erste fehlerhafte Feld erhält den Fokus.
 
@@ -61,3 +73,6 @@ Die Texte zu allen fachlichen Fehlern stehen in `umsetzung/frontend/src/app/prog
 | 2026-12-24 | Film anlegen als Dialog über der Filmliste | Formular dauerhaft neben der Liste | Liste in voller Breite, Anlegen auch auf dem Tablet sofort erreichbar, Platz für spätere Aktionen am Film |
 | 2026-12-25 | Filmliste als Tabelle mit den Eckdaten in der Zeile, Verleihvorgaben und Werbespots aufklappbar, ohne Suche | alles direkt in der Zeile, Suche und Filter | 10 bis 30 Filme, Wichtiges auf einen Blick |
 | 2026-12-25 | Spalte „Verleihvorgaben und Werbung“, Titel Wort für Wort sortiert, Dauern bei Bedarf mit Sekunden | „Vorgaben und Werbung“, Leerzeichen ignorieren, nur ganze Minuten | Vorschlag Claude, vom Menschen gewählt |
+| 2026-12-25 | Der Dialog „Bearbeiten“ bleibt nach dem Speichern offen | schließt nach jedem Speichern | Vorschlag Claude: Eingaben in anderen Abschnitten gingen sonst verloren |
+| 2026-12-25 | Der Wochenplan zeigt auf dem Handy Blöcke statt einer Tabelle | Tabelle seitlich verschieben | Vorschlag Claude: Titel brachen mitten im Wort um, der Kartenpreis war nicht zu sehen |
+| 2026-12-25 | Nach dem Beginn „Hat begonnen“ statt „Kaufen“ und „Absetzen“ | Knöpfe stehen lassen | Vorschlag Claude: wie an der Kasse, beides führt sonst nur zu einer Ablehnung |

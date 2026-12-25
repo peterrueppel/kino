@@ -55,7 +55,9 @@ describe('Seite Wochenplanung', () => {
       '/seite/1?tag=2027-01-09',
     );
 
+  afterEach(() => vi.useRealTimers());
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-05T12:00:00Z') });
     Object.values(port).forEach((m) => m.mockReset());
     port.wochenplanungAnzeigen.mockResolvedValue(entwurf);
     port.vorstellungPlanen.mockResolvedValue('v-1');
@@ -192,6 +194,9 @@ describe('Seite Wochenplanung', () => {
 
   it('entfernt im Entwurf und gibt nach einer Rückfrage frei', async () => {
     const seite = await oeffne();
+    port.vorstellungEntfernen.mockRejectedValueOnce(new Error('kein Netz'));
+    await seite.klicke(`${zeile} entfernen`);
+    expect(seite.text).toContain('Das hat nicht geklappt. Versuche es noch einmal.');
     await seite.klicke(`${zeile} entfernen`);
     expect(port.vorstellungEntfernen).toHaveBeenCalledWith('w-1', 'v-1');
 
@@ -213,6 +218,7 @@ describe('Seite Wochenplanung', () => {
     });
     const seite = await oeffne();
     expect(seite.text).toContain('Abgesetzt wegen Saalumbaus');
+    expect(seite.text).toContain('Noch 1 Zusatzvorstellung als Ersatz');
     expect(() => seite.knopf(`${zeile} entfernen`)).toThrow();
 
     await seite.klicke(`${zeile} absetzen`);
@@ -227,5 +233,14 @@ describe('Seite Wochenplanung', () => {
     await seite.klicke('Planen');
     expect(port.zusatzvorstellungPlanen).toHaveBeenCalledOnce();
     expect(port.vorstellungPlanen).not.toHaveBeenCalled();
+  });
+
+  it('nach dem Beginn lässt sich nichts mehr absetzen', async () => {
+    vi.setSystemTime(new Date(eintrag.beginn));
+    port.wochenplanungAnzeigen.mockResolvedValue({ ...entwurf, status: 'FREIGEGEBEN' });
+    const seite = await oeffne();
+    expect(seite.text).toContain('Hat begonnen');
+    expect(() => seite.knopf(`${zeile} absetzen`)).toThrow();
+    expect(seite.text).not.toContain('als Ersatz nach einem Saalumbau');
   });
 });

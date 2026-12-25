@@ -33,6 +33,11 @@ export function heute(): Tag {
   return tagVon(new Date());
 }
 
+/** Nur für die Anzeige, nach der Uhr des Browsers. Die Regeln prüft das Backend. */
+export function hatBegonnen(beginn: Zeitpunkt): boolean {
+  return Date.parse(beginn) <= Date.now();
+}
+
 /** Zeitpunkt zu Tag und Uhrzeit in der Ortszeit des Kinos. */
 export function zeitpunkt(tag: Tag, uhrzeit: string): Zeitpunkt {
   const alsUtc = Date.parse(`${tag}T${uhrzeit}:00Z`);

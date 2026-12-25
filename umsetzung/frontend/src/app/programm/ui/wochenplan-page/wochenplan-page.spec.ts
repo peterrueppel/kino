@@ -12,6 +12,7 @@ describe('Seite Wochenplan', () => {
     ]);
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-08T19:30:00Z') });
     wochenplanAnzeigen.mockReset().mockResolvedValue({
       wochenplanId: 'w-1',
       ersterTag: '2027-01-07',
@@ -30,6 +31,8 @@ describe('Seite Wochenplan', () => {
     });
   });
 
+  afterEach(() => vi.useRealTimers());
+
   const links = (seite: Seite) =>
     Array.from(seite.element.querySelectorAll('a')).map((a) => a.getAttribute('href'));
 
@@ -37,12 +40,19 @@ describe('Seite Wochenplan', () => {
     const seite = await oeffne();
     // Nach Mitternacht beginnt der nächste Tag.
     expect(seite.text).toContain('Samstag, 09.01.2027');
-    expect(seite.text).toMatch(/Pulp Fiction00:30 ?Kaufen ?Saal 1FSK 1611,00 €/);
+    expect(seite.text).toMatch(/Pulp Fiction00:30 ?Kaufen ?Saal 1 ?FSK 16 ?11,00 €/);
     expect(links(seite)).toEqual([
       '/programm/wochenplan',
       '/kartenverkauf/kinokarten',
       '/kartenverkauf/vorstellung/v-1',
     ]);
+  });
+
+  it('verkauft nichts mehr, sobald die Vorstellung begonnen hat', async () => {
+    vi.setSystemTime(new Date('2027-01-08T23:30:00Z'));
+    const seite = await oeffne();
+    expect(seite.text).toMatch(/00:30 ?Hat begonnen ?Saal 1/);
+    expect(links(seite)).not.toContain('/kartenverkauf/vorstellung/v-1');
   });
 
   const vorstellung = (

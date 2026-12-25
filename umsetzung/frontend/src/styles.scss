@@ -157,6 +157,10 @@ h1:focus-visible {
       }
     }
 
+    .begonnen {
+      color: var(--mat-sys-on-surface-variant);
+    }
+
     .abgesetzt :is(th, .durchgestrichen) {
       text-decoration: line-through;
     }

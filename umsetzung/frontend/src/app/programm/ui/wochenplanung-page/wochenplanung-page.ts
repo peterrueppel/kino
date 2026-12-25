@@ -14,7 +14,7 @@ import { formatiereGeld } from '../../../shared/geld';
 import { Dialog } from '../../../shared/ui/dialog';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
-import { formatiereTagLang, tagVon, uhrzeitVon } from '../../../shared/zeit';
+import { formatiereTagLang, tagVon, uhrzeitVon, hatBegonnen } from '../../../shared/zeit';
 import { WochenplanErstellenFacade } from '../../application/wochenplan-erstellen.facade';
 import { VorstellungPlanen } from '../../application/wochenplan-erstellen.port';
 import {
@@ -26,7 +26,7 @@ import {
 import { kinowocheAusAdresse } from '../components/kinowoche-aus-adresse';
 import { KinowocheWahl } from '../components/kinowoche-wahl';
 import { VorstellungPlanenDialog } from '../components/vorstellung-planen-dialog';
-import { PLAN_LADEFEHLER, PLANUNG_FEHLER } from '../fehlertexte';
+import { PLAN_LADEFEHLER, PLANUNG_FEHLER_OHNE_EINGABEN } from '../fehlertexte';
 
 const ABSETZUNGSGRUND = {
   KINOMANAGER: 'Abgesetzt',
@@ -39,18 +39,24 @@ const ABSETZUNGSGRUND = {
   imports: [Dialog, Fehlermeldung, KinowocheWahl, Kopfzeile, MatButton, VorstellungPlanenDialog],
   providers: [WochenplanErstellenFacade],
   templateUrl: './wochenplanung-page.html',
+  styles: `
+    .einzeilig {
+      white-space: nowrap;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WochenplanungPage {
   protected readonly facade = inject(WochenplanErstellenFacade);
   protected readonly kinowoche = kinowocheAusAdresse();
 
-  protected readonly texte = PLANUNG_FEHLER;
+  protected readonly texte = PLANUNG_FEHLER_OHNE_EINGABEN;
   protected readonly ladefehler = PLAN_LADEFEHLER;
   protected readonly arten = VERANSTALTUNGSARTEN;
   protected readonly absetzungsgrund = ABSETZUNGSGRUND;
   protected readonly tagLang = formatiereTagLang;
   protected readonly uhrzeit = uhrzeitVon;
+  protected readonly hatBegonnen = hatBegonnen;
   protected readonly geld = formatiereGeld;
 
   /** Nur der Plan der angezeigten Kinowoche. Beim Blättern gilt der bisherige sofort nicht mehr. */
