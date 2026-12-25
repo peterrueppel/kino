@@ -68,4 +68,15 @@
 | V4 | nur für den jetzigen Stand, künftig wieder ein Commit je Operation | 2026-12-25/E69 |
 | V2, V3 | Tagesübersicht der Kasse umgesetzt und freigegeben, übrige Seiten offen | 2026-12-25/E71, E72, E75 bis E78, E81 |
 | M1 bis M4 | bestätigt | 2026-12-25/E70 |
-| F, T, U | noch nicht besprochen | |
+| F1, F3, F4, F6, F10 | bestätigt | 2026-12-25/E82 |
+| F5 | vorerst bestätigt, mit einem echten Bezahlsystem neu entwerfen | 2026-12-25/E83 |
+| F2 | **ändern:** Der Saalname ist eindeutig | 2026-12-25/E84 |
+| F7 | **ändern:** Genau 1 Stunde vor Beginn ist die Rückgabe nicht mehr möglich | 2026-12-25/E85 |
+| F8 | **ändern:** Abgesetzte Vorstellungen ohne verkaufte Kinokarten erscheinen mit 0 in Auslastung und Wochenabrechnung | 2026-12-25/E86 |
+| F9 | **ändern:** Rückgaben nach der Wochenabrechnung erscheinen als Abzug in der nächsten | 2026-12-25/E87 |
+| T8, T9 | **vor dem Merge umsetzen:** Outbox, Anmeldung mit Rollen | 2026-12-25/E88 |
+| T1 bis T7, T10 | für den lokalen Stand bestätigt. Vor echtem Betrieb: T2, T5, T6 | 2026-12-25/E89 |
+| U3, U4, U5, U6 | **ändern:** Uhrzeit der Reservierung vom Backend, Auftragsnummer bis zum Schließen des Tabs merken, Fehler am Feld und geänderte Zeile hervorheben, Einlass auch mit Kamera | 2026-12-25/E90 |
+| U1, U2, U7 | bestätigt | 2026-12-25/E89 |
+
+Die mit **ändern** und **vor dem Merge umsetzen** markierten Punkte sind noch nicht umgesetzt.
