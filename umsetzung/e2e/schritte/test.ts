@@ -1,22 +1,27 @@
 import { createBdd, test as basis } from 'playwright-bdd';
 import { zuschauen } from '../zuschauen';
-import { FilmAusgangslage } from './programm/film-ausgangslage';
+import { Kino } from './kino';
+import { SaalbetriebAusgangslage } from './saalbetrieb/ausgangslage';
 
 interface Szenario {
-  leererBestand: void;
+  kino: Kino;
+  saalbetrieb: SaalbetriebAusgangslage;
   stehenBleiben: void;
-  filmAusgangslage: FilmAusgangslage;
 }
 
 export const test = basis.extend<Szenario>({
-  leererBestand: [
-    async ({ request }, use) => {
-      const antwort = await request.post('http://localhost:18080/test/reset');
-      if (!antwort.ok()) throw new Error(`Zurücksetzen fehlgeschlagen: ${antwort.status()}`);
-      await use();
+  // Jedes Szenario beginnt mit leerem Bestand und gestellter Uhr.
+  kino: [
+    async ({ request, page }, use) => {
+      const kino = new Kino(request, page);
+      await kino.zuruecksetzen();
+      await use(kino);
     },
     { auto: true },
   ],
+  saalbetrieb: async ({ kino }, use) => {
+    await use(new SaalbetriebAusgangslage(kino));
+  },
   // Nur zum Zuschauen: Das Ergebnis bleibt am Ende jedes Szenarios kurz sichtbar.
   // Bewusste Ausnahme vom Verbot fester Wartezeiten, keine Prüfung hängt davon ab.
   stehenBleiben: [
@@ -26,9 +31,6 @@ export const test = basis.extend<Szenario>({
     },
     { auto: true },
   ],
-  filmAusgangslage: async ({ request }, use) => {
-    await use(new FilmAusgangslage(request));
-  },
 });
 
 export const { Given, When, Then } = createBdd(test);

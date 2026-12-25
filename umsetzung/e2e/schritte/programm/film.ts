@@ -9,42 +9,72 @@ const fehlertexte: Record<string, string> = {
 };
 
 Given('es gibt keine Filme', async () => {
-  // Der Bestand ist zu Beginn jedes Szenarios leer, siehe leererBestand in schritte/test.ts.
+  // Der Bestand ist zu Beginn jedes Szenarios leer, siehe kino in schritte/test.ts.
 });
 
 Given(
   'es gibt den Film {string} mit {int} Minuten und {string}',
-  async ({ filmAusgangslage }, titel: string, minuten: number, altersfreigabe: string) => {
-    filmAusgangslage.film(titel, minuten, altersfreigabe);
+  async ({ kino }, titel: string, minuten: number, altersfreigabe: string) => {
+    await kino.filmAnlegen(titel, minuten, altersfreigabe);
   },
 );
 
 Given(
   'dem Film {string} ist der Werbespot {string} mit {int} Minuten zugeordnet',
-  async ({ filmAusgangslage }, titel: string, werbespot: string, minuten: number) => {
-    filmAusgangslage.werbespot(titel, werbespot, minuten);
+  async ({ kino }, titel: string, werbespot: string, minuten: number) => {
+    await kino.werbungZuordnen(titel, werbespot, minuten);
   },
 );
 
 Given(
   'für den Film {string} ist die Verleihvorgabe {string} erfasst',
-  async ({ filmAusgangslage }, titel: string, verleihvorgabe: string) => {
-    filmAusgangslage.verleihvorgabe(titel, verleihvorgabe);
+  async ({ kino }, titel: string, verleihvorgabe: string) => {
+    await kino.verleihvorgabeErfassen(titel, verleihvorgabe);
   },
 );
 
 When(
   'der Kinomanager den Film {string} mit {int} Minuten und {string} anlegt',
-  async ({ page, filmAusgangslage }, titel: string, minuten: number, altersfreigabe: string) => {
-    await filmAusgangslage.anlegen();
+  async ({ page }, titel: string, minuten: number, altersfreigabe: string) => {
     await new FilmeSeite(page).filmAnlegen(titel, minuten, altersfreigabe);
   },
 );
 
-When('der Kinomanager die Filme zur Planung ansieht', async ({ page, filmAusgangslage }) => {
-  await filmAusgangslage.anlegen();
+When('der Kinomanager die Filme zur Planung ansieht', async ({ page }) => {
   await new FilmeSeite(page).oeffnen();
 });
+
+When(
+  'der Kinomanager den Film {string} auf {string} mit {int} Minuten und {string} korrigiert',
+  async ({ page }, bisher: string, titel: string, minuten: number, altersfreigabe: string) => {
+    await new FilmeSeite(page).korrigieren(bisher, titel, minuten, altersfreigabe);
+  },
+);
+
+When(
+  'der Kinomanager für den Film {string} die Verleihvorgabe {string} erfasst',
+  async ({ page }, titel: string, vorgabe: string) => {
+    await new FilmeSeite(page).verleihvorgabeErfassen(titel, vorgabe);
+  },
+);
+
+When(
+  'der Kinomanager dem Film {string} den Werbespot {string} mit {int} Minuten zuordnet',
+  async ({ page }, titel: string, werbespot: string, minuten: number) => {
+    await new FilmeSeite(page).werbungZuordnen(titel, werbespot, minuten);
+  },
+);
+
+Then(
+  'hat der Film {string} die Verleihvorgaben {string} und {string}',
+  async ({ page }, titel: string, erste: string, zweite: string) => {
+    const seite = new FilmeSeite(page);
+    await expect(seite.aufklappknopf(titel)).toHaveAccessibleName(/\b2 Verleihvorgaben\b/);
+    await seite.aufklappen(titel);
+    await expect(seite.einzelheit(erste)).toBeVisible();
+    await expect(seite.einzelheit(zweite)).toBeVisible();
+  },
+);
 
 Then('gibt es den Film {string}', async ({ page }, titel: string) => {
   const seite = new FilmeSeite(page);
@@ -95,15 +125,19 @@ Then(
   },
 );
 
-Then(
-  'der Film {string} hat den Werbespot {string} mit {int} Minuten',
-  async ({ page }, titel: string, werbespot: string, minuten: number) => {
-    const seite = new FilmeSeite(page);
-    await expect(seite.aufklappknopf(titel)).toHaveAccessibleName(/\b1 Werbespot\b/);
-    await seite.aufklappen(titel);
-    await expect(seite.einzelheit(`${werbespot}, ${minuten} Min.`)).toBeVisible();
-  },
-);
+const hatWerbespot = async (
+  { page }: { page: Page },
+  titel: string,
+  werbespot: string,
+  minuten: number,
+) => {
+  const seite = new FilmeSeite(page);
+  await expect(seite.aufklappknopf(titel)).toHaveAccessibleName(/\b1 Werbespot\b/);
+  await seite.aufklappen(titel);
+  await expect(seite.einzelheit(`${werbespot}, ${minuten} Min.`)).toBeVisible();
+};
+Then('hat der Film {string} den Werbespot {string} mit {int} Minuten', hatWerbespot);
+Then('der Film {string} hat den Werbespot {string} mit {int} Minuten', hatWerbespot);
 
 Then(
   'der Film {string} hat die Verleihvorgabe {string}',

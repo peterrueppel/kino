@@ -52,10 +52,10 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
                 <tr>
                   <th scope="col">Vorstellung</th>
                   <th scope="col">Beginn</th>
+                  <th scope="col">Kinokarten</th>
                   <th scope="col">Saal</th>
                   <th scope="col">Altersfreigabe</th>
                   <th scope="col" class="zahl">Kartenpreis</th>
-                  <th scope="col">Kinokarten</th>
                 </tr>
               </thead>
               <tbody>
@@ -63,9 +63,6 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
                   <tr>
                     <th scope="row">{{ v.titel }}</th>
                     <td>{{ uhrzeit(v.beginn) }}</td>
-                    <td>{{ v.saalName }}</td>
-                    <td>{{ v.altersfreigabe ? altersfreigabe(v.altersfreigabe) : '' }}</td>
-                    <td class="zahl">{{ geld(v.kartenpreis) }}</td>
                     <td>
                       <a
                         matButton="outlined"
@@ -76,6 +73,9 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
                         >{{ kasse ? 'Verkaufen' : 'Kaufen' }}</a
                       >
                     </td>
+                    <td>{{ v.saalName }}</td>
+                    <td>{{ v.altersfreigabe ? altersfreigabe(v.altersfreigabe) : '' }}</td>
+                    <td class="zahl">{{ geld(v.kartenpreis) }}</td>
                   </tr>
                 }
               </tbody>

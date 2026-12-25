@@ -77,11 +77,16 @@ const ZUSTAND = { FREI: 'frei', RESERVIERT: 'reserviert', VERKAUFT: 'verkauft' }
       color: var(--mat-sys-on-surface);
       background: var(--mat-sys-surface-container-lowest);
     }
-    .reserviert {
+    .legende {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    :is(button, .legende > span).reserviert {
       border-style: dashed;
       background: var(--mat-sys-surface-container-high);
     }
-    .verkauft {
+    :is(button, .legende > span).verkauft {
       color: var(--mat-sys-surface);
       background: var(--mat-sys-outline);
       text-decoration: line-through;

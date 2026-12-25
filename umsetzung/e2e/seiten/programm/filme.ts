@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { rueckmeldung } from '../rueckmeldung';
 
 /** Seite Filme (konzeption/ux/programm/ux.md) mit der Liste der Filme und dem Dialog „Neuer Film“. */
 export class FilmeSeite {
@@ -35,6 +36,42 @@ export class FilmeSeite {
     await this.dialog.getByRole('button', { name: 'Film anlegen' }).click();
   }
 
+  async korrigieren(bisher: string, titel: string, minuten: number, altersfreigabe: string) {
+    const dialog = await this.bearbeiten(bisher);
+    await dialog.getByLabel('Titel', { exact: true }).fill(titel);
+    await dialog.getByLabel('Laufzeit in Minuten').fill(String(minuten));
+    await dialog.getByLabel('Altersfreigabe').selectOption(altersfreigabe);
+    await dialog.getByRole('button', { name: 'Angaben speichern' }).click();
+    await rueckmeldung(this.page);
+  }
+
+  async verleihvorgabeErfassen(titel: string, vorgabe: string): Promise<void> {
+    const dialog = await this.bearbeiten(titel);
+    await dialog.getByLabel('Verleihvorgabe').fill(vorgabe);
+    await dialog.getByRole('button', { name: 'Verleihvorgabe ergänzen' }).click();
+    await rueckmeldung(this.page);
+  }
+
+  /** Ersetzt die vorhandene Werbung durch einen Werbespot. */
+  async werbungZuordnen(titel: string, werbespot: string, minuten: number): Promise<void> {
+    const dialog = await this.bearbeiten(titel);
+    const entfernen = dialog.getByRole('button', { name: /^Werbespot \d+ entfernen$/ });
+    for (let anzahl = await entfernen.count(); anzahl > 0; anzahl--)
+      await entfernen.first().click();
+    await dialog.getByRole('button', { name: 'Werbespot hinzufügen' }).click();
+    const spot = dialog.getByRole('group', { name: 'Werbespot 1' });
+    await spot.getByRole('textbox', { name: 'Werbespot' }).fill(werbespot);
+    await spot.getByLabel('Minuten').fill(String(minuten));
+    await dialog.getByRole('button', { name: 'Werbung speichern' }).click();
+    await rueckmeldung(this.page);
+  }
+
+  private async bearbeiten(titel: string): Promise<Locator> {
+    await this.oeffnen();
+    await this.page.getByRole('button', { name: `${titel} bearbeiten`, exact: true }).click();
+    return this.page.getByRole('dialog', { name: `${titel} bearbeiten` });
+  }
+
   zeile(titel: string): Locator {
     return this.liste
       .getByRole('row')
@@ -48,7 +85,9 @@ export class FilmeSeite {
     const index = spalten.findIndex((text) => text.trim() === spalte);
     expect(index, `Spalte „${spalte}“ in ${spalten.join(', ')}`).toBeGreaterThan(0);
     // Die erste Spalte ist die Zeilenüberschrift und zählt nicht als Zelle.
-    return this.zeile(titel).getByRole('cell').nth(index - 1);
+    return this.zeile(titel)
+      .getByRole('cell')
+      .nth(index - 1);
   }
 
   aufklappknopf(titel: string): Locator {

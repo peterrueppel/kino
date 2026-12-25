@@ -2,12 +2,11 @@ import { defineConfig } from '@playwright/test';
 import { defineBddConfig } from 'playwright-bdd';
 import { zuschauen } from './zuschauen';
 
-/** Stories der umgesetzten Operationen. Jeder Slice ergänzt seine. */
-const stories = ['programm/film-anlegen', 'programm/filme-zur-planung-anzeigen'];
-
 const testDir = defineBddConfig({
   featuresRoot: '../../konzeption/stories',
-  features: stories.map((story) => `../../konzeption/stories/${story}/acceptance-tests/*.feature`),
+  features: '../../konzeption/stories/*/*/acceptance-tests/*.feature',
+  // Diese Szenarien lässt die Oberfläche gar nicht zu, oder kein Mensch löst sie aus. Sie laufen im Backend.
+  tags: 'not @nur-fachlich',
   steps: 'schritte/**/*.ts',
 });
 
@@ -25,7 +24,8 @@ export default defineConfig({
   ...(zuschauen && { timeout: 120_000, expect: { timeout: 20_000 } }),
   webServer: [
     {
-      command: './mvnw -q spring-boot:run -Dspring-boot.run.profiles=e2e -Dspring-boot.run.arguments=--server.port=18080',
+      command:
+        './mvnw -q spring-boot:run -Dspring-boot.run.profiles=e2e -Dspring-boot.run.arguments=--server.port=18080',
       cwd: '../backend',
       port: 18080,
       reuseExistingServer: false,

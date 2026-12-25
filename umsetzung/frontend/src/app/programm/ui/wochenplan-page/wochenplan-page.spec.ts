@@ -38,7 +38,7 @@ describe('Seite Wochenplan', () => {
     const seite = await oeffne();
     // Nach Mitternacht beginnt der nächste Tag.
     expect(seite.text).toContain('Samstag, 09.01.2027');
-    expect(seite.text).toContain('Pulp Fiction00:30Saal 1FSK 1611,00 €');
+    expect(seite.text).toMatch(/Pulp Fiction00:30 ?Kaufen ?Saal 1FSK 1611,00 €/);
     expect(links(seite)).toEqual([
       '/programm/wochenplan',
       '/kartenverkauf/kinokarten',

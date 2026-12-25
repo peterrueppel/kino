@@ -60,6 +60,15 @@ type Abschnitt = 'angaben' | 'verleihvorgabe' | 'werbung';
       gap: 0.5rem;
       align-items: center;
     }
+    @media (max-width: 40rem) {
+      .spot {
+        grid-template-columns: 1fr 1fr auto;
+
+        > :first-child {
+          grid-column: 1 / -1;
+        }
+      }
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
