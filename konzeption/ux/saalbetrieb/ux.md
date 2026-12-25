@@ -21,7 +21,7 @@ status: entwurf
 |---|---|---|---|
 | `GesamtablaufplanAnzeigen` | Öffnen der Seite, Wahl des Tages | Je Saal eine Tabelle mit Beginn und Ende, Sonderveranstaltungen sind markiert, „Drucken“ | |
 | `TagesablaufplanAnzeigen` | Wahl eines Saals | nur dieser Saal | |
-| `KinokarteEntwerten` | Scan oder Eingabe der Kartennummer | Vorher einmal Tag und Vorstellung wählen. Nach jedem Scan ist das Feld leer und hat den Fokus | „Zutritt“ oder „Kein Zutritt“ mit Grund, groß dargestellt |
+| `KinokarteEntwerten` | Scan oder Eingabe der Kartennummer | Vorher einmal Tag und Vorstellung wählen. Nach jedem Scan ist das Feld leer und hat den Fokus. Weitere Scans sind auch während einer Prüfung möglich, sie werden nacheinander geprüft | „Zutritt“ oder „Kein Zutritt“ mit Grund, groß dargestellt, dazu die Kartennummer. Bei schnellen Scans bleiben alle Ergebnisse stehen, bis nach der letzten Prüfung neu gescannt wird |
 
 ## Zustände und Fehler
 Alle Texte stehen in `umsetzung/frontend/src/app/saalbetrieb/ui/fehlertexte.ts`. Ein Tag ohne Vorstellungen zeigt „An diesem Tag gibt es keine Vorstellungen.“

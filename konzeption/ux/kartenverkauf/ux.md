@@ -22,7 +22,7 @@ Die Kasse nutzt beide Seiten unter eigener Adresse. Dort gibt es zusätzlich die
 | Operation | Auslöser | Ablauf | Ergebnis |
 |---|---|---|---|
 | `BelegungsplanAnzeigen` | Öffnen der Seite | Leinwand oben, je Reihe eine Zeile, je Platz ein Knopf „Reihe 2, Platz 1, frei“. Zustände unterscheiden sich auch ohne Farbe | |
-| `PlaetzeVorschlagen` | „Plätze vorschlagen“ mit Anzahl | Vorschlag ersetzt die Auswahl und lässt sich ändern | „Es gibt keine 6 freien Plätze nebeneinander.“ |
+| `PlaetzeVorschlagen` | „Plätze vorschlagen“ mit Anzahl | Vorschlag ersetzt die Auswahl und lässt sich ändern. Solange er lädt, sind Platzwahl und „Weiter zum Bezahlen“ gesperrt | „Es gibt keine 6 freien Plätze nebeneinander.“ |
 | `SitzplaetzeReservieren` | „Weiter zum Bezahlen“ | höchstens 10 Plätze wählbar | Gesamtpreis und Uhrzeit, bis zu der reserviert ist |
 | `KaufAbschliessen` | „Jetzt bezahlen“, an der Kasse „Kauf abschließen“ | online mit E-Mail-Adresse und unbar | Auftragsnummer, Gesamtpreis und Kinokarten mit QR-Code |
 | `KaufAbbrechen` | „Kauf abbrechen“ | ohne Rückfrage | Belegungsplan, Plätze wieder frei |

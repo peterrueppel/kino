@@ -39,6 +39,13 @@ const PLATZ_NEU_WAEHLEN = [
   'VorstellungNichtBuchbar',
 ];
 
+/** Hält die reservierten Plätze fest, unabhängig von der Auswahl im Belegungsplan. */
+interface Reservierung {
+  readonly id: ReservierungId;
+  readonly plaetze: readonly Sitzplatz[];
+  readonly bis: string;
+}
+
 /** Ein Kaufprozess für alle: Plätze wählen, bezahlen, Kinokarten erhalten. */
 @Component({
   selector: 'app-kauf-page',
@@ -81,9 +88,7 @@ export class KaufPage {
 
   protected readonly auswahl = signal<readonly Sitzplatz[]>([]);
   protected readonly hinweis = signal('');
-  protected readonly reservierung = signal<{ id: ReservierungId; bis: string } | undefined>(
-    undefined,
-  );
+  protected readonly reservierung = signal<Reservierung | undefined>(undefined);
   protected readonly auftragsnummer = signal<Auftragsnummer | undefined>(undefined);
   protected readonly eingabefehler = signal<'EmailFehlt' | undefined>(undefined);
 
@@ -94,8 +99,13 @@ export class KaufPage {
   });
   protected readonly gesamtpreis = computed(() => {
     const plan = this.plan();
-    return plan ? formatiereGeld(mal(plan.kartenpreis, this.auswahl().length)) : '';
+    const plaetze = this.reservierung()?.plaetze ?? this.auswahl();
+    return plan ? formatiereGeld(mal(plan.kartenpreis, plaetze.length)) : '';
   });
+  /** Solange ein Vorschlag oder eine Reservierung läuft, steht die Auswahl fest. */
+  protected readonly gesperrt = computed(
+    () => this.facade.vorschlag.laedt() || this.facade.kauf.laedt(),
+  );
   protected readonly fehler = computed(() => this.eingabefehler() ?? this.facade.kauf.fehler());
 
   protected readonly anzahl = new FormControl(2, { nonNullable: true });
@@ -142,11 +152,13 @@ export class KaufPage {
   }
 
   protected async reservieren(): Promise<void> {
-    const id = await this.facade.sitzplaetzeReservieren(this.vorstellungId(), this.auswahl());
+    const plaetze = this.auswahl();
+    const id = await this.facade.sitzplaetzeReservieren(this.vorstellungId(), plaetze);
     if (id) {
       this.zahlung.reset();
       this.reservierung.set({
         id,
+        plaetze,
         bis: uhrzeitVon(new Date(Date.now() + RESERVIERUNG_MINUTEN * 60_000)),
       });
     } else {

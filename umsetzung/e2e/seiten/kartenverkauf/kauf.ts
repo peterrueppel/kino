@@ -74,7 +74,7 @@ export class KaufSeite {
   }
 
   kinokarte(platz: Sitzplatz): Locator {
-    return this.kinokarten.filter({ hasText: name(platz) });
+    return this.kinokarten.filter({ has: this.page.getByText(name(platz), { exact: true }) });
   }
 
   /** Nur gültige Kinokarten haben einen QR-Code. */
@@ -83,6 +83,9 @@ export class KaufSeite {
   }
 
   async erwarteGueltige(plaetze: Sitzplatz[]): Promise<void> {
-    await expect(this.gueltige).toContainText(plaetze.map(name));
+    await expect(this.gueltige).toHaveCount(plaetze.length);
+    for (const platz of plaetze) {
+      await expect(this.gueltige.and(this.kinokarte(platz))).toHaveCount(1);
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { problem } from '../../../../testing/problem';
 import { Seite } from '../../../../testing/seite';
 import { KinokartenKaufenPort } from '../../application/kinokarten-kaufen.port';
-import { Belegungsplan, PlatzBelegung, PlatzStatus } from '../../domain/verkauf';
+import { Belegungsplan, PlatzBelegung, PlatzStatus, Sitzplatz } from '../../domain/verkauf';
 import { KaufPage } from './kauf-page';
 
 const platz = (reihe: string, nummer: number, status: PlatzStatus = 'FREI'): PlatzBelegung => ({
@@ -98,6 +98,23 @@ describe('Seite Kinokarten kaufen', () => {
     expect(seite.text).toContain('1 ausgewählt');
     await seite.klicke('Plätze vorschlagen');
     expect(seite.text).toContain('Es gibt keine 2 freien Plätze nebeneinander.');
+  });
+
+  it('während ein Vorschlag lädt, geht es nicht weiter', async () => {
+    const seite = await oeffne('ONLINE');
+    let antworte: (plaetze: readonly Sitzplatz[]) => void = () => undefined;
+    port.plaetzeVorschlagen.mockReturnValueOnce(new Promise((fertig) => (antworte = fertig)));
+    await seite.klicke('Reihe 2, Platz 1, frei');
+    await seite.klicke('Plätze vorschlagen');
+    expect(seite.knopf('Weiter zum Bezahlen').disabled).toBe(true);
+    expect(seite.knopf('Reihe 2, Platz 2, frei').disabled).toBe(true);
+
+    antworte([plan.plaetze[2].sitzplatz]);
+    await seite.ruhe();
+    await seite.klicke('Weiter zum Bezahlen');
+    expect(port.sitzplaetzeReservieren).toHaveBeenCalledWith('1', [plan.plaetze[2].sitzplatz]);
+    expect(seite.text).toContain('Reihe 2, Platz 2');
+    expect(seite.text).toContain('Gesamtpreis 11,00 €');
   });
 
   it('ist ein Platz schon vergeben, wird der Plan neu geladen', async () => {

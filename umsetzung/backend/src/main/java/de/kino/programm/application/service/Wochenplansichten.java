@@ -42,10 +42,12 @@ final class Wochenplansichten {
         return new PlanungsAnsicht(wochenplan.id(), wochenplan.ersterTag(), wochenplan.status(), wochenplan.offenerErsatz(), eintraege);
     }
 
+    /** Immer in derselben Reihenfolge, damit sich gleichzeitige Änderungen beim Sperren der Säle nicht verklemmen. */
     static Map<SaalId, Saal> saeleDes(Wochenplan wochenplan, SaalRepository saele) {
         return wochenplan.vorstellungen().stream()
                 .map(Vorstellung::saalId)
                 .distinct()
+                .sorted(Comparator.comparing(SaalId::value))
                 .map(id -> saele.finde(id).orElseThrow())
                 .collect(Collectors.toMap(Saal::id, Function.identity()));
     }

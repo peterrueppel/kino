@@ -6,18 +6,18 @@ import de.kino.programm.api.WochenplanFreigegeben;
 import de.kino.programm.api.ZusatzvorstellungGeplant;
 import de.kino.programm.application.port.out.ProgrammEreignisse;
 import de.kino.programm.domain.model.FreigegebeneVorstellung;
+import de.kino.shared.adapter.event.Ereigniszustellung;
 import java.util.List;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /** Übersetzt die Events unter integration.publishes in die Published Language. Alle anderen bleiben im Kontext. */
 @Component
 class ProgrammEreignisseAdapter implements ProgrammEreignisse {
 
-    private final ApplicationEventPublisher publisher;
+    private final Ereigniszustellung zustellung;
 
-    ProgrammEreignisseAdapter(ApplicationEventPublisher publisher) {
-        this.publisher = publisher;
+    ProgrammEreignisseAdapter(Ereigniszustellung zustellung) {
+        this.zustellung = zustellung;
     }
 
     @Override
@@ -25,12 +25,12 @@ class ProgrammEreignisseAdapter implements ProgrammEreignisse {
         for (Object event : domainEvents) {
             switch (event) {
                 case de.kino.programm.domain.model.WochenplanFreigegeben e ->
-                        publisher.publishEvent(new WochenplanFreigegeben(e.wochenplanId().value(), e.ersterTag(),
+                        zustellung.veroeffentliche(new WochenplanFreigegeben(e.wochenplanId().value(), e.ersterTag(),
                                 e.vorstellungen().stream().map(ProgrammEreignisseAdapter::uebersetze).toList()));
                 case de.kino.programm.domain.model.VorstellungAbgesetzt e ->
-                        publisher.publishEvent(new VorstellungAbgesetzt(e.vorstellungId().value()));
+                        zustellung.veroeffentliche(new VorstellungAbgesetzt(e.vorstellungId().value()));
                 case de.kino.programm.domain.model.ZusatzvorstellungGeplant e ->
-                        publisher.publishEvent(new ZusatzvorstellungGeplant(uebersetze(e.vorstellung())));
+                        zustellung.veroeffentliche(new ZusatzvorstellungGeplant(uebersetze(e.vorstellung())));
                 default -> { }
             }
         }

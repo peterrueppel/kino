@@ -31,7 +31,7 @@
         <section class="bezahlen" aria-labelledby="bezahlen">
           <h2 id="bezahlen">Bezahlen</h2>
           <ul>
-            @for (p of auswahl(); track $index) {
+            @for (p of reservierung.plaetze; track $index) {
               <li>{{ platz(p) }}</li>
             }
           </ul>
@@ -85,7 +85,7 @@
             <mat-label>Anzahl Plätze</mat-label>
             <input matInput type="number" min="1" [max]="hoechstens" [formControl]="anzahl" />
           </mat-form-field>
-          <button matButton="outlined" type="submit" [disabled]="facade.vorschlag.laedt()">
+          <button matButton="outlined" type="submit" [disabled]="gesperrt()">
             Plätze vorschlagen
           </button>
         </form>
@@ -93,14 +93,14 @@
         <app-platzauswahl
           [plaetze]="plan.plaetze"
           [auswahl]="auswahl()"
-          [gesperrt]="facade.kauf.laedt()"
+          [gesperrt]="gesperrt()"
           (umschalten)="umschalten($event)"
         />
         <div class="aktionen">
           <button
             matButton="filled"
             type="button"
-            [disabled]="auswahl().length === 0 || facade.kauf.laedt()"
+            [disabled]="auswahl().length === 0 || gesperrt()"
             (click)="reservieren()"
           >
             Weiter zum Bezahlen

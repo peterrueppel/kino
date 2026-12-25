@@ -99,9 +99,35 @@ describe('Seite Einlass', () => {
     await seite.fuelle('Vorstellung', 'v-1');
     await seite.klicke('Prüfen');
     expect(einlass.kinokarteEntwerten).toHaveBeenCalledExactlyOnceWith('k-1', 'v-1');
-    expect(seite.element.querySelector('[role=status]')?.textContent?.trim()).toBe('Zutritt');
+    expect(seite.element.querySelector('[role=status]')?.textContent).toMatch(
+      /^\s*Zutritt\s+Kinokarte k-1\s*$/,
+    );
     await seite.klicke('Prüfen');
     expect(einlass.kinokarteEntwerten).toHaveBeenCalledTimes(1);
+  });
+
+  it('ein Scan während der Prüfung geht nicht verloren, jedes Ergebnis nennt seine Kinokarte', async () => {
+    let antworte = (): void => undefined;
+    einlass.kinokarteEntwerten
+      .mockImplementationOnce(() => new Promise<void>((fertig) => (antworte = fertig)))
+      .mockRejectedValueOnce(problem('saalbetrieb:kinokarte-bereits-entwertet'));
+    const seite = await bereit();
+    await seite.fuelle('Vorstellung', 'v-1');
+    await seite.fuelle('Kartennummer', 'k-1');
+    await seite.klicke('Prüfen');
+    await seite.fuelle('Kartennummer', 'k-2');
+    await seite.klicke('Prüfen');
+    expect(seite.text).toContain('Wird geprüft');
+    expect(seite.text).not.toContain('Zutritt');
+    expect(einlass.kinokarteEntwerten).toHaveBeenCalledTimes(1);
+
+    antworte();
+    await vi.waitFor(() => expect(einlass.kinokarteEntwerten).toHaveBeenCalledTimes(2));
+    await seite.ruhe();
+    expect(einlass.kinokarteEntwerten).toHaveBeenLastCalledWith('k-2', 'v-1');
+    expect(seite.text).toMatch(/Zutritt Kinokarte k-1/);
+    expect(seite.text).toMatch(/wurde schon gescannt\. ?Kinokarte k-2/);
+    expect(seite.text).not.toContain('Wird geprüft');
   });
 
   it.each([

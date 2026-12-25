@@ -14,11 +14,17 @@ import { MatInput } from '@angular/material/input';
 
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
+import { Fehlerart } from '../../../shared/vorgang';
 import { heute, uhrzeitVon } from '../../../shared/zeit';
 import { AblaufplaeneAnsehenFacade } from '../../application/ablaufplaene-ansehen.facade';
 import { EinlassKontrollierenFacade } from '../../application/einlass-kontrollieren.facade';
-import { Veranstaltung, veranstaltungen } from '../../domain/ablauf';
+import { Kartennummer, Veranstaltung, veranstaltungen } from '../../domain/ablauf';
 import { EINLASS_FEHLER, PLAN_FEHLER } from '../fehlertexte';
+
+interface Ergebnis {
+  readonly kartennummer: Kartennummer;
+  readonly fehler: Fehlerart | undefined;
+}
 
 /** Kinokarten scannen. Der Scanner arbeitet wie eine Tastatur und schließt mit der Eingabetaste ab. */
 @Component({
@@ -64,18 +70,27 @@ import { EINLASS_FEHLER, PLAN_FEHLER } from '../fehlertexte';
           <input #codeFeld matInput type="text" autocomplete="off" />
         </mat-form-field>
         <div class="aktionen">
-          <button matButton="filled" type="submit" [disabled]="einlass.entwerten.laedt()">
-            Prüfen
-          </button>
+          <button matButton="filled" type="submit">Prüfen</button>
         </div>
       </form>
       <div class="ergebnis">
         <div role="status">
-          @if (zutritt()) {
-            <p class="meldung">Zutritt</p>
+          @for (e of zutritte(); track $index) {
+            <p class="meldung">
+              Zutritt <span class="nummer">Kinokarte {{ e.kartennummer }}</span>
+            </p>
           }
         </div>
-        <app-fehlermeldung [fehler]="fehler()" [texte]="einlassFehler" />
+        @for (e of abgelehnte(); track $index) {
+          <app-fehlermeldung [fehler]="e.fehler" [texte]="einlassFehler" />
+          <p class="nummer">Kinokarte {{ e.kartennummer }}</p>
+        }
+        @if (offen() > 0) {
+          <p class="nummer">Wird geprüft …</p>
+        }
+        @if (ohneVorstellung()) {
+          <app-fehlermeldung fehler="VorstellungFehlt" [texte]="einlassFehler" />
+        }
       </div>
     </main>
   `,
@@ -87,22 +102,29 @@ import { EINLASS_FEHLER, PLAN_FEHLER } from '../fehlertexte';
       margin-top: 1rem;
       font: var(--mat-sys-headline-small);
     }
+    .nummer {
+      display: block;
+      font: var(--mat-sys-body-medium);
+      overflow-wrap: anywhere;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EinlassPage {
   protected readonly plaene = inject(AblaufplaeneAnsehenFacade);
-  protected readonly einlass = inject(EinlassKontrollierenFacade);
+  private readonly einlass = inject(EinlassKontrollierenFacade);
   protected readonly planFehler = PLAN_FEHLER;
   protected readonly einlassFehler = EINLASS_FEHLER;
 
   protected readonly tag = signal(heute());
   protected readonly vorstellungId = signal('');
-  protected readonly zutritt = signal(false);
-  private readonly ohneVorstellung = signal(false);
-  protected readonly fehler = computed(() =>
-    this.ohneVorstellung() ? 'VorstellungFehlt' : this.einlass.entwerten.fehler(),
-  );
+  protected readonly ohneVorstellung = signal(false);
+  /** Gescannte Kinokarten, deren Prüfung noch läuft. */
+  protected readonly offen = signal(0);
+  /** Alle Ergebnisse, seit zuletzt nichts mehr offen war. So verdrängt bei schnellen Scans keines das andere. */
+  private readonly ergebnisse = signal<readonly Ergebnis[]>([]);
+  protected readonly zutritte = computed(() => this.ergebnisse().filter((e) => !e.fehler));
+  protected readonly abgelehnte = computed(() => this.ergebnisse().filter((e) => e.fehler));
   protected readonly auswahlliste = computed(() => {
     const plan = this.plaene.gesamtablaufplan.daten();
     return plan ? veranstaltungen(plan) : [];
@@ -127,28 +149,30 @@ export class EinlassPage {
 
   protected vorstellungWaehlen(id: string): void {
     this.vorstellungId.set(id);
-    this.zuruecksetzen();
+    this.ohneVorstellung.set(false);
+    this.ergebnisse.set([]);
     this.codeFeld().nativeElement.focus();
   }
 
   protected async scannen(code: string): Promise<void> {
-    this.zuruecksetzen();
+    this.ohneVorstellung.set(false);
+    if (this.offen() === 0) {
+      this.ergebnisse.set([]);
+    }
     if (!this.vorstellungId()) {
       this.ohneVorstellung.set(true);
       return;
     }
-    if (!code.trim()) {
+    const kartennummer = code.trim();
+    if (!kartennummer) {
       return;
     }
     // Sofort frei für die nächste Kinokarte.
     this.codeFeld().nativeElement.value = '';
     this.codeFeld().nativeElement.focus();
-    this.zutritt.set(await this.einlass.kinokarteEntwerten(code.trim(), this.vorstellungId()));
-  }
-
-  private zuruecksetzen(): void {
-    this.zutritt.set(false);
-    this.ohneVorstellung.set(false);
-    this.einlass.entwerten.fehlerVerwerfen();
+    this.offen.update((n) => n + 1);
+    const fehler = await this.einlass.kinokarteEntwerten(kartennummer, this.vorstellungId());
+    this.offen.update((n) => n - 1);
+    this.ergebnisse.update((bisher) => [...bisher, { kartennummer, fehler }]);
   }
 }

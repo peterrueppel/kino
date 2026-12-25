@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { mitAngehaltenerAntwort } from '../../seiten/angehalten';
 import { isoTag } from '../../zeit';
 import { Given, Then, When } from '../test';
 
@@ -28,11 +29,14 @@ When(
     await page.goto('/abrechnung/auslastung');
     await page.getByLabel('Von').fill(isoTag(von));
     await page.getByLabel('Bis').fill(isoTag(bis));
-    const antwort = page.waitForResponse((r) =>
-      r.url().includes(`von=${isoTag(von)}&bis=${isoTag(bis)}`),
+    const laedt = page.getByText('Auslastung wird geladen');
+    await mitAngehaltenerAntwort(
+      page,
+      `von=${isoTag(von)}&bis=${isoTag(bis)}`,
+      () => page.getByRole('button', { name: 'Anzeigen' }).click(),
+      { sichtbar: laedt },
     );
-    await page.getByRole('button', { name: 'Anzeigen' }).click();
-    await antwort;
+    await expect(laedt).toBeHidden();
   },
 );
 When('der Kinoadmin die Kinowoche ab {string} abrechnet', async ({ page }, ab: string) => {

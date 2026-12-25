@@ -18,6 +18,12 @@ spring:
         # Aufzählungen nur als Name, nie als Nummer (umsetzung/contracts/openapi)
         fail-on-numbers-for-enums: true
 
+server:
+  tomcat:
+    threads:
+      # Weniger als Verbindungen: Ein Aufruf behält seine, bis seine Events zugestellt sind, das Zustellen braucht weitere
+      max: 30
+
 kino:
   buchhaltung:
     # Hierhin kommt die Wochenabrechnung als CSV-Datei

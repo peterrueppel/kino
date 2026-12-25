@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 
-import { Vorgang } from '../../shared/vorgang';
+import { Fehlerart, Vorgang } from '../../shared/vorgang';
 import { Kartennummer, VorstellungId } from '../domain/ablauf';
 import { EinlassKontrollierenPort } from './einlass-kontrollieren.port';
 
@@ -8,14 +8,21 @@ import { EinlassKontrollierenPort } from './einlass-kontrollieren.port';
 export class EinlassKontrollierenFacade {
   private readonly port = inject(EinlassKontrollierenPort);
 
-  readonly entwerten = new Vorgang();
+  private readonly entwerten = new Vorgang();
+  private letzte: Promise<unknown> = Promise.resolve();
 
-  async kinokarteEntwerten(
+  /** Prüft eine Kinokarte nach der anderen, keine geht verloren. Liefert den Grund, wenn es keinen Zutritt gibt. */
+  kinokarteEntwerten(
     kartennummer: Kartennummer,
     vorstellungId: VorstellungId,
-  ): Promise<boolean> {
-    return !!(await this.entwerten.ausfuehren(() =>
-      this.port.kinokarteEntwerten(kartennummer, vorstellungId),
-    ));
+  ): Promise<Fehlerart | undefined> {
+    const pruefung = this.letzte.then(async () => {
+      await this.entwerten.ausfuehren(() =>
+        this.port.kinokarteEntwerten(kartennummer, vorstellungId),
+      );
+      return this.entwerten.fehler();
+    });
+    this.letzte = pruefung;
+    return pruefung;
   }
 }

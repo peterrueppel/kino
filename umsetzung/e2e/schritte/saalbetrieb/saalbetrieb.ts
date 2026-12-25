@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { mitAngehaltenerAntwort } from '../../seiten/angehalten';
 import { isoTag } from '../../zeit';
 import { Given, Then, When } from '../test';
 
@@ -45,7 +46,12 @@ Given('die ausgestellte Kinokarte wurde zurückgegeben', async ({ saalbetrieb, k
 /** Seite Ablaufpläne (konzeption/ux/saalbetrieb/ux.md). */
 async function ablaufplaeneOeffnen(page: Page, tag: string): Promise<void> {
   await page.goto('/saalbetrieb/ablaufplaene');
-  await page.getByLabel('Tag', { exact: true }).fill(isoTag(tag));
+  await mitAngehaltenerAntwort(
+    page,
+    `gesamtablaufplan-anzeigen?tag=${isoTag(tag)}`,
+    () => page.getByLabel('Tag', { exact: true }).fill(isoTag(tag)),
+    { verborgen: page.getByText('An diesem Tag gibt es keine Vorstellungen.') },
+  );
 }
 
 /** Seite Einlass. Der Scanner tippt die Kartennummer und schließt mit der Eingabetaste ab. */
@@ -116,6 +122,7 @@ Then('zeigt der Gesamtablaufplan die Säle {string}', async ({ page }, saele: st
 Then('ist {string} als Sonderveranstaltung markiert', async ({ page }, titel: string) => {
   await expect(ablaufpunkt(page, titel).getByText('Sonderveranstaltung')).toBeVisible();
 });
-Then('erhält der Kinobesucher Zutritt', async ({ page }) => {
-  await expect(page.getByRole('status')).toHaveText('Zutritt');
+Then('erhält der Kinobesucher Zutritt', async ({ page, kino }) => {
+  const [kartennummer] = await kino.kartennummern();
+  await expect(page.getByRole('status')).toHaveText(`Zutritt Kinokarte ${kartennummer}`);
 });

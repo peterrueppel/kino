@@ -46,7 +46,7 @@
 | T5 | Bezahlsystem und E-Mail-Versand sind simuliert. Jede Zahlung gelingt, E-Mails werden nur (ohne Adresse) protokolliert | Es gibt keine Schnittstellenbeschreibung. Im Profil `e2e` lässt sich eine Ablehnung einstellen |
 | T6 | Die Buchhaltung erhält eine CSV-Datei je Kinowoche, Verzeichnis `kino.buchhaltung.verzeichnis` | Wie der heutige Export. Das Format ist erfunden, die Frage nach einer SAP-Schnittstelle bleibt offen |
 | T7 | Gleichzeitige Änderungen an einem Aggregat laufen über eine Zeilensperre nacheinander | Verhindert doppelt vergebene Plätze. Alternative: Versionsnummer mit Wiederholung |
-| T8 | Events zwischen den Kontexten werden nach dem Commit im selben Prozess zugestellt und bei einem Fehler nicht wiederholt | Für den Betrieb bräuchte es eine Outbox, sonst kann z. B. ein Verkauf in der Abrechnung fehlen |
+| T8 | Events zwischen den Kontexten werden nach dem Commit im selben Prozess zugestellt, einzeln und in der Reihenfolge ihres Entstehens. Bei einem Fehler wird nicht wiederholt | Für den Betrieb bräuchte es eine Outbox, sonst kann z. B. ein Verkauf in der Abrechnung fehlen. Die Reihenfolge gilt nur innerhalb eines Prozesses, mehrere Instanzen bräuchten sie in der Outbox |
 | T9 | Es gibt keine Anmeldung und keine Rollenprüfung, auch „Kasse“ ist für jeden aufrufbar | Weder Modell noch Fallstudie beschreiben eine Anmeldung. Vor echtem Betrieb nötig |
 | T10 | Neue Abhängigkeit `qrcode-generator` im Frontend (MIT, ohne weitere Abhängigkeiten) | Kinokarten sollen einen QR-Code tragen. Er enthält nur die Kartennummer |
 

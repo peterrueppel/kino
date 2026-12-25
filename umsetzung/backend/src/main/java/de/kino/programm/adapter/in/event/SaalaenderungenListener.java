@@ -30,7 +30,7 @@ class SaalaenderungenListener {
                 new SaalId(event.saalId()), event.name(), groesse(event.gueltigAb(), event.reihen())));
     }
 
-    /** Die Reihenfolge zählt: Erst danach wird kein Plan mehr mit der alten Größe freigegeben. */
+    /** Die Reihenfolge zählt: Das Anpassen wartet auf laufende Freigaben, danach wird kein Plan mehr mit der alten Größe freigegeben. */
     @TransactionalEventListener
     void saalUmgebaut(SaalUmgebaut event) {
         SaalId saalId = new SaalId(event.saalId());

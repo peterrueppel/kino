@@ -118,9 +118,10 @@ public class WochenplanErstellenService implements WochenplanErstellen {
     @Transactional
     public VorstellungId vorstellungPlanen(VorstellungPlanenCommand c) {
         Wochenplan plan = lade(c.wochenplanId());
+        List<Belegung> nachbarn = belegungenDerNachbarn(plan);
         Vorstellung neue = bestimme(new Vorstellungsangaben(
                 c.art(), c.saalId(), c.beginn(), c.filmId(), c.titel(), c.dauer(), c.kartenpreis()));
-        VorstellungId id = plan.vorstellungPlanen(neue, belegungenDerNachbarn(plan));
+        VorstellungId id = plan.vorstellungPlanen(neue, nachbarn);
         speichere(plan);
         return id;
     }
@@ -156,10 +157,11 @@ public class WochenplanErstellenService implements WochenplanErstellen {
     @Transactional
     public VorstellungId zusatzvorstellungPlanen(ZusatzvorstellungPlanenCommand c) {
         Wochenplan plan = lade(c.wochenplanId());
+        List<Belegung> nachbarn = belegungenDerNachbarn(plan);
         Vorstellung neue = bestimme(new Vorstellungsangaben(
                 c.art(), c.saalId(), c.beginn(), c.filmId(), c.titel(), c.dauer(), c.kartenpreis()));
         Saal saal = saele.finde(c.saalId()).orElseThrow();
-        VorstellungId id = plan.zusatzvorstellungPlanen(neue, belegungenDerNachbarn(plan),
+        VorstellungId id = plan.zusatzvorstellungPlanen(neue, nachbarn,
                 new Planveroeffentlichung(Map.of(saal.id(), saal)), uhr.instant());
         speichere(plan);
         return id;
@@ -189,6 +191,7 @@ public class WochenplanErstellenService implements WochenplanErstellen {
                 Optional.ofNullable(angaben.filmId()).flatMap(filme::finde), saele.finde(angaben.saalId()));
     }
 
+    /** Vor den Sälen laden: Gesperrt werden überall erst die Wochenpläne, dann die Säle. */
     private List<Belegung> belegungenDerNachbarn(Wochenplan plan) {
         return wochenplanabgrenzung.belegungenDerNachbarn(
                 Stream.of(plan.ersterTag().minusDays(KINOWOCHE), plan.ersterTag().plusDays(KINOWOCHE))
