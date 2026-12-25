@@ -1,5 +1,6 @@
 import { problem } from '../../../../testing/problem';
 import { Seite } from '../../../../testing/seite';
+import { GemerkteAuftragsnummerPort } from '../../application/gemerkte-auftragsnummer.port';
 import { KinokartenKaufenPort } from '../../application/kinokarten-kaufen.port';
 import { Kartenstatus, KinokarteAnsicht } from '../../domain/verkauf';
 import { KinokartenPage } from './kinokarten-page';
@@ -19,15 +20,30 @@ describe('Seite Kinokarten', () => {
     kinokartenZurueckgeben: vi.fn<KinokartenKaufenPort['kinokartenZurueckgeben']>(),
   };
 
+  const gemerkt = {
+    lesen: vi.fn<GemerkteAuftragsnummerPort['lesen']>(),
+    merken: vi.fn<GemerkteAuftragsnummerPort['merken']>(),
+    vergessen: vi.fn<GemerkteAuftragsnummerPort['vergessen']>(),
+  };
+  const oeffne = (vertriebsweg = 'ONLINE') =>
+    Seite.oeffne(
+      KinokartenPage,
+      [
+        { provide: KinokartenKaufenPort, useValue: port },
+        { provide: GemerkteAuftragsnummerPort, useValue: gemerkt },
+      ],
+      { vertriebsweg },
+    );
+
   async function suche(): Promise<Seite> {
-    const providers = [{ provide: KinokartenKaufenPort, useValue: port }];
-    const seite = await Seite.oeffne(KinokartenPage, providers, { vertriebsweg: 'ONLINE' });
+    const seite = await oeffne();
     await seite.fuelle('Auftragsnummer', ' a-1 ');
     await seite.klicke('Anzeigen');
     return seite;
   }
 
   beforeEach(() => {
+    Object.values(gemerkt).forEach((m) => m.mockReset());
     port.kinokartenAnzeigen
       .mockReset()
       .mockResolvedValue([kinokarte(1, 'GUELTIG'), kinokarte(2, 'GUELTIG')]);
@@ -37,6 +53,7 @@ describe('Seite Kinokarten', () => {
   it('gibt nach Rückfrage eine Kinokarte zurück und lädt neu', async () => {
     const seite = await suche();
     expect(port.kinokartenAnzeigen).toHaveBeenCalledWith('a-1');
+    expect(gemerkt.merken).toHaveBeenCalledWith('a-1');
     port.kinokartenAnzeigen.mockResolvedValue([kinokarte(1, 'ZURUECKGEGEBEN')]);
     await seite.klicke('Kinokarte Reihe 2, Platz 1 zurückgeben');
     expect(port.kinokartenZurueckgeben).not.toHaveBeenCalled();
@@ -65,5 +82,29 @@ describe('Seite Kinokarten', () => {
   it('eine unbekannte Auftragsnummer', async () => {
     port.kinokartenAnzeigen.mockRejectedValue(problem('kartenverkauf:auftrag-unbekannt'));
     expect((await suche()).text).toContain('Zu dieser Auftragsnummer gibt es keine Kinokarten.');
+    expect(gemerkt.merken).not.toHaveBeenCalled();
+    expect(gemerkt.vergessen).not.toHaveBeenCalled();
+  });
+
+  it('zeigt die Kinokarten zur gemerkten Auftragsnummer ohne Eingabe', async () => {
+    gemerkt.lesen.mockReturnValue('a-7');
+    expect((await oeffne()).text).toContain('Reihe 2, Platz 1');
+    expect(port.kinokartenAnzeigen).toHaveBeenCalledExactlyOnceWith('a-7');
+  });
+
+  it('vergisst eine gemerkte Auftragsnummer, die es nicht mehr gibt', async () => {
+    gemerkt.lesen.mockReturnValue('a-7');
+    port.kinokartenAnzeigen.mockRejectedValue(problem('kartenverkauf:auftrag-unbekannt'));
+    await oeffne();
+    expect(gemerkt.vergessen).toHaveBeenCalledOnce();
+  });
+
+  it('an der Kasse wird nichts gemerkt und nichts vorbelegt', async () => {
+    gemerkt.lesen.mockReturnValue('a-7');
+    const seite = await oeffne('KASSE');
+    expect(port.kinokartenAnzeigen).not.toHaveBeenCalled();
+    await seite.fuelle('Auftragsnummer', 'a-1');
+    await seite.klicke('Anzeigen');
+    expect(gemerkt.merken).not.toHaveBeenCalled();
   });
 });

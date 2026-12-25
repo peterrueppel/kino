@@ -1,5 +1,6 @@
 import { problem } from '../../../../testing/problem';
 import { Seite } from '../../../../testing/seite';
+import { GemerkteAuftragsnummerPort } from '../../application/gemerkte-auftragsnummer.port';
 import { KinokartenKaufenPort } from '../../application/kinokarten-kaufen.port';
 import { Belegungsplan, PlatzBelegung, PlatzStatus, Sitzplatz } from '../../domain/verkauf';
 import { KaufPage } from './kauf-page';
@@ -27,11 +28,19 @@ describe('Seite Kinokarten kaufen', () => {
     kinokartenAnzeigen: vi.fn<KinokartenKaufenPort['kinokartenAnzeigen']>(),
     kinokartenZurueckgeben: vi.fn<KinokartenKaufenPort['kinokartenZurueckgeben']>(),
   };
+  const gemerkt = { lesen: vi.fn(), merken: vi.fn(), vergessen: vi.fn() };
   const oeffne = (vertriebsweg: string) =>
-    Seite.oeffne(KaufPage, [{ provide: KinokartenKaufenPort, useValue: port }], { vertriebsweg });
+    Seite.oeffne(
+      KaufPage,
+      [
+        { provide: KinokartenKaufenPort, useValue: port },
+        { provide: GemerkteAuftragsnummerPort, useValue: gemerkt },
+      ],
+      { vertriebsweg },
+    );
 
   beforeEach(() => {
-    Object.values(port).forEach((m) => m.mockReset());
+    [...Object.values(port), gemerkt.merken].forEach((m) => m.mockReset());
     port.belegungsplanAnzeigen.mockResolvedValue(plan);
     port.sitzplaetzeReservieren.mockResolvedValue({
       reservierungId: 'r-1',
@@ -78,6 +87,7 @@ describe('Seite Kinokarten kaufen', () => {
       email: 'b@example.org',
     });
     expect(seite.text).toContain('Gesamtpreis 22,00 €. Deine Auftragsnummer lautet a-1');
+    expect(gemerkt.merken).toHaveBeenCalledWith('a-1');
     expect(seite.element.querySelector('app-qr-code path')?.getAttribute('d')).not.toBe('');
   });
 
@@ -92,6 +102,7 @@ describe('Seite Kinokarten kaufen', () => {
       zahlungsart: 'BAR',
       email: undefined,
     });
+    expect(gemerkt.merken).not.toHaveBeenCalled();
   });
 
   it('übernimmt den Vorschlag oder meldet, dass es keinen gibt', async () => {

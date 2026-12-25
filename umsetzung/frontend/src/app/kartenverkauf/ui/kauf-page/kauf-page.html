@@ -22,6 +22,9 @@
         <p class="meldung">
           Der Kauf ist abgeschlossen, Gesamtpreis {{ gesamtpreis() }}. Deine Auftragsnummer lautet
           <strong>{{ nummer }}</strong>. Damit findest du die Kinokarten wieder.
+          @if (vertriebsweg === 'ONLINE') {
+            Bis du diesen Tab schließt, stehen sie auch unter „Meine Kinokarten“.
+          }
         </p>
       </div>
       <app-auftrag [auftragsnummer]="nummer" [vertriebsweg]="vertriebsweg" />

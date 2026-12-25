@@ -1,5 +1,6 @@
 import { problem } from '../../../../testing/problem';
 import { Seite } from '../../../../testing/seite';
+import { GemerkteAuftragsnummerPort } from '../../application/gemerkte-auftragsnummer.port';
 import { KinokartenKaufenPort } from '../../application/kinokarten-kaufen.port';
 import { VorstellungZumVerkauf } from '../../domain/verkauf';
 import { KassePage } from './kasse-page';
@@ -12,6 +13,7 @@ describe('Seite Kasse', () => {
     Seite.oeffne(
       KassePage,
       [
+        { provide: GemerkteAuftragsnummerPort, useValue: {} },
         {
           provide: KinokartenKaufenPort,
           useValue: { vorstellungenZumVerkaufAnzeigen: anzeigen },

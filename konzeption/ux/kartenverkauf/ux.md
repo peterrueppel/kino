@@ -28,7 +28,7 @@ Die Kasse nutzt die beiden letzten Seiten unter eigener Adresse. Dort gibt es zu
 | `SitzplaetzeReservieren` | „Weiter zum Bezahlen“ | höchstens 10 Plätze wählbar | Gesamtpreis und Uhrzeit, bis zu der reserviert ist (`ReservierungAnsicht.gueltigBis`) |
 | `KaufAbschliessen` | „Jetzt bezahlen“, an der Kasse „Kauf abschließen“ | online mit E-Mail-Adresse und unbar | Auftragsnummer, Gesamtpreis und Kinokarten mit QR-Code |
 | `KaufAbbrechen` | „Kauf abbrechen“ | ohne Rückfrage | Belegungsplan, Plätze wieder frei |
-| `KinokartenAnzeigen` | nach dem Kauf oder mit der Auftragsnummer | je Kinokarte Titel, Beginn, Platz, QR-Code, Kartennummer, „Drucken“ | |
+| `KinokartenAnzeigen` | nach dem Kauf oder mit der Auftragsnummer. Online merkt sich der Browser die letzte Auftragsnummer bis zum Schließen des Tabs, „Meine Kinokarten“ zeigt die Kinokarten dann sofort. An der Kasse nicht, dort wechselt die Kundschaft | je Kinokarte Titel, Beginn, Platz, QR-Code, Kartennummer, „Drucken“ | |
 | `KinokartenZurueckgeben` | „Zurückgeben“ an der Kinokarte oder „Alle zurückgeben“ | Rückfrage nennt die Plätze | „Die Kinokarte ist zurückgegeben.“ |
 
 ## Fehler

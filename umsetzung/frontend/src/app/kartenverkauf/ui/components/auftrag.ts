@@ -60,7 +60,7 @@ export class Auftrag {
   }
 
   protected laden(): Promise<void> {
-    return this.facade.ladeKinokartenAnzeigen(this.auftragsnummer());
+    return this.facade.ladeKinokartenAnzeigen(this.auftragsnummer(), this.vertriebsweg());
   }
 
   protected async zurueckgeben(auswahl: readonly KinokarteAnsicht[]): Promise<void> {

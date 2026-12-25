@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 
+import { GemerkteAuftragsnummerSessionStorageAdapter } from './adapter/browser/gemerkte-auftragsnummer.session-storage-adapter';
 import { KinokartenKaufenHttpAdapter } from './adapter/http/kinokarten-kaufen.http-adapter';
+import { GemerkteAuftragsnummerPort } from './application/gemerkte-auftragsnummer.port';
 import { KinokartenKaufenPort } from './application/kinokarten-kaufen.port';
 
 const seiten: Routes = [
@@ -21,7 +23,13 @@ const seiten: Routes = [
 export const kartenverkaufRoutes: Routes = [
   {
     path: '',
-    providers: [{ provide: KinokartenKaufenPort, useClass: KinokartenKaufenHttpAdapter }],
+    providers: [
+      { provide: KinokartenKaufenPort, useClass: KinokartenKaufenHttpAdapter },
+      {
+        provide: GemerkteAuftragsnummerPort,
+        useClass: GemerkteAuftragsnummerSessionStorageAdapter,
+      },
+    ],
     children: [
       {
         path: 'kasse',

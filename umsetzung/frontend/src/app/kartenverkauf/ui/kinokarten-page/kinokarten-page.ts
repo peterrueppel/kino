@@ -52,8 +52,11 @@ import { Auftrag } from '../components/auftrag';
 export class KinokartenPage {
   protected readonly vertriebsweg: Vertriebsweg =
     inject(ActivatedRoute).snapshot.data['vertriebsweg'];
-  protected readonly eingabe = new FormControl('', { nonNullable: true });
-  protected readonly auftragsnummer = signal('');
+  /** Nach dem Kauf oder dem Neuladen sind die Kinokarten ohne Eingabe wieder da. */
+  private readonly gemerkte =
+    inject(KinokartenKaufenFacade).gemerkteAuftragsnummer(this.vertriebsweg) ?? '';
+  protected readonly eingabe = new FormControl(this.gemerkte, { nonNullable: true });
+  protected readonly auftragsnummer = signal(this.gemerkte);
 
   protected suchen(): void {
     this.auftragsnummer.set(this.eingabe.value.trim());

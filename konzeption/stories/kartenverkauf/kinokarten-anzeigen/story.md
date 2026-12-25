@@ -5,10 +5,10 @@
 **damit** ich sie ausdrucken oder am Einlass vorzeigen kann.
 
 ## Beschreibung
-Wer die Auftragsnummer kennt, sieht alle Kinokarten des Kaufs mit Titel, Beginn, Sitzplatz und Zustand.
+Wer die Auftragsnummer kennt, sieht alle Kinokarten des Kaufs mit Titel, Beginn, Sitzplatz und Zustand. Online merkt sich der Browser die letzte Auftragsnummer, bis der Tab geschlossen wird.
 
 ## Regeln
-- Fachliche Fehler gibt es nicht.
+- Eine unbekannte Auftragsnummer wird abgelehnt (`AuftragUnbekannt`).
 
 ## Bezug
 - Kontext: Kartenverkauf
