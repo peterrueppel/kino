@@ -1,0 +1,59 @@
+package de.kino.programm.application.service;
+
+import de.kino.programm.application.port.in.PlanungsAnsicht;
+import de.kino.programm.application.port.in.PlanungsEintrag;
+import de.kino.programm.application.port.in.WochenplanAnsicht;
+import de.kino.programm.application.port.in.WochenplanEintrag;
+import de.kino.programm.application.port.out.SaalRepository;
+import de.kino.programm.domain.model.Saal;
+import de.kino.programm.domain.model.SaalId;
+import de.kino.programm.domain.model.Vorstellung;
+import de.kino.programm.domain.model.Wochenplan;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/** Bildet die Read Models zu einem Wochenplan, nach Beginn sortiert, bei gleichem Beginn nach Saal. */
+final class Wochenplansichten {
+
+    private Wochenplansichten() {
+    }
+
+    /** Öffentlich: nur öffentliche und nicht abgesetzte Vorstellungen. */
+    static WochenplanAnsicht oeffentlich(Wochenplan plan, SaalRepository saele) {
+        Map<SaalId, Saal> jeId = saeleDes(plan, saele);
+        return new WochenplanAnsicht(plan.id(), plan.ersterTag(), sortiert(plan, jeId)
+                .filter(v -> v.art().oeffentlich() && !v.istAbgesetzt())
+                .map(v -> new WochenplanEintrag(v.id(), v.art(), v.titel(), v.altersfreigabe(),
+                        jeId.get(v.saalId()).name(), v.beginn(), v.ende(), v.kartenpreis()))
+                .toList());
+    }
+
+    static PlanungsAnsicht planung(Wochenplan plan, SaalRepository saele) {
+        Map<SaalId, Saal> jeId = saeleDes(plan, saele);
+        List<PlanungsEintrag> eintraege = sortiert(plan, jeId)
+                .map(v -> new PlanungsEintrag(v.id(), v.art(), v.filmId(), v.titel(), v.altersfreigabe(), v.werbung(),
+                        v.eisverkauf(), v.saalId(), jeId.get(v.saalId()).name(), v.beginn(), v.ende(), v.kartenpreis(),
+                        v.zusatzvorstellung(), v.absetzungsgrund()))
+                .toList();
+        return new PlanungsAnsicht(plan.id(), plan.ersterTag(), plan.status(), plan.offenerErsatz(), eintraege);
+    }
+
+    static Map<SaalId, Saal> saeleDes(Wochenplan plan, SaalRepository saele) {
+        return plan.vorstellungen().stream()
+                .map(Vorstellung::saalId)
+                .distinct()
+                .map(id -> saele.finde(id).orElseThrow())
+                .collect(Collectors.toMap(Saal::id, Function.identity()));
+    }
+
+    private static Stream<Vorstellung> sortiert(Wochenplan plan, Map<SaalId, Saal> saele) {
+        return plan.vorstellungen().stream()
+                .sorted(Comparator.comparing(Vorstellung::beginn)
+                        .thenComparing(v -> saele.get(v.saalId()).name())
+                        .thenComparing(v -> v.id().value()));
+    }
+}

@@ -1,9 +1,10 @@
 package de.kino.programm.domain.model;
 
+import de.kino.shared.domain.Kennung;
 import de.kino.shared.domain.ValidationException;
 import java.util.UUID;
 
-public record FilmId(UUID value) {
+public record FilmId(UUID value) implements Kennung {
 
     public FilmId {
         if (value == null) {

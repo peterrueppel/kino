@@ -54,9 +54,7 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule published_language_nur_mit_jdk_typen = classes()
             .that().resideInAPackage(BASE + ".*.api..")
-            .should().onlyDependOnClassesThat().resideInAnyPackage("java..", BASE + ".*.api..")
-            // Noch veröffentlicht kein Slice ein Event, es gibt kein api-Paket. Die Regel gilt, sobald es eines gibt.
-            .allowEmptyShould(true);
+            .should().onlyDependOnClassesThat().resideInAnyPackage("java..", BASE + ".*.api..");
 
     @ArchTest
     static final ArchRule kontexte_nur_ueber_published_language = classes()

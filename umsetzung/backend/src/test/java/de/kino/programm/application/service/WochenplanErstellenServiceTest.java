@@ -3,6 +3,7 @@ package de.kino.programm.application.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import de.kino.TestUhr;
 import de.kino.programm.application.port.in.FilmAnlegenCommand;
 import de.kino.programm.application.port.in.FilmAuswahl;
 import de.kino.programm.application.port.in.FilmeZurPlanungAnzeigenQuery;
@@ -24,7 +25,8 @@ class WochenplanErstellenServiceTest {
 
     private final InMemoryFilmRepository filme = new InMemoryFilmRepository();
     private final List<Object> gemeldet = new ArrayList<>();
-    private final WochenplanErstellenService service = new WochenplanErstellenService(filme, gemeldet::addAll);
+    private final WochenplanErstellenService service = new WochenplanErstellenService(filme,
+            new InMemorySaalRepository(), new InMemoryWochenplanRepository(), plan -> { }, gemeldet::addAll, new TestUhr());
 
     @Test
     @DisplayName("FilmAnlegen: der Film wird gespeichert und FilmAngelegt gemeldet")

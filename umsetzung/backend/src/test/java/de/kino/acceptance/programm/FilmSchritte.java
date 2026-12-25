@@ -4,16 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.kino.programm.application.port.in.FilmAnlegenCommand;
 import de.kino.programm.application.port.in.FilmAuswahl;
+import de.kino.programm.application.port.in.FilmKorrigierenCommand;
+import de.kino.programm.application.port.in.VerleihvorgabeErfassenCommand;
+import de.kino.programm.application.port.in.WerbungZuordnenCommand;
 import de.kino.programm.application.port.in.FilmeZurPlanungAnzeigenQuery;
 import de.kino.programm.domain.model.Altersfreigabe;
-import de.kino.programm.domain.model.Film;
+import de.kino.programm.domain.model.FilmId;
 import de.kino.programm.domain.model.Werbespot;
 import io.cucumber.java.de.Angenommen;
 import io.cucumber.java.de.Dann;
 import io.cucumber.java.de.Wenn;
 import java.time.Duration;
 import java.util.List;
-import java.util.stream.Stream;
 
 public class FilmSchritte {
 
@@ -34,24 +36,30 @@ public class FilmSchritte {
         welt.wochenplanErstellen.filmAnlegen(command(titel, minuten, altersfreigabe));
     }
 
-    // Verleihvorgaben und Werbung gehen direkt in den Fake, bis VerleihvorgabeErfassen und WerbungZuordnen umgesetzt sind.
-
     @Angenommen("dem Film {string} ist der Werbespot {string} mit {int} Minuten zugeordnet")
-    public void werbespotIstZugeordnet(String titel, String werbespot, int minuten) {
-        Film film = gespeicherterFilm(titel);
-        ersetze(film, film.verleihvorgaben(),
-                ergaenzt(film.werbung(), new Werbespot(werbespot, Duration.ofMinutes(minuten))));
+    @Wenn("der Kinomanager dem Film {string} den Werbespot {string} mit {int} Minuten zuordnet")
+    public void werbungZuordnen(String titel, String werbespot, int minuten) {
+        welt.wochenplanErstellen.werbungZuordnen(new WerbungZuordnenCommand(welt.film(titel).id(),
+                List.of(new Werbespot(werbespot, Duration.ofMinutes(minuten)))));
     }
 
     @Angenommen("für den Film {string} ist die Verleihvorgabe {string} erfasst")
-    public void verleihvorgabeIstErfasst(String titel, String vorgabe) {
-        Film film = gespeicherterFilm(titel);
-        ersetze(film, ergaenzt(film.verleihvorgaben(), vorgabe), film.werbung());
+    @Wenn("der Kinomanager für den Film {string} die Verleihvorgabe {string} erfasst")
+    public void verleihvorgabeErfassen(String titel, String vorgabe) {
+        welt.wochenplanErstellen.verleihvorgabeErfassen(
+                new VerleihvorgabeErfassenCommand(welt.film(titel).id(), vorgabe));
+    }
+
+    @Wenn("der Kinomanager den Film {string} auf {string} mit {int} Minuten und {string} korrigiert")
+    public void filmKorrigieren(String titel, String neuerTitel, int minuten, String altersfreigabe) {
+        FilmId id = welt.film(titel).id();
+        welt.ablauf.versuche(() -> welt.wochenplanErstellen.filmKorrigieren(new FilmKorrigierenCommand(
+                id, neuerTitel, Duration.ofMinutes(minuten), Altersfreigabe.valueOf(altersfreigabe))));
     }
 
     @Wenn("der Kinomanager den Film {string} mit {int} Minuten und {string} anlegt")
     public void filmAnlegen(String titel, int minuten, String altersfreigabe) {
-        welt.versuche(() -> welt.wochenplanErstellen.filmAnlegen(command(titel, minuten, altersfreigabe)));
+        welt.ablauf.versuche(() -> welt.wochenplanErstellen.filmAnlegen(command(titel, minuten, altersfreigabe)));
     }
 
     @Wenn("der Kinomanager die Filme zur Planung ansieht")
@@ -61,14 +69,14 @@ public class FilmSchritte {
 
     @Dann("gibt es den Film {string}")
     public void gibtEsDenFilm(String titel) {
-        assertThat(welt.fehler).isNull();
+        assertThat(welt.ablauf.fehler).isNull();
         assertThat(filmeZurPlanung()).extracting(FilmAuswahl::titel).containsExactly(titel);
     }
 
     @Dann("wird das Anlegen mit {string} abgelehnt")
     public void anlegenWirdAbgelehnt(String fehler) {
-        assertThat(welt.fehler).isNotNull();
-        assertThat(welt.fehler.getClass().getSimpleName()).isEqualTo(fehler);
+        assertThat(welt.ablauf.fehler).isNotNull();
+        assertThat(welt.ablauf.fehler.getClass().getSimpleName()).isEqualTo(fehler);
         assertThat(filmeZurPlanung()).isEmpty();
     }
 
@@ -95,6 +103,7 @@ public class FilmSchritte {
         assertThat(gesehenerFilm(titel).verleihvorgaben()).isEmpty();
     }
 
+    @Dann("hat der Film {string} den Werbespot {string} mit {int} Minuten")
     @Dann("der Film {string} hat den Werbespot {string} mit {int} Minuten")
     public void hatDenWerbespot(String titel, String werbespot, int minuten) {
         assertThat(gesehenerFilm(titel).werbung())
@@ -104,6 +113,11 @@ public class FilmSchritte {
     @Dann("der Film {string} hat die Verleihvorgabe {string}")
     public void hatDieVerleihvorgabe(String titel, String vorgabe) {
         assertThat(gesehenerFilm(titel).verleihvorgaben()).containsExactly(vorgabe);
+    }
+
+    @Dann("hat der Film {string} die Verleihvorgaben {string} und {string}")
+    public void hatDieVerleihvorgaben(String titel, String erste, String zweite) {
+        assertThat(gesehenerFilm(titel).verleihvorgaben()).containsExactly(erste, zweite);
     }
 
     @Dann("sieht er die Filme in der Reihenfolge {string}, {string}")
@@ -123,22 +137,6 @@ public class FilmSchritte {
     private FilmAuswahl gesehenerFilm(String titel) {
         assertThat(gesehen).extracting(FilmAuswahl::titel).containsOnlyOnce(titel);
         return gesehen.stream().filter(film -> film.titel().equals(titel)).findFirst().orElseThrow();
-    }
-
-    private Film gespeicherterFilm(String titel) {
-        return welt.filme.findeAlle().stream()
-                .map(id -> welt.filme.finde(id).orElseThrow())
-                .filter(film -> film.titel().equals(titel))
-                .findFirst().orElseThrow();
-    }
-
-    private void ersetze(Film film, List<String> verleihvorgaben, List<Werbespot> werbung) {
-        welt.filme.speichere(Film.rekonstituieren(film.id(), film.titel(), film.laufzeit(), film.altersfreigabe(),
-                verleihvorgaben, werbung));
-    }
-
-    private static <T> List<T> ergaenzt(List<T> bisher, T neu) {
-        return Stream.concat(bisher.stream(), Stream.of(neu)).toList();
     }
 
     private static FilmAnlegenCommand command(String titel, int minuten, String altersfreigabe) {

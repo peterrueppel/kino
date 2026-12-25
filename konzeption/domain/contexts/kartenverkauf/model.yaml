@@ -232,6 +232,7 @@ readModels:
   - name: KinokarteAnsicht
     attributes:
       - { name: kartennummer, type: Kartennummer }
+      - { name: vorstellungId, type: VorstellungId, description: "Wird für die Rückgabe gebraucht" }
       - { name: titel, type: string }
       - { name: beginn, type: datetime }
       - { name: sitzplatz, type: Sitzplatz }

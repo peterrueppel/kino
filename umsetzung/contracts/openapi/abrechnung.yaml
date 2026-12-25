@@ -1,0 +1,181 @@
+openapi: 3.1.0
+info:
+  title: 'Kino: Abrechnung'
+  version: 1.0.0
+  description: Abgeleitet aus konzeption/domain/contexts/abrechnung/model.yaml. Erst das Modell ändern, dann diesen Vertrag. Zeitpunkte
+    sind UTC, reine Datumsangaben sind Kalendertage in der Ortszeit des Kinos. Nicht erforderliche Felder ohne Wert fehlen.
+tags:
+  - name: Auswerten
+    description: 'Akteur: Kinomanager'
+  - name: WocheAbrechnen
+    description: 'Akteur: Kinoadmin'
+paths:
+  /api/abrechnung/auslastung-anzeigen:
+    get:
+      operationId: auslastungAnzeigen
+      tags:
+        - Auswerten
+      parameters:
+        - name: von
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: bis
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: list<Auslastung>
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Auslastung'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+  /api/abrechnung/wochenabrechnung:
+    post:
+      operationId: wochenabrechnungErstellen
+      tags:
+        - WocheAbrechnen
+      description: Fasst die Vorstellungsabrechnungen der Woche zusammen und übergibt sie der Buchhaltung
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WochenabrechnungErstellenRequest'
+      responses:
+        '201':
+          description: Wochenabrechnung angelegt
+          headers:
+            Location:
+              description: Adresse des neuen Aggregats
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '409':
+          description: 'Fachlicher Fehler: KinowocheBeginntNichtAmDonnerstag, KinowocheNichtBeendet, KinowocheBereitsAbgerechnet'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:abrechnung:kinowoche-beginnt-nicht-am-donnerstag
+                          - urn:problem:abrechnung:kinowoche-nicht-beendet
+                          - urn:problem:abrechnung:kinowoche-bereits-abgerechnet
+components:
+  responses:
+    UngueltigeEingabe:
+      description: Eingabe verletzt Format oder Regel eines Value Objects
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: urn:problem:validation
+            title: Ungültige Eingabe
+            status: 400
+    NichtGefunden:
+      description: Aggregat nicht gefunden
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Nicht gefunden
+            status: 404
+  schemas:
+    WochenabrechnungErstellenRequest:
+      type: object
+      required:
+        - ersterTag
+      properties:
+        ersterTag:
+          type: string
+          format: date
+    Auslastung:
+      type: object
+      required:
+        - vorstellungId
+        - titel
+        - beginn
+        - platzanzahl
+        - verkaufteKinokarten
+        - einnahmen
+        - auslastungProzent
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+        titel:
+          type: string
+        beginn:
+          type: string
+          format: date-time
+        platzanzahl:
+          type: integer
+          format: int64
+        verkaufteKinokarten:
+          type: integer
+          format: int64
+        einnahmen:
+          $ref: '#/components/schemas/Geldbetrag'
+        auslastungProzent:
+          type: string
+          format: decimal
+    Geldbetrag:
+      type: object
+      required:
+        - betrag
+        - waehrung
+      properties:
+        betrag:
+          type: string
+          format: decimal
+        waehrung:
+          type: string
+    ProblemDetails:
+      type: object
+      description: Problem Details nach RFC 9457
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference

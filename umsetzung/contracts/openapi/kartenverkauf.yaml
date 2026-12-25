@@ -1,0 +1,508 @@
+openapi: 3.1.0
+info:
+  title: 'Kino: Kartenverkauf'
+  version: 1.0.0
+  description: Abgeleitet aus konzeption/domain/contexts/kartenverkauf/model.yaml. Erst das Modell ändern, dann diesen Vertrag. Zeitpunkte
+    sind UTC, reine Datumsangaben sind Kalendertage in der Ortszeit des Kinos. Nicht erforderliche Felder ohne Wert fehlen.
+tags:
+  - name: KinokartenKaufen
+    description: 'Akteur: Kinobesucher, Kassenmitarbeiter'
+paths:
+  /api/kartenverkauf/vorstellung/{id}/belegungsplan-anzeigen:
+    get:
+      operationId: belegungsplanAnzeigen
+      tags:
+        - KinokartenKaufen
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: VorstellungId
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Belegungsplan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Belegungsplan'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '409':
+          description: 'Fachlicher Fehler: VorstellungUnbekannt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:kartenverkauf:vorstellung-unbekannt
+  /api/kartenverkauf/vorstellung/{id}/plaetze-vorschlagen:
+    get:
+      operationId: plaetzeVorschlagen
+      tags:
+        - KinokartenKaufen
+      description: Zusammenhängende freie Plätze in einer Reihe, von hinten nach vorne gesucht; leer, wenn es keine gibt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: VorstellungId
+          schema:
+            type: string
+            format: uuid
+        - name: anzahl
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: list<Sitzplatz>
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sitzplatz'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '409':
+          description: 'Fachlicher Fehler: VorstellungUnbekannt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:kartenverkauf:vorstellung-unbekannt
+  /api/kartenverkauf/vorstellung/{id}/sitzplaetze-reservieren:
+    post:
+      operationId: sitzplaetzeReservieren
+      tags:
+        - KinokartenKaufen
+      description: Beginnt einen Kauf und hält die gewählten Plätze
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: VorstellungId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SitzplaetzeReservierenRequest'
+      responses:
+        '200':
+          description: ReservierungId
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - result
+                properties:
+                  result:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: SitzplatzBereitsVergeben, SitzplatzUnbekannt, UngueltigeAnzahlSitzplaetze, VorstellungNichtBuchbar'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:kartenverkauf:sitzplatz-bereits-vergeben
+                          - urn:problem:kartenverkauf:sitzplatz-unbekannt
+                          - urn:problem:kartenverkauf:ungueltige-anzahl-sitzplaetze
+                          - urn:problem:kartenverkauf:vorstellung-nicht-buchbar
+  /api/kartenverkauf/vorstellung/{id}/kauf-abschliessen:
+    post:
+      operationId: kaufAbschliessen
+      tags:
+        - KinokartenKaufen
+      description: Bezahlt die reservierten Plätze, stellt je Platz eine Kinokarte aus und verschickt sie an die E-Mail-Adresse, falls
+        angegeben
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: VorstellungId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KaufAbschliessenRequest'
+      responses:
+        '200':
+          description: Auftragsnummer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - result
+                properties:
+                  result:
+                    type: string
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: ReservierungAbgelaufen, VorstellungNichtBuchbar, BarzahlungNurAnDerKasse, EMailFehlt, ZahlungAbgelehnt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:kartenverkauf:reservierung-abgelaufen
+                          - urn:problem:kartenverkauf:vorstellung-nicht-buchbar
+                          - urn:problem:kartenverkauf:barzahlung-nur-an-der-kasse
+                          - urn:problem:kartenverkauf:email-fehlt
+                          - urn:problem:kartenverkauf:zahlung-abgelehnt
+  /api/kartenverkauf/vorstellung/{id}/kauf-abbrechen:
+    post:
+      operationId: kaufAbbrechen
+      tags:
+        - KinokartenKaufen
+      description: Hebt die Reservierung vorzeitig auf
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: VorstellungId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KaufAbbrechenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+  /api/kartenverkauf/kinokarten-anzeigen:
+    get:
+      operationId: kinokartenAnzeigen
+      tags:
+        - KinokartenKaufen
+      description: Kinokarten eines Kaufs, zum Ausdrucken oder zum Vorzeigen auf dem Handy
+      parameters:
+        - name: auftragsnummer
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: list<KinokarteAnsicht>
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KinokarteAnsicht'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '409':
+          description: 'Fachlicher Fehler: AuftragUnbekannt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:kartenverkauf:auftrag-unbekannt
+  /api/kartenverkauf/vorstellung/{id}/kinokarten-zurueckgeben:
+    post:
+      operationId: kinokartenZurueckgeben
+      tags:
+        - KinokartenKaufen
+      description: Nimmt einzelne oder alle Kinokarten eines Kaufs zurück und erstattet ihren Preis auf dem Zahlungsweg des Kaufs; die
+        Plätze sind wieder frei
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: VorstellungId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KinokartenZurueckgebenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: AuftragUnbekannt, KinokarteNichtGueltig, RueckgabefristAbgelaufen, BarerstattungNurAnDerKasse'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:kartenverkauf:auftrag-unbekannt
+                          - urn:problem:kartenverkauf:kinokarte-nicht-gueltig
+                          - urn:problem:kartenverkauf:rueckgabefrist-abgelaufen
+                          - urn:problem:kartenverkauf:barerstattung-nur-an-der-kasse
+components:
+  responses:
+    UngueltigeEingabe:
+      description: Eingabe verletzt Format oder Regel eines Value Objects
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: urn:problem:validation
+            title: Ungültige Eingabe
+            status: 400
+    NichtGefunden:
+      description: Aggregat nicht gefunden
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Nicht gefunden
+            status: 404
+  schemas:
+    SitzplaetzeReservierenRequest:
+      type: object
+      required:
+        - sitzplaetze
+      properties:
+        sitzplaetze:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sitzplatz'
+    KaufAbschliessenRequest:
+      type: object
+      required:
+        - reservierungId
+        - vertriebsweg
+        - zahlungsart
+      properties:
+        reservierungId:
+          type: string
+          format: uuid
+        vertriebsweg:
+          $ref: '#/components/schemas/Vertriebsweg'
+        zahlungsart:
+          $ref: '#/components/schemas/Zahlungsart'
+        email:
+          $ref: '#/components/schemas/EMail'
+    KaufAbbrechenRequest:
+      type: object
+      required:
+        - reservierungId
+      properties:
+        reservierungId:
+          type: string
+          format: uuid
+    KinokartenZurueckgebenRequest:
+      type: object
+      required:
+        - auftragsnummer
+        - kartennummern
+        - vertriebsweg
+      properties:
+        auftragsnummer:
+          type: string
+        kartennummern:
+          type: array
+          items:
+            type: string
+        vertriebsweg:
+          $ref: '#/components/schemas/Vertriebsweg'
+    Belegungsplan:
+      type: object
+      required:
+        - vorstellungId
+        - titel
+        - beginn
+        - buchbar
+        - kartenpreis
+        - plaetze
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+        titel:
+          type: string
+        beginn:
+          type: string
+          format: date-time
+        buchbar:
+          type: boolean
+        kartenpreis:
+          $ref: '#/components/schemas/Geldbetrag'
+        plaetze:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatzBelegung'
+    Sitzplatz:
+      type: object
+      description: 'Regeln: reihe ist nicht leer; nummer ist mindestens 1.'
+      required:
+        - reihe
+        - nummer
+      properties:
+        reihe:
+          type: string
+        nummer:
+          type: integer
+          format: int64
+    Vertriebsweg:
+      type: string
+      enum:
+        - ONLINE
+        - KASSE
+    Zahlungsart:
+      type: string
+      enum:
+        - UNBAR
+        - BAR
+    EMail:
+      type: object
+      description: 'Regeln: syntaktisch gültige E-Mail-Adresse.'
+      required:
+        - adresse
+      properties:
+        adresse:
+          type: string
+    KinokarteAnsicht:
+      type: object
+      required:
+        - kartennummer
+        - vorstellungId
+        - titel
+        - beginn
+        - sitzplatz
+        - status
+      properties:
+        kartennummer:
+          type: string
+        vorstellungId:
+          type: string
+          format: uuid
+          description: Wird für die Rückgabe gebraucht
+        titel:
+          type: string
+        beginn:
+          type: string
+          format: date-time
+        sitzplatz:
+          $ref: '#/components/schemas/Sitzplatz'
+        status:
+          $ref: '#/components/schemas/Kartenstatus'
+    Geldbetrag:
+      type: object
+      description: 'Regeln: betrag ist nicht negativ.'
+      required:
+        - betrag
+        - waehrung
+      properties:
+        betrag:
+          type: string
+          format: decimal
+        waehrung:
+          type: string
+    PlatzBelegung:
+      type: object
+      required:
+        - sitzplatz
+        - status
+      properties:
+        sitzplatz:
+          $ref: '#/components/schemas/Sitzplatz'
+        status:
+          $ref: '#/components/schemas/PlatzStatus'
+    Kartenstatus:
+      type: string
+      enum:
+        - GUELTIG
+        - ZURUECKGEGEBEN
+    PlatzStatus:
+      type: string
+      enum:
+        - FREI
+        - RESERVIERT
+        - VERKAUFT
+    ProblemDetails:
+      type: object
+      description: Problem Details nach RFC 9457
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference

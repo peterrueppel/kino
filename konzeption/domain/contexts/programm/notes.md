@@ -64,9 +64,6 @@ Bis zur Klärung gilt das jeweils genannte Verhalten.
 5. **Soll der Kinoadmin vor einem Umbau gewarnt werden, der freigegebene Vorstellungen absetzt, und erfährt der Kinomanager davon?** Heute: Der Kinoadmin wird nicht gewarnt, der Kinomanager sieht es nur in der Planung. Ein falsch eingegebenes Datum setzt unwiderruflich Vorstellungen ab und erstattet Kinokarten. Empfehlung: beides, die Warnung vor dem Umbau zuerst. Betroffen: *Saalverwaltung* und eventuell ein neuer Driven Port in *Programm*.
 6. **Was geschieht mit freigegebenen Vorstellungen, wenn ein Film korrigiert wird, insbesondere seine Altersfreigabe?** Heute: nichts, sie behalten die festgehaltenen Angaben. Der Kinomanager kann sie nur absetzen, und dafür ist keine Zusatzvorstellung möglich (INV-13). Betroffen: `FilmKorrigieren`, `PlanungsEintrag`.
 
-## Vorgemerkt
-- Sobald `VerleihvorgabeErfassen` und `WerbungZuordnen` umgesetzt sind, entfällt der Testdaten-Zugang `POST /test/programm/film`. Die Akzeptanztests legen Verleihvorgaben und Werbung dann über diese Operationen an.
-
 ## Validator
 Keine Fehler, keine Warnungen.
 

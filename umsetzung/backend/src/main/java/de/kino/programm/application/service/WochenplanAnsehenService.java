@@ -1,0 +1,34 @@
+package de.kino.programm.application.service;
+
+import de.kino.programm.application.port.in.WochenplanAnsehen;
+import de.kino.programm.application.port.in.WochenplanAnsicht;
+import de.kino.programm.application.port.in.WochenplanAnzeigenQuery;
+import de.kino.programm.application.port.out.SaalRepository;
+import de.kino.programm.application.port.out.WochenplanRepository;
+import de.kino.programm.domain.model.WochenplanStatus;
+import de.kino.programm.domain.model.WochenplanUnbekannt;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class WochenplanAnsehenService implements WochenplanAnsehen {
+
+    private final WochenplanRepository wochenplaene;
+    private final SaalRepository saele;
+
+    public WochenplanAnsehenService(WochenplanRepository wochenplaene, SaalRepository saele) {
+        this.wochenplaene = wochenplaene;
+        this.saele = saele;
+    }
+
+    /** Ein Entwurf gilt als unbekannt, damit er nach außen nicht sichtbar wird. */
+    @Override
+    @Transactional(readOnly = true)
+    public WochenplanAnsicht wochenplanAnzeigen(WochenplanAnzeigenQuery query) {
+        return wochenplaene.findeZuTag(query.tag())
+                .flatMap(wochenplaene::finde)
+                .filter(plan -> plan.status() == WochenplanStatus.FREIGEGEBEN)
+                .map(plan -> Wochenplansichten.oeffentlich(plan, saele))
+                .orElseThrow(WochenplanUnbekannt::new);
+    }
+}

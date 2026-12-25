@@ -1,0 +1,215 @@
+openapi: 3.1.0
+info:
+  title: 'Kino: Saalverwaltung'
+  version: 1.0.0
+  description: Abgeleitet aus konzeption/domain/contexts/saalverwaltung/model.yaml. Erst das Modell ändern, dann diesen Vertrag. Zeitpunkte
+    sind UTC, reine Datumsangaben sind Kalendertage in der Ortszeit des Kinos. Nicht erforderliche Felder ohne Wert fehlen.
+tags:
+  - name: SaeleVerwalten
+    description: 'Akteur: Kinoadmin'
+paths:
+  /api/saalverwaltung/saal:
+    post:
+      operationId: saalEinrichten
+      tags:
+        - SaeleVerwalten
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaalEinrichtenRequest'
+      responses:
+        '201':
+          description: Saal angelegt
+          headers:
+            Location:
+              description: Adresse des neuen Aggregats
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+  /api/saalverwaltung/saal/{id}/saal-umbauen:
+    post:
+      operationId: saalUmbauen
+      tags:
+        - SaeleVerwalten
+      description: Legt eine neue Bestuhlung ab einem Tag fest; der Rückbau ist ein weiterer Umbau
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: SaalId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaalUmbauenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: UmbauAmSelbenTagVorhanden'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:saalverwaltung:umbau-am-selben-tag-vorhanden
+  /api/saalverwaltung/saele-anzeigen:
+    get:
+      operationId: saeleAnzeigen
+      tags:
+        - SaeleVerwalten
+      responses:
+        '200':
+          description: list<SaalUebersicht>
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SaalUebersicht'
+components:
+  responses:
+    UngueltigeEingabe:
+      description: Eingabe verletzt Format oder Regel eines Value Objects
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: urn:problem:validation
+            title: Ungültige Eingabe
+            status: 400
+    NichtGefunden:
+      description: Aggregat nicht gefunden
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Nicht gefunden
+            status: 404
+  schemas:
+    SaalEinrichtenRequest:
+      type: object
+      required:
+        - name
+        - saalplan
+        - gueltigAb
+      properties:
+        name:
+          type: string
+        saalplan:
+          $ref: '#/components/schemas/Saalplan'
+        gueltigAb:
+          type: string
+          format: date
+    SaalUmbauenRequest:
+      type: object
+      required:
+        - saalplan
+        - gueltigAb
+      properties:
+        saalplan:
+          $ref: '#/components/schemas/Saalplan'
+        gueltigAb:
+          type: string
+          format: date
+    Saalplan:
+      type: object
+      description: 'Die Reihen eines Saals. Die Zählung muss nicht bei 1 beginnen (Umbau: erste Reihe ist 6). Regeln: mindestens eine
+        Reihe; Reihenbezeichnungen sind eindeutig.'
+      required:
+        - reihen
+      properties:
+        reihen:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reihe'
+    SaalUebersicht:
+      type: object
+      required:
+        - saalId
+        - name
+        - bestuhlungen
+      properties:
+        saalId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        bestuhlungen:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bestuhlung'
+    Reihe:
+      type: object
+      description: 'Regeln: bezeichnung ist nicht leer; anzahlPlaetze ist mindestens 1.'
+      required:
+        - bezeichnung
+        - anzahlPlaetze
+      properties:
+        bezeichnung:
+          type: string
+        anzahlPlaetze:
+          type: integer
+          format: int64
+    Bestuhlung:
+      type: object
+      description: Saalplan, der ab einem Tag gilt, bis eine spätere Bestuhlung ihn ablöst.
+      required:
+        - gueltigAb
+        - saalplan
+      properties:
+        gueltigAb:
+          type: string
+          format: date
+        saalplan:
+          $ref: '#/components/schemas/Saalplan'
+    ProblemDetails:
+      type: object
+      description: Problem Details nach RFC 9457
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference

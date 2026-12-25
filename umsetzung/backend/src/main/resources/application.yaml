@@ -8,6 +8,8 @@ spring:
       ddl-auto: create-drop
     open-in-view: false
   jackson:
+    # Nicht erforderliche Felder ohne Wert fehlen (umsetzung/contracts/openapi)
+    default-property-inclusion: non_null
     datatype:
       enum:
         # Aufzählungen nur als Name, nie als Nummer (umsetzung/contracts/openapi)

@@ -1,0 +1,231 @@
+openapi: 3.1.0
+info:
+  title: 'Kino: Saalbetrieb'
+  version: 1.0.0
+  description: Abgeleitet aus konzeption/domain/contexts/saalbetrieb/model.yaml. Erst das Modell ändern, dann diesen Vertrag. Zeitpunkte
+    sind UTC, reine Datumsangaben sind Kalendertage in der Ortszeit des Kinos. Nicht erforderliche Felder ohne Wert fehlen.
+tags:
+  - name: AblaufplaeneAnsehen
+    description: 'Akteur: Betriebsmitarbeiter'
+  - name: EinlassKontrollieren
+    description: 'Akteur: Einlasser'
+paths:
+  /api/saalbetrieb/tagesablaufplan-anzeigen:
+    get:
+      operationId: tagesablaufplanAnzeigen
+      tags:
+        - AblaufplaeneAnsehen
+      parameters:
+        - name: saalId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: tag
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Tagesablaufplan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tagesablaufplan'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '409':
+          description: 'Fachlicher Fehler: TagesablaufUnbekannt'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:saalbetrieb:tagesablauf-unbekannt
+  /api/saalbetrieb/gesamtablaufplan-anzeigen:
+    get:
+      operationId: gesamtablaufplanAnzeigen
+      tags:
+        - AblaufplaeneAnsehen
+      parameters:
+        - name: tag
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Gesamtablaufplan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gesamtablaufplan'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+  /api/saalbetrieb/kinokarte/{id}/kinokarte-entwerten:
+    post:
+      operationId: kinokarteEntwerten
+      tags:
+        - EinlassKontrollieren
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Kartennummer
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KinokarteEntwertenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+        '409':
+          description: 'Fachlicher Fehler: KinokarteUnbekannt, KinokarteGesperrt, KinokarteBereitsEntwertet, FalscheVorstellung'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - urn:problem:saalbetrieb:kinokarte-unbekannt
+                          - urn:problem:saalbetrieb:kinokarte-gesperrt
+                          - urn:problem:saalbetrieb:kinokarte-bereits-entwertet
+                          - urn:problem:saalbetrieb:falsche-vorstellung
+components:
+  responses:
+    UngueltigeEingabe:
+      description: Eingabe verletzt Format oder Regel eines Value Objects
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: urn:problem:validation
+            title: Ungültige Eingabe
+            status: 400
+    NichtGefunden:
+      description: Aggregat nicht gefunden
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: about:blank
+            title: Nicht gefunden
+            status: 404
+  schemas:
+    KinokarteEntwertenRequest:
+      type: object
+      required:
+        - vorstellungId
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+    Tagesablaufplan:
+      type: object
+      required:
+        - saalId
+        - saalName
+        - tag
+        - ablaufpunkte
+      properties:
+        saalId:
+          type: string
+          format: uuid
+        saalName:
+          type: string
+        tag:
+          type: string
+          format: date
+        ablaufpunkte:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ablaufpunkt'
+    Gesamtablaufplan:
+      type: object
+      required:
+        - tag
+        - saele
+      properties:
+        tag:
+          type: string
+          format: date
+        saele:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tagesablaufplan'
+    Ablaufpunkt:
+      type: object
+      description: 'Minutengenauer Abschnitt im Tagesablauf eines Saals. Regeln: ende liegt nach beginn.'
+      required:
+        - vorstellungId
+        - art
+        - bezeichnung
+        - beginn
+        - ende
+        - sonderveranstaltung
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+        art:
+          $ref: '#/components/schemas/AblaufpunktArt'
+        bezeichnung:
+          type: string
+        beginn:
+          type: string
+          format: date-time
+        ende:
+          type: string
+          format: date-time
+        sonderveranstaltung:
+          type: boolean
+          description: Wird im Plan markiert
+    AblaufpunktArt:
+      type: string
+      enum:
+        - WERBUNG
+        - EISVERKAUF
+        - VERANSTALTUNG
+    ProblemDetails:
+      type: object
+      description: Problem Details nach RFC 9457
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference

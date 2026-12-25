@@ -112,7 +112,7 @@ Ausgefüllte Raute: Bestandteil. Gestrichelter Pfeil: nutzt oder verweist über 
 
 | Port | Akteur | Operation | Art | Parameter | Ergebnis | Fehler | ausgelöst durch |
 |---|---|---|---|---|---|---|---|
-| `AblaufplaeneAnsehen` | Betriebsmitarbeiter | `TagesablaufplanAnzeigen` | Query | `saalId: SaalId`, `tag: date` | `Tagesablaufplan` |  |  |
+| `AblaufplaeneAnsehen` | Betriebsmitarbeiter | `TagesablaufplanAnzeigen` | Query | `saalId: SaalId`, `tag: date` | `Tagesablaufplan` | `TagesablaufUnbekannt` |  |
 | `AblaufplaeneAnsehen` | Betriebsmitarbeiter | `GesamtablaufplanAnzeigen` | Query | `tag: date` | `Gesamtablaufplan` |  |  |
 | `EinlassKontrollieren` | Einlasser | `KinokarteEntwerten` | Command | `vorstellungId: VorstellungId` |  | `KinokarteUnbekannt`, `KinokarteGesperrt`, `KinokarteBereitsEntwertet`, `FalscheVorstellung` |  |
 | `ProgrammUndVerkaeufeUebernehmen` | system | `TagesablaufErstellen` | Command | `saalId: SaalId`, `saalName: string`, `tag: date`, `ablaufpunkte: list<Ablaufpunkt>` |  |  | `Programm.WochenplanFreigegeben` |
