@@ -1,7 +1,9 @@
 import { expect } from '@playwright/test';
+import { KasseSeite } from '../../seiten/kartenverkauf/kasse';
 import { KaufSeite } from '../../seiten/kartenverkauf/kauf';
 import { plaetze } from '../kino';
 import { Given, test, Then, When } from '../test';
+import { isoTag } from '../../zeit';
 
 const ZUSTAND: Record<string, string> = {
   FREI: 'frei',
@@ -74,6 +76,15 @@ Given('die Vorstellung ist abgesetzt', async ({ kino }) => {
   await kino.absetzen(erinnere().beginn);
 });
 
+When('der Kassenmitarbeiter die Kasse öffnet', async ({ page }) => {
+  await new KasseSeite(page).oeffnen();
+});
+When(
+  'der Kassenmitarbeiter die Vorstellungen am {string} ansieht',
+  async ({ page }, tag: string) => {
+    await new KasseSeite(page).oeffnen(isoTag(tag));
+  },
+);
 When('der Kinobesucher den Belegungsplan ansieht', async ({ page, kino }) => {
   await new KaufSeite(page).oeffnen(kino.vorstellungId);
 });
@@ -132,6 +143,31 @@ When(
   },
 );
 
+Then(
+  'zeigt die Kasse {string} um {string} mit {int} Prozent Auslastung',
+  async ({ page }, titel: string, uhrzeit: string, prozent: number) => {
+    const vorstellung = new KasseSeite(page).vorstellung(titel);
+    await expect(vorstellung.getByRole('cell', { name: uhrzeit, exact: true })).toBeVisible();
+    await expect(vorstellung.getByText(`${prozent} %`, { exact: true })).toBeVisible();
+  },
+);
+Then('zeigt die Kasse keine Vorstellungen', async ({ page }) => {
+  await new KasseSeite(page).erwarteKeine();
+});
+Then('wird {string} an der Kasse verkauft', async ({ page }, titel: string) => {
+  await new KasseSeite(page).verkaufen(titel).click();
+  await expect(page.getByRole('button', { name: 'Plätze vorschlagen' })).toBeVisible();
+});
+Then('wird {string} an der Kasse nicht mehr verkauft', async ({ page }, titel: string) => {
+  const seite = new KasseSeite(page);
+  await expect(seite.vorstellung(titel).getByText('Hat begonnen')).toBeVisible();
+  await expect(seite.verkaufen(titel)).toHaveCount(0);
+});
+Then('ist {string} an der Kasse ausgebucht', async ({ page }, titel: string) => {
+  const seite = new KasseSeite(page);
+  await expect(seite.vorstellung(titel).getByText('Ausgebucht')).toBeVisible();
+  await expect(seite.verkaufen(titel)).toHaveCount(0);
+});
 Then(
   'zeigt der Belegungsplan die Sitzplätze {string} als {string}',
   async ({ page }, text: string, status: string) => {

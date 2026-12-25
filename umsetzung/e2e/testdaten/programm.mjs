@@ -187,7 +187,9 @@ export const VERKAEUFE = [
   { woche: 1, saal: 'Saal 3', tag: FREITAG, uhrzeit: '20:00', plaetze: 35 },
   { woche: 1, saal: 'Saal 4', tag: SONNTAG, uhrzeit: '15:00', plaetze: 22 },
   ...TAEGLICH.flatMap((tag) => [
-    { woche: 0, saal: 'Saal 1', tag, uhrzeit: '20:00', plaetze: 80 },
+    // Fast voll und ausgebucht, damit die Kasse jede Stufe der Auslastung zeigt.
+    { woche: 0, saal: 'Saal 1', tag, uhrzeit: '20:00', plaetze: 200 },
+    { woche: 0, saal: 'Saal 4', tag, uhrzeit: '17:30', plaetze: 6 * 10 },
     { woche: 0, saal: 'Saal 2', tag, uhrzeit: '19:45', plaetze: 45 },
     { woche: 0, saal: 'Saal 3', tag, uhrzeit: '17:00', plaetze: 24 },
     { woche: 0, saal: 'Saal 4', tag, uhrzeit: '15:00', plaetze: 12 },

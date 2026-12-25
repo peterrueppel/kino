@@ -13,14 +13,16 @@ status: entwurf
 ## Seiten
 | Seite | Zweck | Operationen | Erreichbar über |
 |---|---|---|---|
-| Kinokarten kaufen | Ein Ablauf vom Belegungsplan bis zu den Kinokarten | `BelegungsplanAnzeigen`, `PlaetzeVorschlagen`, `SitzplaetzeReservieren`, `KaufAbschliessen`, `KaufAbbrechen`, `KinokartenAnzeigen` | Verweis im Wochenplan |
+| Kasse: Vorstellung wählen | Vorstellungen eines Tages mit ihrer Auslastung, Weg zum Verkauf | `VorstellungenZumVerkaufAnzeigen` | Hauptnavigation, Einstieg der Kasse |
+| Kinokarten kaufen | Ein Ablauf vom Belegungsplan bis zu den Kinokarten | `BelegungsplanAnzeigen`, `PlaetzeVorschlagen`, `SitzplaetzeReservieren`, `KaufAbschliessen`, `KaufAbbrechen`, `KinokartenAnzeigen` | Verweis im Wochenplan, an der Kasse „Verkaufen“ in der Übersicht |
 | Meine Kinokarten | Kinokarten wiederfinden und zurückgeben | `KinokartenAnzeigen`, `KinokartenZurueckgeben` | Navigation für Kinobesucher |
 
-Die Kasse nutzt beide Seiten unter eigener Adresse. Dort gibt es zusätzlich die Zahlungsart, und die E-Mail-Adresse ist freiwillig. Die zweite Seite heißt „Kinokarten zurücknehmen“.
+Die Kasse nutzt die beiden letzten Seiten unter eigener Adresse. Dort gibt es zusätzlich die Zahlungsart, und die E-Mail-Adresse ist freiwillig. Die zweite Seite heißt „Kinokarten zurücknehmen“.
 
 ## Operationen
 | Operation | Auslöser | Ablauf | Ergebnis |
 |---|---|---|---|
+| `VorstellungenZumVerkaufAnzeigen` | Öffnen der Kasse | siehe `vorstellungen-zum-verkauf-anzeigen.md` | |
 | `BelegungsplanAnzeigen` | Öffnen der Seite | Leinwand oben, je Reihe eine Zeile, je Platz ein Knopf „Reihe 2, Platz 1, frei“. Zustände unterscheiden sich auch ohne Farbe | |
 | `PlaetzeVorschlagen` | „Plätze vorschlagen“ mit Anzahl | Vorschlag ersetzt die Auswahl und lässt sich ändern. Solange er lädt, sind Platzwahl und „Weiter zum Bezahlen“ gesperrt | „Es gibt keine 6 freien Plätze nebeneinander.“ Scheitert der Vorschlag technisch, bleibt die Auswahl und eine Meldung steht darüber |
 | `SitzplaetzeReservieren` | „Weiter zum Bezahlen“ | höchstens 10 Plätze wählbar | Gesamtpreis und Uhrzeit, bis zu der reserviert ist |
@@ -34,6 +36,12 @@ Alle Texte stehen in `umsetzung/frontend/src/app/kartenverkauf/ui/fehlertexte.ts
 - `SitzplatzBereitsVergeben`, `ReservierungAbgelaufen` und `VorstellungNichtBuchbar` führen zurück zum neu geladenen Belegungsplan.
 - Nach `ZahlungAbgelehnt` bleiben Reservierung und Eingaben stehen.
 - Fehler bei der Rückgabe stehen in der Rückfrage.
+
+## Entscheidungen
+| Datum | Entscheidung | Verworfene Alternativen | Grund |
+|---|---|---|---|
+| 2026-12-25 | Die Kasse zeigt einen Tag, zuerst heute, und blättert tageweise, auch zurück | ganze Kinowoche, kein Blättern in die Vergangenheit | vom Menschen vorgegeben |
+| 2026-12-25 | Auslastung als Balken mit Prozentzahl in vier festen Farben | fließender Farbübergang | Vorschlag Claude, vom Menschen gewählt. Die Grenzen bei 75 % und „ausgebucht“ sind deutlich zu sehen |
 
 ## Offen
 - Eine laufende Reservierung wird beim Verlassen der Seite nicht aufgehoben, sie läuft nach 10 Minuten ab.

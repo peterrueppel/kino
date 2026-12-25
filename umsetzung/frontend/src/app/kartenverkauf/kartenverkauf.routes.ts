@@ -17,13 +17,25 @@ const seiten: Routes = [
   },
 ];
 
-/** Die Kasse nutzt dieselben Seiten wie Kinobesucher zu Hause. */
+/** Die Kasse wählt die Vorstellung in einer eigenen Übersicht, danach nutzt sie dieselben Seiten wie Kinobesucher. */
 export const kartenverkaufRoutes: Routes = [
   {
     path: '',
     providers: [{ provide: KinokartenKaufenPort, useClass: KinokartenKaufenHttpAdapter }],
     children: [
-      { path: 'kasse', data: { vertriebsweg: 'KASSE' }, children: seiten },
+      {
+        path: 'kasse',
+        data: { vertriebsweg: 'KASSE' },
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            title: 'Kasse – Kino',
+            loadComponent: () => import('./ui/kasse-page/kasse-page').then((m) => m.KassePage),
+          },
+          ...seiten,
+        ],
+      },
       { path: '', data: { vertriebsweg: 'ONLINE' }, children: seiten },
     ],
   },

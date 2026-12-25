@@ -12,6 +12,7 @@ Hervorgegangen aus dem früheren Kontext *Reservierung*.
 - Gekaufte Kinokarten können zurückgegeben werden. Wird eine Vorstellung abgesetzt, gibt es das Geld zurück.
 - Die Rückgabefrist endet 1 Stunde vor Beginn (INV-10).
 - Es gibt keine Ermäßigungen.
+- Die Kasse wählt die Vorstellung aus einer Tagesübersicht mit Auslastung. Vergangene Tage sind sichtbar, verkauft wird dort nichts mehr. Es zählen nur verkaufte Plätze, keine Reservierungen.
 - Der Kartenpreis kommt aus *Programm*. *Kartenverkauf* legt keine Preise fest.
 
 ## Bewusste Abweichung von der Fallstudie

@@ -1,21 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatToolbar } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 
 const SEITEN = {
   personal: [
     ['Wochenplanung', '/programm/wochenplanung'],
     ['Filme', '/programm/filme'],
     ['Säle', '/saalverwaltung/saele'],
-    ['Kasse', '/programm/kasse'],
+    ['Kasse', '/kartenverkauf/kasse'],
     ['Ablaufpläne', '/saalbetrieb/ablaufplaene'],
     ['Einlass', '/saalbetrieb/einlass'],
     ['Auslastung', '/abrechnung/auslastung'],
     ['Wochenabrechnung', '/abrechnung/wochenabrechnung'],
   ],
   kasse: [
-    ['Kasse', '/programm/kasse'],
+    ['Kasse', '/kartenverkauf/kasse'],
     ['Kinokarten zurücknehmen', '/kartenverkauf/kasse/kinokarten'],
   ],
   kinobesucher: [
@@ -37,6 +37,7 @@ const SEITEN = {
             matButton
             [routerLink]="seite[1]"
             routerLinkActive="aktiv"
+            [routerLinkActiveOptions]="genauDieseSeite"
             ariaCurrentWhenActive="page"
             >{{ seite[0] }}</a
           >
@@ -76,5 +77,12 @@ const SEITEN = {
 })
 export class Kopfzeile {
   readonly bereich = input<keyof typeof SEITEN>('personal');
+  /** Ohne Unterseiten, aber gleich mit welchem Tag in der Adresse. */
+  protected readonly genauDieseSeite: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
   protected readonly seiten = computed(() => SEITEN[this.bereich()]);
 }

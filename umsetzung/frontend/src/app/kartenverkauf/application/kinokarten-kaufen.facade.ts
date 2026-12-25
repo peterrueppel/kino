@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 
 import { Abfrage, Vorgang } from '../../shared/vorgang';
+import { Tag } from '../../shared/zeit';
 import {
   Auftragsnummer,
   Belegungsplan,
@@ -8,6 +9,7 @@ import {
   ReservierungId,
   Sitzplatz,
   VorstellungId,
+  VorstellungZumVerkauf,
 } from '../domain/verkauf';
 import {
   KaufAbschliessen,
@@ -19,11 +21,16 @@ import {
 export class KinokartenKaufenFacade {
   private readonly port = inject(KinokartenKaufenPort);
 
+  readonly vorstellungen = new Abfrage<readonly VorstellungZumVerkauf[]>();
   readonly belegungsplan = new Abfrage<Belegungsplan>();
   readonly kinokarten = new Abfrage<readonly KinokarteAnsicht[]>();
   readonly vorschlag = new Vorgang();
   readonly kauf = new Vorgang();
   readonly rueckgabe = new Vorgang();
+
+  ladeVorstellungenZumVerkaufAnzeigen(tag: Tag): Promise<void> {
+    return this.vorstellungen.laden(() => this.port.vorstellungenZumVerkaufAnzeigen(tag));
+  }
 
   ladeBelegungsplanAnzeigen(vorstellungId: VorstellungId): Promise<void> {
     return this.belegungsplan.laden(() => this.port.belegungsplanAnzeigen(vorstellungId));

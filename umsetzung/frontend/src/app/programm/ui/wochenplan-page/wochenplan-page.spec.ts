@@ -6,12 +6,10 @@ import { WochenplanPage } from './wochenplan-page';
 
 describe('Seite Wochenplan', () => {
   const wochenplanAnzeigen = vi.fn<WochenplanAnsehenPort['wochenplanAnzeigen']>();
-  const oeffne = (data = {}) =>
-    Seite.oeffne(
-      WochenplanPage,
-      [{ provide: WochenplanAnsehenPort, useValue: { wochenplanAnzeigen } }],
-      data,
-    );
+  const oeffne = () =>
+    Seite.oeffne(WochenplanPage, [
+      { provide: WochenplanAnsehenPort, useValue: { wochenplanAnzeigen } },
+    ]);
 
   beforeEach(() => {
     wochenplanAnzeigen.mockReset().mockResolvedValue({
@@ -95,15 +93,6 @@ describe('Seite Wochenplan', () => {
     expect(seite.element.querySelector('app-filmplakate .ersatz')?.textContent).toBe(
       'Pulp Fiction',
     );
-  });
-
-  it('zeigt der Kasse keine Filmplakate', async () => {
-    const seite = await oeffne({ kasse: true });
-    expect(seite.element.querySelector('app-filmplakate')).toBeNull();
-  });
-
-  it('führt die Kasse zum Verkauf an der Kasse', async () => {
-    expect(links(await oeffne({ kasse: true }))).toContain('/kartenverkauf/kasse/vorstellung/v-1');
   });
 
   it('noch nicht freigegeben', async () => {

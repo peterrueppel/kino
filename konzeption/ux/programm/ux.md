@@ -16,7 +16,6 @@ status: entwurf
 | Filme | Alle Filme sehen und pflegen | `FilmeZurPlanungAnzeigen`, `FilmAnlegen`, `FilmKorrigieren`, `VerleihvorgabeErfassen`, `WerbungZuordnen`, `FilmplakatZuordnen` | Hauptnavigation |
 | Wochenplanung | Wochenplan einer Kinowoche erstellen und ändern | `WochenplanungAnzeigen`, `WochenplanAnlegen`, `VorstellungPlanen`, `VorstellungEntfernen`, `WochenplanFreigeben`, `VorstellungAbsetzen`, `ZusatzvorstellungPlanen`, `SaeleZurPlanungAnzeigen`, `FilmeZurPlanungAnzeigen` | Hauptnavigation, Einstieg des Kinomanagers |
 | Wochenplan | Öffentlicher, freigegebener Wochenplan, je Vorstellung ein Verweis zum Kauf | `WochenplanAnzeigen` | Eigener Einstieg für Kinobesucher |
-| Kasse | Derselbe Wochenplan, der Verweis führt zum Verkauf an der Kasse | `WochenplanAnzeigen` | Hauptnavigation |
 
 ## Navigation
 - Der Kinomanager hat eine Hauptnavigation mit **Wochenplanung** und **Filme**. Weil es keine Anmeldung gibt, stehen dort auch die Seiten der anderen Kontexte für das Personal. Einstieg ist die Wochenplanung der aktuellen Kinowoche.
@@ -42,7 +41,7 @@ Im Experiment knapp beschrieben, die laufende Oberfläche dient als Entwurf (`ko
 | `WochenplanFreigeben` | „Wochenplan freigeben“ | Rückfrage | „Der Wochenplan ist freigegeben.“ |
 | `VorstellungAbsetzen` | „Absetzen“ in der Zeile, nur nach der Freigabe | Rückfrage nennt Vorstellung und Folgen | „Die Vorstellung ist abgesetzt.“ |
 | `ZusatzvorstellungPlanen` | „Zusatzvorstellung planen“, nur solange Ersatz offen ist | derselbe Dialog wie beim Planen. Lassen sich Filme oder Säle nicht laden, steht das im Dialog mit „Erneut versuchen“ | „Die Zusatzvorstellung ist geplant.“ |
-| `WochenplanAnzeigen` | Seite Wochenplan oder Kasse | Je Tag eine Tabelle, „Kaufen“ oder „Verkaufen“ in der Zeile. Für Kinobesucher darüber die Filmplakate der Kinowoche, jeder Film einmal, mit Titel und Altersfreigabe. Fehlt das Bild oder lädt es nicht, steht dort eine Fläche mit dem Titel. Die Kasse zeigt keine Filmplakate, dort zählt Tempo | |
+| `WochenplanAnzeigen` | Seite Wochenplan | Je Tag eine Tabelle, „Kaufen“ in der Zeile. Darüber die Filmplakate der Kinowoche, jeder Film einmal, mit Titel und Altersfreigabe. Fehlt das Bild oder lädt es nicht, steht dort eine Fläche mit dem Titel. Die Kasse hat eine eigene Übersicht in *Kartenverkauf* | |
 
 Die Texte zu allen fachlichen Fehlern stehen in `umsetzung/frontend/src/app/programm/ui/fehlertexte.ts`. Sie erscheinen über dem Formular oder in der Rückfrage.
 

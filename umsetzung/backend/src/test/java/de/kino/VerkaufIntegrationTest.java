@@ -31,6 +31,7 @@ import org.springframework.test.web.servlet.ResultActions;
 class VerkaufIntegrationTest {
 
     private static final String AUSLASTUNG = "/api/abrechnung/auslastung-anzeigen?von=2027-01-07&bis=2027-01-13";
+    private static final String KASSE = "/api/kartenverkauf/vorstellungen-zum-verkauf-anzeigen?tag=";
 
     @TempDir
     static Path buchhaltung;
@@ -86,6 +87,17 @@ class VerkaufIntegrationTest {
         String zweite = kartennummer(auftrag, 1);
         http.hole(verkauf + "/belegungsplan-anzeigen")
                 .andExpect(jsonPath("$.plaetze[5].status").value("VERKAUFT"));
+
+        http.hole(KASSE + "2027-01-08").andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].vorstellungId").value(vorstellung))
+                .andExpect(jsonPath("$[0].saalName").value("Saal 1"))
+                .andExpect(jsonPath("$[0].altersfreigabe").value("FSK16"))
+                .andExpect(jsonPath("$[0].kartenpreis.betrag").value("11.00"))
+                .andExpect(jsonPath("$[0].buchbar").value(true))
+                .andExpect(jsonPath("$[0].auslastungProzent").value(20));
+        // Eine geschlossene Veranstaltung wird nicht verkauft.
+        http.hole(KASSE + "2027-01-09").andExpect(jsonPath("$.length()").value(0));
 
         gibZurueck(auftrag, erste).andExpect(status().isNoContent());
         entwerte(erste).andExpect(status().isConflict())

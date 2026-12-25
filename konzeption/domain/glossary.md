@@ -8,7 +8,7 @@
 | Begriff | Kontext | Bedeutung | Nicht zu verwechseln mit |
 |---|---|---|---|
 | Film | Programm | Ein Werk mit Titel, Laufzeit und Altersfreigabe, das gezeigt werden kann | Vorstellung |
-| Altersfreigabe | Programm | FSK-Einstufung eines Films | |
+| Altersfreigabe | Programm, Kartenverkauf | FSK-Einstufung eines Films. Gleiche Bedeutung in beiden Kontexten | |
 | Filmplakat | Programm | Bild, mit dem ein Film beworben wird. Kinobesucher sehen es im Wochenplan | Werbespot |
 | Wochenplan | Programm | Alle Vorstellungen einer Kinowoche. Er entsteht als Entwurf, wird überarbeitet und dann als Ganzes freigegeben | Tagesablaufplan, Buchungsplan |
 | Wochenplanstatus | Programm | Stand eines Wochenplans: Entwurf oder freigegeben | |
@@ -64,7 +64,7 @@
 | Einnahmen | Abrechnung | Erlös aus verkauften Kinokarten je Vorstellung, abzüglich Erstattungen | |
 | Vorstellungsabrechnung | Abrechnung | Laufende Summe verkaufter Kinokarten und Einnahmen einer Vorstellung | Wochenabrechnung |
 | Wochenabrechnung | Abrechnung | Vorstellungen einer Woche mit verkauften Kinokarten und Einnahmen, für die Buchhaltung | Wochenplan |
-| Auslastung | Abrechnung | Anteil verkaufter Plätze an allen Plätzen einer Vorstellung. Hilft dem Kinomanager bei der Programmplanung | Besucherzahlen |
+| Auslastung | Abrechnung, Kartenverkauf | Anteil verkaufter Plätze an allen Plätzen einer Vorstellung, ohne Reservierungen. Hilft dem Kinomanager bei der Programmplanung und zeigt der Kasse, wie voll eine Vorstellung ist. Gleiche Bedeutung in beiden Kontexten | Besucherzahlen |
 
 ## Akteure
 

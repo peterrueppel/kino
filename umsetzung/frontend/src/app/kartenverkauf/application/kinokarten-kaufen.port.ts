@@ -1,3 +1,4 @@
+import { Tag } from '../../shared/zeit';
 import {
   Auftragsnummer,
   Belegungsplan,
@@ -7,6 +8,7 @@ import {
   Sitzplatz,
   Vertriebsweg,
   VorstellungId,
+  VorstellungZumVerkauf,
   Zahlungsart,
 } from '../domain/verkauf';
 
@@ -24,6 +26,8 @@ export interface KinokartenZurueckgeben {
 }
 
 export abstract class KinokartenKaufenPort {
+  /** Leer, wenn es an diesem Tag nichts zu verkaufen gibt. */
+  abstract vorstellungenZumVerkaufAnzeigen(tag: Tag): Promise<readonly VorstellungZumVerkauf[]>;
   abstract belegungsplanAnzeigen(vorstellungId: VorstellungId): Promise<Belegungsplan>;
   /** Leer, wenn es keine zusammenhängenden freien Plätze gibt. */
   abstract plaetzeVorschlagen(

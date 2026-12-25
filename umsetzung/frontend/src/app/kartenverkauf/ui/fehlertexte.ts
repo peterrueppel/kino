@@ -19,6 +19,10 @@ export const VORSCHLAG_FEHLER = {
   technisch: 'Es konnten keine Plätze vorgeschlagen werden. Versuche es noch einmal.',
 } as const;
 
+export const KASSE_FEHLER = {
+  technisch: 'Die Vorstellungen konnten nicht geladen werden.',
+} as const;
+
 export const PLAN_FEHLER = {
   VorstellungUnbekannt: 'Diese Vorstellung gibt es nicht.',
   technisch: 'Der Belegungsplan konnte nicht geladen werden.',

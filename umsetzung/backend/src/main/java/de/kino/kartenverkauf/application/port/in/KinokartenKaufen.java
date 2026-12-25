@@ -8,6 +8,8 @@ import java.util.List;
 /** Driving Port für Kinobesucher und Kassenmitarbeiter: ein Kaufprozess für alle. */
 public interface KinokartenKaufen {
 
+    List<VorstellungZumVerkauf> vorstellungenZumVerkaufAnzeigen(VorstellungenZumVerkaufAnzeigenQuery query);
+
     Belegungsplan belegungsplanAnzeigen(BelegungsplanAnzeigenQuery query);
 
     List<Sitzplatz> plaetzeVorschlagen(PlaetzeVorschlagenQuery query);

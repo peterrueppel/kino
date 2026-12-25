@@ -25,37 +25,47 @@ public class Vorstellung extends AggregateRoot {
     private final Instant beginn;
     private final Saalplan saalplan;
     private final Geldbetrag kartenpreis;
+    private final String saalName;
+    private final Altersfreigabe altersfreigabe;
     private Buchbarkeit buchbarkeit;
     private final List<Reservierung> reservierungen;
     private final List<Kauf> kaeufe;
     private final List<Kinokarte> kinokarten;
 
     private Vorstellung(VorstellungId id, String titel, Instant beginn, Saalplan saalplan, Geldbetrag kartenpreis,
-            Buchbarkeit buchbarkeit, List<Reservierung> reservierungen, List<Kauf> kaeufe, List<Kinokarte> kinokarten) {
+            String saalName, Altersfreigabe altersfreigabe, Buchbarkeit buchbarkeit, List<Reservierung> reservierungen,
+            List<Kauf> kaeufe, List<Kinokarte> kinokarten) {
         this.id = id;
         this.titel = titel;
         this.beginn = beginn;
         this.saalplan = saalplan;
         this.kartenpreis = kartenpreis;
+        this.saalName = saalName;
+        this.altersfreigabe = altersfreigabe;
         this.buchbarkeit = buchbarkeit;
         this.reservierungen = new ArrayList<>(reservierungen);
         this.kaeufe = new ArrayList<>(kaeufe);
         this.kinokarten = new ArrayList<>(kinokarten);
     }
 
-    /** Command VorstellungUebernehmen. */
+    /**
+     * Command VorstellungUebernehmen.
+     *
+     * @param altersfreigabe null bei Veranstaltungen ohne Film
+     */
     public static Vorstellung vorstellungUebernehmen(VorstellungId id, String titel, Instant beginn, Saalplan saalplan,
-            Geldbetrag kartenpreis) {
-        Vorstellung vorstellung = new Vorstellung(id, titel, beginn, saalplan, kartenpreis, Buchbarkeit.OFFEN,
-                List.of(), List.of(), List.of());
+            Geldbetrag kartenpreis, String saalName, Altersfreigabe altersfreigabe) {
+        Vorstellung vorstellung = new Vorstellung(id, titel, beginn, saalplan, kartenpreis, saalName, altersfreigabe,
+                Buchbarkeit.OFFEN, List.of(), List.of(), List.of());
         vorstellung.registriere(new VorstellungBuchbarGemacht(id));
         return vorstellung;
     }
 
     public static Vorstellung rekonstituieren(VorstellungId id, String titel, Instant beginn, Saalplan saalplan,
-            Geldbetrag kartenpreis, Buchbarkeit buchbarkeit, List<Reservierung> reservierungen, List<Kauf> kaeufe,
-            List<Kinokarte> kinokarten) {
-        return new Vorstellung(id, titel, beginn, saalplan, kartenpreis, buchbarkeit, reservierungen, kaeufe, kinokarten);
+            Geldbetrag kartenpreis, String saalName, Altersfreigabe altersfreigabe, Buchbarkeit buchbarkeit,
+            List<Reservierung> reservierungen, List<Kauf> kaeufe, List<Kinokarte> kinokarten) {
+        return new Vorstellung(id, titel, beginn, saalplan, kartenpreis, saalName, altersfreigabe, buchbarkeit,
+                reservierungen, kaeufe, kinokarten);
     }
 
     /** Command SitzplaetzeReservieren: beginnt einen Kauf und hält die Plätze 10 Minuten (INV-5). */
@@ -183,6 +193,15 @@ public class Vorstellung extends AggregateRoot {
         return kinokarten.stream().filter(Kinokarte::istGueltig).map(Kinokarte::sitzplatz).collect(Collectors.toSet());
     }
 
+    /**
+     * Anteil verkaufter Plätze an allen Plätzen, ohne Reservierungen. Abgerundet, aber mindestens 1, sobald ein Platz
+     * verkauft ist: 0 heißt nichts verkauft, 100 heißt ausgebucht.
+     */
+    public long auslastungProzent() {
+        long verkauft = verkaufte().size();
+        return verkauft == 0 ? 0 : Math.max(1, verkauft * 100 / saalplan.sitzplaetze().size());
+    }
+
     public Optional<Kauf> findeKauf(Auftragsnummer auftragsnummer) {
         return kaeufe.stream().filter(kauf -> kauf.auftragsnummer().equals(auftragsnummer)).findFirst();
     }
@@ -295,6 +314,15 @@ public class Vorstellung extends AggregateRoot {
 
     public Geldbetrag kartenpreis() {
         return kartenpreis;
+    }
+
+    public String saalName() {
+        return saalName;
+    }
+
+    /** null bei Veranstaltungen ohne Film. */
+    public Altersfreigabe altersfreigabe() {
+        return altersfreigabe;
     }
 
     public Buchbarkeit buchbarkeit() {

@@ -25,7 +25,7 @@ cd umsetzung/e2e && npm run testdaten               # füllt das leere Backend
 
 Der Testdatenstand steht in `umsetzung/e2e/testdaten/programm.mjs`: 12 Filme aus den Kinos im Dezember 2026 mit Filmplakat, 4 Säle und das Programm der aktuellen und der beiden folgenden Kinowochen (die dritte als Entwurf), dazu verkaufte Kinokarten. Die Datenbank liegt im Speicher: Ein Neustart des Backends leert sie, danach die Testdaten neu laden.
 
-- Kinobesucher: <http://localhost:4200/programm/wochenplan>, Kinomanager: <http://localhost:4200/programm/filme>
+- Kinobesucher: <http://localhost:4200/programm/wochenplan>, Kinomanager: <http://localhost:4200/programm/filme>, Kasse: <http://localhost:4200/kartenverkauf/kasse>
 - Die Filmplakate lädt der Browser von kino.de, filmstarts.de und themoviedb.org, dafür braucht er Internet. Sie sind urheberrechtlich geschützt und nur für lokale Tests verlinkt.
 
 ## Arbeiten mit der Fabrik

@@ -10,6 +10,8 @@ import de.kino.kartenverkauf.application.port.in.KinokartenKaufen;
 import de.kino.kartenverkauf.application.port.in.KinokartenZurueckgebenCommand;
 import de.kino.kartenverkauf.application.port.in.PlaetzeVorschlagenQuery;
 import de.kino.kartenverkauf.application.port.in.SitzplaetzeReservierenCommand;
+import de.kino.kartenverkauf.application.port.in.VorstellungZumVerkauf;
+import de.kino.kartenverkauf.application.port.in.VorstellungenZumVerkaufAnzeigenQuery;
 import de.kino.kartenverkauf.domain.model.Auftragsnummer;
 import de.kino.kartenverkauf.domain.model.EMail;
 import de.kino.kartenverkauf.domain.model.Kartennummer;
@@ -21,6 +23,7 @@ import de.kino.kartenverkauf.domain.model.Zahlungsart;
 import de.kino.shared.adapter.web.Ergebnis;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -41,6 +44,11 @@ public class KinokartenKaufenController {
 
     public KinokartenKaufenController(KinokartenKaufen kinokartenKaufen) {
         this.kinokartenKaufen = kinokartenKaufen;
+    }
+
+    @GetMapping("/vorstellungen-zum-verkauf-anzeigen")
+    List<VorstellungZumVerkauf> vorstellungenZumVerkaufAnzeigen(@RequestParam LocalDate tag) {
+        return kinokartenKaufen.vorstellungenZumVerkaufAnzeigen(new VorstellungenZumVerkaufAnzeigenQuery(tag));
     }
 
     @GetMapping("/vorstellung/{id}/belegungsplan-anzeigen")

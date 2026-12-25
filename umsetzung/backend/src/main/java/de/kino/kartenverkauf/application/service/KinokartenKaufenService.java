@@ -11,12 +11,15 @@ import de.kino.kartenverkauf.application.port.in.KinokartenZurueckgebenCommand;
 import de.kino.kartenverkauf.application.port.in.PlaetzeVorschlagenQuery;
 import de.kino.kartenverkauf.application.port.in.PlatzBelegung;
 import de.kino.kartenverkauf.application.port.in.SitzplaetzeReservierenCommand;
+import de.kino.kartenverkauf.application.port.in.VorstellungZumVerkauf;
+import de.kino.kartenverkauf.application.port.in.VorstellungenZumVerkaufAnzeigenQuery;
 import de.kino.kartenverkauf.application.port.out.Bezahlsystem;
 import de.kino.kartenverkauf.application.port.out.Kinobesucherbenachrichtigung;
 import de.kino.kartenverkauf.application.port.out.VerkaufsEreignisse;
 import de.kino.kartenverkauf.application.port.out.VorstellungRepository;
 import de.kino.kartenverkauf.domain.model.AuftragUnbekannt;
 import de.kino.kartenverkauf.domain.model.Auftragsnummer;
+import de.kino.kartenverkauf.domain.model.Buchbarkeit;
 import de.kino.kartenverkauf.domain.model.Erstattung;
 import de.kino.kartenverkauf.domain.model.PlatzStatus;
 import de.kino.kartenverkauf.domain.model.ReservierungId;
@@ -28,7 +31,9 @@ import de.kino.kartenverkauf.domain.model.Zahlungsart;
 import de.kino.shared.application.AggregatNichtGefunden;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +54,21 @@ public class KinokartenKaufenService implements KinokartenKaufen {
         this.benachrichtigung = benachrichtigung;
         this.ereignisse = ereignisse;
         this.uhr = uhr;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VorstellungZumVerkauf> vorstellungenZumVerkaufAnzeigen(VorstellungenZumVerkaufAnzeigenQuery query) {
+        Instant jetzt = uhr.instant();
+        return vorstellungen.findeAmTag(query.tag()).stream()
+                .map(vorstellungen::finde)
+                .flatMap(Optional::stream)
+                .filter(v -> v.buchbarkeit() == Buchbarkeit.OFFEN)
+                .sorted(Comparator.comparing(Vorstellung::beginn).thenComparing(Vorstellung::saalName)
+                        .thenComparing(v -> v.id().value()))
+                .map(v -> new VorstellungZumVerkauf(v.id(), v.titel(), v.beginn(), v.saalName(), v.altersfreigabe(),
+                        v.kartenpreis(), v.istBuchbar(jetzt), v.auslastungProzent()))
+                .toList();
     }
 
     @Override

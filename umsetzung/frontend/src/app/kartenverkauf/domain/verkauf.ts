@@ -30,6 +30,21 @@ export interface Belegungsplan {
   readonly plaetze: readonly PlatzBelegung[];
 }
 
+export type Altersfreigabe = 'FSK0' | 'FSK6' | 'FSK12' | 'FSK16' | 'FSK18';
+
+/** Read Model: Vorstellung in der Übersicht der Kasse. */
+export interface VorstellungZumVerkauf {
+  readonly vorstellungId: VorstellungId;
+  readonly titel: string;
+  readonly beginn: Zeitpunkt;
+  readonly saalName: string;
+  readonly altersfreigabe?: Altersfreigabe;
+  readonly kartenpreis: Geldbetrag;
+  readonly buchbar: boolean;
+  /** Ganze Zahl. 0 heißt nichts verkauft, 100 heißt ausgebucht. */
+  readonly auslastungProzent: number;
+}
+
 export interface KinokarteAnsicht {
   readonly kartennummer: Kartennummer;
   readonly vorstellungId: VorstellungId;
@@ -43,6 +58,24 @@ export interface KinokarteAnsicht {
 export const HOECHSTENS_SITZPLAETZE = 10;
 /** Nur zur Anzeige, durchgesetzt wird INV-5 im Backend. */
 export const RESERVIERUNG_MINUTEN = 10;
+
+/** Stufe für die farbliche Darstellung der Auslastung. */
+export type Auslastungsstufe = 'unverkauft' | 'frei' | 'voll' | 'ausgebucht';
+
+export function auslastungsstufe(prozent: number): Auslastungsstufe {
+  if (prozent <= 0) {
+    return 'unverkauft';
+  }
+  if (prozent < 75) {
+    return 'frei';
+  }
+  return prozent < 100 ? 'voll' : 'ausgebucht';
+}
+
+/** FSK16 wird zu „FSK 16“. */
+export function formatiereAltersfreigabe(altersfreigabe: Altersfreigabe): string {
+  return altersfreigabe.replace('FSK', 'FSK ');
+}
 
 export function istGleich(a: Sitzplatz, b: Sitzplatz): boolean {
   return a.reihe === b.reihe && a.nummer === b.nummer;

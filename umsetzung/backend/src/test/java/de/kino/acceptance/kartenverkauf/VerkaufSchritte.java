@@ -3,6 +3,7 @@ package de.kino.acceptance.kartenverkauf;
 import static de.kino.Zeiten.tag;
 import static de.kino.Zeiten.zeit;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import de.kino.kartenverkauf.application.port.in.Belegungsplan;
 import de.kino.kartenverkauf.application.port.in.BelegungsplanAnzeigenQuery;
@@ -18,6 +19,9 @@ import de.kino.kartenverkauf.application.port.in.SaalUebernehmenCommand;
 import de.kino.kartenverkauf.application.port.in.SitzplaetzeReservierenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungSchliessenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungUebernehmenCommand;
+import de.kino.kartenverkauf.application.port.in.VorstellungZumVerkauf;
+import de.kino.kartenverkauf.application.port.in.VorstellungenZumVerkaufAnzeigenQuery;
+import de.kino.kartenverkauf.domain.model.Altersfreigabe;
 import de.kino.kartenverkauf.domain.model.Auftragsnummer;
 import de.kino.kartenverkauf.domain.model.Bestuhlung;
 import de.kino.kartenverkauf.domain.model.EMail;
@@ -31,11 +35,14 @@ import de.kino.kartenverkauf.domain.model.Saalplan;
 import de.kino.kartenverkauf.domain.model.Sitzplatz;
 import de.kino.kartenverkauf.domain.model.Vertriebsweg;
 import de.kino.kartenverkauf.domain.model.VorstellungId;
+import de.kino.kartenverkauf.domain.model.VorstellungNichtBuchbar;
 import de.kino.kartenverkauf.domain.model.Zahlungsart;
+import de.kino.shared.domain.Ortszeit;
 import io.cucumber.java.de.Angenommen;
 import io.cucumber.java.de.Dann;
 import io.cucumber.java.de.Wenn;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -49,6 +56,7 @@ public class VerkaufSchritte {
     private final SaalId saal = SaalId.neu();
     private VorstellungId vorstellung;
     private Belegungsplan plan;
+    private List<VorstellungZumVerkauf> anDerKasse;
     private List<Sitzplatz> ausgewaehlt;
     private List<Sitzplatz> vorschlag;
     private ReservierungId reservierung;
@@ -118,6 +126,46 @@ public class VerkaufSchritte {
     @Wenn("die Vorstellung abgesetzt wird")
     public void abgesetzt() {
         welt.aenderungen.vorstellungSchliessen(new VorstellungSchliessenCommand(vorstellung));
+    }
+
+    @Wenn("der Kassenmitarbeiter die Kasse öffnet")
+    public void oeffnetKasse() {
+        zeigeKasse(Ortszeit.tagVon(welt.ablauf.uhr.instant()));
+    }
+
+    @Wenn("der Kassenmitarbeiter die Vorstellungen am {string} ansieht")
+    public void siehtTagAn(String tag) {
+        zeigeKasse(tag(tag));
+    }
+
+    @Dann("zeigt die Kasse {string} um {string} mit {int} Prozent Auslastung")
+    public void zeigtMitAuslastung(String titel, String uhrzeit, int prozent) {
+        VorstellungZumVerkauf v = anDerKasse(titel);
+        assertThat(v.beginn().atZone(Ortszeit.ZONE).toLocalTime()).hasToString(uhrzeit);
+        assertThat(v.auslastungProzent()).isEqualTo(prozent);
+        assertThat(v.saalName()).isEqualTo("Saal 1");
+        assertThat(v.altersfreigabe()).isEqualTo(Altersfreigabe.FSK16);
+    }
+
+    @Dann("zeigt die Kasse keine Vorstellungen")
+    public void zeigtKeine() {
+        assertThat(anDerKasse).isEmpty();
+    }
+
+    @Dann("wird {string} an der Kasse verkauft")
+    public void wirdVerkauft(String titel) {
+        assertThat(anDerKasse(titel).buchbar()).isTrue();
+    }
+
+    @Dann("wird {string} an der Kasse nicht mehr verkauft")
+    public void wirdNichtMehrVerkauft(String titel) {
+        assertThat(anDerKasse(titel).buchbar()).isFalse();
+        assertThatThrownBy(() -> reserviere(plaetze("1/1"))).isInstanceOf(VorstellungNichtBuchbar.class);
+    }
+
+    @Dann("ist {string} an der Kasse ausgebucht")
+    public void istAusgebucht(String titel) {
+        assertThat(anDerKasse(titel).auslastungProzent()).isEqualTo(100);
     }
 
     @Wenn("der Kinobesucher den Belegungsplan ansieht")
@@ -262,8 +310,16 @@ public class VerkaufSchritte {
     private void uebernimm(String titel, String beginn, String preis) {
         VorstellungId id = VorstellungId.neu();
         welt.aenderungen.vorstellungUebernehmen(
-                new VorstellungUebernehmenCommand(id, titel, zeit(beginn), saal, euro(preis)));
+                new VorstellungUebernehmenCommand(id, titel, zeit(beginn), saal, euro(preis), "Saal 1", Altersfreigabe.FSK16));
         vorstellung = id;
+    }
+
+    private void zeigeKasse(LocalDate tag) {
+        anDerKasse = welt.kinokartenKaufen.vorstellungenZumVerkaufAnzeigen(new VorstellungenZumVerkaufAnzeigenQuery(tag));
+    }
+
+    private VorstellungZumVerkauf anDerKasse(String titel) {
+        return anDerKasse.stream().filter(v -> v.titel().equals(titel)).findFirst().orElseThrow();
     }
 
     private ReservierungId reserviere(List<Sitzplatz> plaetze) {

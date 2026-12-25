@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/kartenverkauf/vorstellungen-zum-verkauf-anzeigen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Vorstellungen eines Tages (Ortszeit des Kinos) mit ihrer Auslastung, nach Beginn und Saal sortiert. Auch vergangene, aber keine abgesetzten; leer, wenn es keine gibt */
+        get: operations["vorstellungenZumVerkaufAnzeigen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/kartenverkauf/vorstellung/{id}/belegungsplan-anzeigen": {
         parameters: {
             query?: never;
@@ -145,6 +162,26 @@ export interface components {
             kartennummern: string[];
             vertriebsweg: components["schemas"]["Vertriebsweg"];
         };
+        /** @description Vorstellung in der Übersicht der Kasse */
+        VorstellungZumVerkauf: {
+            /** Format: uuid */
+            vorstellungId: string;
+            titel: string;
+            /** Format: date-time */
+            beginn: string;
+            saalName: string;
+            altersfreigabe?: components["schemas"]["Altersfreigabe"];
+            kartenpreis: components["schemas"]["Geldbetrag"];
+            /** @description false, sobald die Vorstellung begonnen hat (INV-4) */
+            buchbar: boolean;
+            /**
+             * Format: int64
+             * @description Verkaufte Plätze an allen Plätzen, ohne Reservierungen. Abgerundet, aber mindestens 1, sobald ein Platz verkauft ist: 0 heißt nichts verkauft, 100 heißt ausgebucht
+             */
+            auslastungProzent: number;
+        };
+        /** @enum {string} */
+        Altersfreigabe: "FSK0" | "FSK6" | "FSK12" | "FSK16" | "FSK18";
         Belegungsplan: {
             /** Format: uuid */
             vorstellungId: string;
@@ -248,6 +285,29 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    vorstellungenZumVerkaufAnzeigen: {
+        parameters: {
+            query: {
+                tag: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description list<VorstellungZumVerkauf> */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VorstellungZumVerkauf"][];
+                };
+            };
+            400: components["responses"]["UngueltigeEingabe"];
+        };
+    };
     belegungsplanAnzeigen: {
         parameters: {
             query?: never;

@@ -12,6 +12,9 @@ interface VorstellungJpaRepository extends JpaRepository<VorstellungJpaEntity, U
     @Query("select v.id from KartenverkaufVorstellung v join v.kaeufe k where k.auftragsnummer = :auftragsnummer")
     Optional<UUID> findeIdZuAuftragsnummer(String auftragsnummer);
 
+    @Query("select v.id from KartenverkaufVorstellung v where v.beginn >= :von and v.beginn < :vor")
+    List<UUID> findeIdsMitBeginn(Instant von, Instant vor);
+
     @Query("select distinct v.id from KartenverkaufVorstellung v join v.reservierungen r where r.gueltigBis <= :zeitpunkt")
     List<UUID> findeIdsMitAbgelaufenenReservierungen(Instant zeitpunkt);
 }

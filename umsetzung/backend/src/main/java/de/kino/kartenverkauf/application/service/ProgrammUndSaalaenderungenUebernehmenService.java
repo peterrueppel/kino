@@ -64,7 +64,8 @@ public class ProgrammUndSaalaenderungenUebernehmenService implements ProgrammUnd
             return;
         }
         speichere(Vorstellung.vorstellungUebernehmen(command.vorstellungId(), command.titel(), command.beginn(),
-                saalplanauswahl.waehle(saele.finde(command.saalId()), command.beginn()), command.kartenpreis()));
+                saalplanauswahl.waehle(saele.finde(command.saalId()), command.beginn()), command.kartenpreis(),
+                command.saalName(), command.altersfreigabe()));
     }
 
     /** Informiert alle Kinobesucher mit gültigen Kinokarten, auch wenn sie bar bezahlt haben. */

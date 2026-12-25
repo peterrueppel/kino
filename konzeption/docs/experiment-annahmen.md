@@ -54,9 +54,18 @@
 | Nr. | Annahme | Grund, Alternative |
 |---|---|---|
 | U1 | Eine gemeinsame Navigation für das Personal, eine eigene für Kinobesucher und eine für die Kasse | Ohne Anmeldung ist die Rolle unbekannt, siehe T9 |
-| U2 | Die Kasse nutzt Wochenplan und Kaufseite der Kinobesucher unter eigener Adresse | Das Modell kennt einen Kaufprozess mit zwei Vertriebswegen |
+| U2 | Die Kasse nutzt die Kaufseite der Kinobesucher unter eigener Adresse. Die Vorstellung wählt sie seit 2026-12-25/E75 aus einer eigenen Tagesübersicht | Das Modell kennt einen Kaufprozess mit zwei Vertriebswegen |
 | U3 | Bis wann reserviert ist, rechnet der Browser aus (jetzt plus 10 Minuten) | Der Vertrag liefert die Uhrzeit nicht. Bei falsch gehender Uhr stimmt die Anzeige nicht, die Regel prüft das Backend |
 | U4 | Die Auftragsnummer steht nicht in der Adresse | Wer sie kennt, kann Kinokarten zurückgeben. Nach dem Neuladen der Seite muss sie eingegeben werden |
 | U5 | In den neuen Dialogen stehen Fehler über dem Formular statt am Feld, geänderte Zeilen sind nicht hervorgehoben | **Weicht vom freigegebenen Muster ab** (Fehler am betroffenen Feld, Änderung hervorgehoben). Vor einer Übernahme nachholen |
 | U6 | Der Einlass geht von einem Scanner aus, der wie eine Tastatur arbeitet | Braucht keine Kamera und keine weitere Technik |
 | U7 | Preise werden nur in Euro eingegeben | Eine andere Währung kommt nirgends vor |
+
+## Stand der Bestätigung durch den Menschen
+| Nr. | Ergebnis | Protokoll |
+|---|---|---|
+| V1 | bestätigt | 2026-12-25/E69 |
+| V4 | nur für den jetzigen Stand, künftig wieder ein Commit je Operation | 2026-12-25/E69 |
+| V2, V3 | Tagesübersicht der Kasse umgesetzt und freigegeben, übrige Seiten offen | 2026-12-25/E71, E72, E75 bis E78, E81 |
+| M1 bis M4 | bestätigt | 2026-12-25/E70 |
+| F, T, U | noch nicht besprochen | |

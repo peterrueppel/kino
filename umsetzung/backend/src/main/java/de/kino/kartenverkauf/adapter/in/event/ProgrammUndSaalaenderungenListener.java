@@ -5,6 +5,7 @@ import de.kino.kartenverkauf.application.port.in.ProgrammUndSaalaenderungenUeber
 import de.kino.kartenverkauf.application.port.in.SaalUebernehmenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungSchliessenCommand;
 import de.kino.kartenverkauf.application.port.in.VorstellungUebernehmenCommand;
+import de.kino.kartenverkauf.domain.model.Altersfreigabe;
 import de.kino.kartenverkauf.domain.model.Bestuhlung;
 import de.kino.kartenverkauf.domain.model.Geldbetrag;
 import de.kino.kartenverkauf.domain.model.Reihe;
@@ -66,7 +67,8 @@ class ProgrammUndSaalaenderungenListener {
     private void uebernimm(FreigegebeneVorstellung v) {
         if (OEFFENTLICH.contains(v.art())) {
             aenderungen.vorstellungUebernehmen(new VorstellungUebernehmenCommand(new VorstellungId(v.vorstellungId()),
-                    v.titel(), v.beginn(), new SaalId(v.saalId()), new Geldbetrag(v.kartenpreis(), v.waehrung())));
+                    v.titel(), v.beginn(), new SaalId(v.saalId()), new Geldbetrag(v.kartenpreis(), v.waehrung()),
+                    v.saalName(), v.altersfreigabe() == null ? null : Altersfreigabe.valueOf(v.altersfreigabe())));
         }
     }
 

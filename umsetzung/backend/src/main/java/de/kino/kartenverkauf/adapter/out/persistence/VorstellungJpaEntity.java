@@ -1,5 +1,6 @@
 package de.kino.kartenverkauf.adapter.out.persistence;
 
+import de.kino.kartenverkauf.domain.model.Altersfreigabe;
 import de.kino.kartenverkauf.domain.model.Auftragsnummer;
 import de.kino.kartenverkauf.domain.model.Buchbarkeit;
 import de.kino.kartenverkauf.domain.model.EMail;
@@ -57,6 +58,12 @@ class VorstellungJpaEntity {
     @Column(nullable = false)
     private String waehrung;
 
+    @Column(nullable = false, length = 1_000_000)
+    private String saalName;
+
+    @Enumerated(EnumType.STRING)
+    private Altersfreigabe altersfreigabe;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Buchbarkeit buchbarkeit;
@@ -92,6 +99,8 @@ class VorstellungJpaEntity {
         entity.beginn = v.beginn();
         entity.kartenpreis = v.kartenpreis().betrag();
         entity.waehrung = v.kartenpreis().waehrung();
+        entity.saalName = v.saalName();
+        entity.altersfreigabe = v.altersfreigabe();
         entity.buchbarkeit = v.buchbarkeit();
         v.saalplan().reihen().forEach(r -> entity.reihen.add(new ReiheEmbeddable(r.bezeichnung(), r.anzahlPlaetze())));
         v.reservierungen().forEach(r -> r.sitzplaetze().forEach(p -> entity.reservierungen.add(
@@ -110,7 +119,7 @@ class VorstellungJpaEntity {
         reservierungen.forEach(p -> jeReservierung.computeIfAbsent(p.reservierungId(), r -> new ArrayList<>()).add(p));
         return Vorstellung.rekonstituieren(new VorstellungId(id), titel, beginn,
                 new Saalplan(reihen.stream().map(r -> new Reihe(r.bezeichnung(), r.anzahlPlaetze())).toList()),
-                geld(kartenpreis), buchbarkeit,
+                geld(kartenpreis), saalName, altersfreigabe, buchbarkeit,
                 jeReservierung.entrySet().stream().map(e -> new Reservierung(new ReservierungId(e.getKey()),
                         e.getValue().stream().map(p -> new Sitzplatz(p.reihe(), p.nummer())).toList(),
                         e.getValue().getFirst().gueltigBis())).toList(),

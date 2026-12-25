@@ -26,7 +26,16 @@ describe('KinokartenKaufenHttpAdapter', () => {
     anfrage.flush(antwort);
   }
 
-  it('liest Belegungsplan, Vorschlag und Kinokarten', async () => {
+  it('liest Vorstellungen, Belegungsplan, Vorschlag und Kinokarten', async () => {
+    const zumVerkauf = adapter.vorstellungenZumVerkaufAnzeigen('2027-01-08');
+    antworte(
+      'GET',
+      '/api/kartenverkauf/vorstellungen-zum-verkauf-anzeigen?tag=2027-01-08',
+      null,
+      [],
+    );
+    expect(await zumVerkauf).toEqual([]);
+
     const plan = adapter.belegungsplanAnzeigen('v-1');
     antworte('GET', `${VORSTELLUNG}/belegungsplan-anzeigen`, null, { titel: 'Pulp Fiction' });
     expect(await plan).toEqual({ titel: 'Pulp Fiction' });

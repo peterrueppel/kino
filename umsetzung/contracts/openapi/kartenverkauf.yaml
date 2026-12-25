@@ -8,6 +8,31 @@ tags:
   - name: KinokartenKaufen
     description: 'Akteur: Kinobesucher, Kassenmitarbeiter'
 paths:
+  /api/kartenverkauf/vorstellungen-zum-verkauf-anzeigen:
+    get:
+      operationId: vorstellungenZumVerkaufAnzeigen
+      tags:
+        - KinokartenKaufen
+      description: Vorstellungen eines Tages (Ortszeit des Kinos) mit ihrer Auslastung, nach Beginn und Saal sortiert. Auch vergangene,
+        aber keine abgesetzten; leer, wenn es keine gibt
+      parameters:
+        - name: tag
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: list<VorstellungZumVerkauf>
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VorstellungZumVerkauf'
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
   /api/kartenverkauf/vorstellung/{id}/belegungsplan-anzeigen:
     get:
       operationId: belegungsplanAnzeigen
@@ -372,6 +397,48 @@ components:
             type: string
         vertriebsweg:
           $ref: '#/components/schemas/Vertriebsweg'
+    VorstellungZumVerkauf:
+      type: object
+      description: Vorstellung in der Übersicht der Kasse
+      required:
+        - vorstellungId
+        - titel
+        - beginn
+        - saalName
+        - kartenpreis
+        - buchbar
+        - auslastungProzent
+      properties:
+        vorstellungId:
+          type: string
+          format: uuid
+        titel:
+          type: string
+        beginn:
+          type: string
+          format: date-time
+        saalName:
+          type: string
+        altersfreigabe:
+          $ref: '#/components/schemas/Altersfreigabe'
+        kartenpreis:
+          $ref: '#/components/schemas/Geldbetrag'
+        buchbar:
+          type: boolean
+          description: false, sobald die Vorstellung begonnen hat (INV-4)
+        auslastungProzent:
+          type: integer
+          format: int64
+          description: 'Verkaufte Plätze an allen Plätzen, ohne Reservierungen. Abgerundet, aber mindestens 1, sobald ein Platz verkauft
+            ist: 0 heißt nichts verkauft, 100 heißt ausgebucht'
+    Altersfreigabe:
+      type: string
+      enum:
+        - FSK0
+        - FSK6
+        - FSK12
+        - FSK16
+        - FSK18
     Belegungsplan:
       type: object
       required:

@@ -5,7 +5,9 @@ import de.kino.kartenverkauf.domain.model.Auftragsnummer;
 import de.kino.kartenverkauf.domain.model.Vorstellung;
 import de.kino.kartenverkauf.domain.model.VorstellungId;
 import de.kino.shared.adapter.persistence.Zeilensperre;
+import de.kino.shared.domain.Ortszeit;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
@@ -35,6 +37,12 @@ class VorstellungPersistenceAdapter implements VorstellungRepository {
     @Override
     public Optional<VorstellungId> findeZuAuftragsnummer(Auftragsnummer auftragsnummer) {
         return jpa.findeIdZuAuftragsnummer(auftragsnummer.value()).map(VorstellungId::new);
+    }
+
+    @Override
+    public List<VorstellungId> findeAmTag(LocalDate tag) {
+        return jpa.findeIdsMitBeginn(Ortszeit.beginnVon(tag), Ortszeit.beginnVon(tag.plusDays(1))).stream()
+                .map(VorstellungId::new).toList();
     }
 
     @Override

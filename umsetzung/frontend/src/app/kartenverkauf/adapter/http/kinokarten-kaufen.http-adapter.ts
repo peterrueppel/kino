@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 
 import { Api } from '../../../shared/api';
+import { Tag } from '../../../shared/zeit';
 import {
   KaufAbschliessen,
   KinokartenKaufenPort,
@@ -13,6 +14,7 @@ import {
   ReservierungId,
   Sitzplatz,
   VorstellungId,
+  VorstellungZumVerkauf,
 } from '../../domain/verkauf';
 import type { components, paths } from './api';
 
@@ -20,6 +22,7 @@ type Schemas = components['schemas'];
 
 const VORSTELLUNG = '/api/kartenverkauf/vorstellung/{id}';
 const PFADE = {
+  zumVerkauf: '/api/kartenverkauf/vorstellungen-zum-verkauf-anzeigen',
   belegungsplan: `${VORSTELLUNG}/belegungsplan-anzeigen`,
   vorschlagen: `${VORSTELLUNG}/plaetze-vorschlagen`,
   reservieren: `${VORSTELLUNG}/sitzplaetze-reservieren`,
@@ -32,6 +35,10 @@ const PFADE = {
 @Injectable()
 export class KinokartenKaufenHttpAdapter extends KinokartenKaufenPort {
   private readonly api = inject(Api);
+
+  vorstellungenZumVerkaufAnzeigen(tag: Tag): Promise<readonly VorstellungZumVerkauf[]> {
+    return this.api.hole<Schemas['VorstellungZumVerkauf'][]>(PFADE.zumVerkauf, { tag });
+  }
 
   belegungsplanAnzeigen(vorstellungId: VorstellungId): Promise<Belegungsplan> {
     return this.api.hole<Schemas['Belegungsplan']>(PFADE.belegungsplan, {}, vorstellungId);

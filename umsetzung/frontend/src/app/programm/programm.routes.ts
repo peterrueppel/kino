@@ -5,9 +5,6 @@ import { WochenplanErstellenHttpAdapter } from './adapter/http/wochenplan-erstel
 import { WochenplanAnsehenPort } from './application/wochenplan-ansehen.port';
 import { WochenplanErstellenPort } from './application/wochenplan-erstellen.port';
 
-const wochenplanPage = () =>
-  import('./ui/wochenplan-page/wochenplan-page').then((m) => m.WochenplanPage);
-
 export const programmRoutes: Routes = [
   {
     path: '',
@@ -27,13 +24,11 @@ export const programmRoutes: Routes = [
         title: 'Filme – Kino',
         loadComponent: () => import('./ui/filme-page/filme-page').then((m) => m.FilmePage),
       },
-      { path: 'wochenplan', title: 'Wochenplan – Kino', loadComponent: wochenplanPage },
-      // Die Kasse wählt die Vorstellung aus demselben Wochenplan wie Kinobesucher.
       {
-        path: 'kasse',
-        title: 'Kasse – Kino',
-        data: { kasse: true },
-        loadComponent: wochenplanPage,
+        path: 'wochenplan',
+        title: 'Wochenplan – Kino',
+        loadComponent: () =>
+          import('./ui/wochenplan-page/wochenplan-page').then((m) => m.WochenplanPage),
       },
     ],
   },

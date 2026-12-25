@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { formatiereGeld } from '../../../shared/geld';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
@@ -14,16 +14,16 @@ import { kinowocheAusAdresse } from '../components/kinowoche-aus-adresse';
 import { KinowocheWahl } from '../components/kinowoche-wahl';
 import { PLAN_LADEFEHLER } from '../fehlertexte';
 
-/** Öffentlicher Wochenplan mit dem Weg zum Kauf, für Kinobesucher und an der Kasse. */
+/** Öffentlicher Wochenplan mit dem Weg zum Kauf, für Kinobesucher. */
 @Component({
   selector: 'app-wochenplan-page',
   imports: [Fehlermeldung, Filmplakate, KinowocheWahl, Kopfzeile, MatButton, RouterLink],
   providers: [WochenplanAnsehenFacade],
   template: `
-    <app-kopfzeile [bereich]="kasse ? 'kasse' : 'kinobesucher'" />
+    <app-kopfzeile bereich="kinobesucher" />
     <main class="seite">
       <div class="kopf">
-        <h1>{{ kasse ? 'Kasse: Vorstellung wählen' : 'Wochenplan' }}</h1>
+        <h1>Wochenplan</h1>
       </div>
       <app-kinowoche-wahl
         [ersterTag]="kinowoche.ersterTag()"
@@ -45,7 +45,7 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
         />
       }
       @if (facade.wochenplan.daten()) {
-        @if (!kasse && filme().length > 0) {
+        @if (filme().length > 0) {
           <app-filmplakate [filme]="filme()" />
         }
         @for (t of tage(); track t.tag) {
@@ -70,11 +70,11 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
                     <td>
                       <a
                         matButton="outlined"
-                        [routerLink]="[kaufpfad, v.vorstellungId]"
+                        [routerLink]="['/kartenverkauf/vorstellung', v.vorstellungId]"
                         [attr.aria-label]="
-                          'Kinokarten für ' + v.titel + ' um ' + uhrzeit(v.beginn) + ' Uhr ' + verb
+                          'Kinokarten für ' + v.titel + ' um ' + uhrzeit(v.beginn) + ' Uhr kaufen'
                         "
-                        >{{ kasse ? 'Verkaufen' : 'Kaufen' }}</a
+                        >Kaufen</a
                       >
                     </td>
                     <td>{{ v.saalName }}</td>
@@ -96,11 +96,6 @@ import { PLAN_LADEFEHLER } from '../fehlertexte';
 export class WochenplanPage {
   protected readonly facade = inject(WochenplanAnsehenFacade);
   protected readonly kinowoche = kinowocheAusAdresse();
-  protected readonly kasse: boolean = inject(ActivatedRoute).snapshot.data['kasse'] ?? false;
-  protected readonly kaufpfad = this.kasse
-    ? '/kartenverkauf/kasse/vorstellung'
-    : '/kartenverkauf/vorstellung';
-  protected readonly verb = this.kasse ? 'verkaufen' : 'kaufen';
 
   protected readonly texte = PLAN_LADEFEHLER;
   protected readonly tagLang = formatiereTagLang;
