@@ -18,7 +18,7 @@ const fehlertexte: Record<string, string> = {
   KinowocheBereitsAbgerechnet: 'Diese Kinowoche ist schon abgerechnet.',
   KinowocheNichtBeendet: 'Diese Kinowoche ist noch nicht zu Ende.',
   ReservierungAbgelaufen: 'Die Reservierung ist abgelaufen.',
-  RueckgabefristAbgelaufen: 'Zurückgeben geht nur bis 1 Stunde vor Beginn.',
+  RueckgabefristAbgelaufen: 'Zurückgeben geht nur, solange es mehr als 1 Stunde bis zum Beginn ist.',
   SaalBelegt: 'Der Saal ist zu dieser Zeit belegt.',
   SaalnameBereitsVergeben: 'Es gibt schon einen Saal mit diesem Namen.',
   SitzplatzBereitsVergeben: 'Mindestens ein Platz ist inzwischen vergeben.',

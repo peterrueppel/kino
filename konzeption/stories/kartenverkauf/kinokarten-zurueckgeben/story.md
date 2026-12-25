@@ -9,7 +9,7 @@ Die Plätze sind danach wieder frei. Erstattet wird auf dem Zahlungsweg des Kauf
 
 ## Regeln
 - INV-7: Bar erstattet wird nur an der Kasse.
-- INV-10: Zurückgegeben werden nur gültige Kinokarten bis 1 Stunde vor Beginn, nach Absetzen ohne Frist.
+- INV-10: Zurückgegeben werden nur gültige Kinokarten und nur, solange es mehr als 1 Stunde bis zum Beginn ist, nach Absetzen ohne Frist.
 
 ## Bezug
 - Kontext: Kartenverkauf

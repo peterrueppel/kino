@@ -268,14 +268,14 @@ public class Vorstellung extends AggregateRoot {
         }
     }
 
-    /** INV-10: Zurückgegeben werden nur gültige Kinokarten, bis 1 Stunde vor Beginn; nach Absetzen ohne Frist. */
+    /** INV-10: Nur gültige Kinokarten, und nur mehr als 1 Stunde vor Beginn; nach Absetzen ohne Frist. */
     private void pruefeRueckgabe(Kauf kauf, Set<Kartennummer> gewaehlt, Instant jetzt) {
         Set<Kartennummer> gueltige = gueltigeKinokarten(kauf).stream().map(Kinokarte::kartennummer)
                 .collect(Collectors.toSet());
         if (!gueltige.containsAll(gewaehlt)) {
             throw new KinokarteNichtGueltig();
         }
-        if (buchbarkeit == Buchbarkeit.OFFEN && jetzt.isAfter(beginn.minus(RUECKGABEFRIST))) {
+        if (buchbarkeit == Buchbarkeit.OFFEN && !jetzt.isBefore(beginn.minus(RUECKGABEFRIST))) {
             throw new RueckgabefristAbgelaufen();
         }
     }

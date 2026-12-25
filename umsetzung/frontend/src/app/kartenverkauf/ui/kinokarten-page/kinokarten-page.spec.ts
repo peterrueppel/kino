@@ -51,7 +51,7 @@ describe('Seite Kinokarten', () => {
   });
 
   it.each([
-    ['rueckgabefrist-abgelaufen', 'nur bis 1 Stunde vor Beginn'],
+    ['rueckgabefrist-abgelaufen', 'mehr als 1 Stunde bis zum Beginn'],
     ['barerstattung-nur-an-der-kasse', 'nur an der Kasse erstattet'],
     ['kinokarte-nicht-gueltig', 'ist schon zurückgegeben'],
   ])('%s', async (type, text) => {

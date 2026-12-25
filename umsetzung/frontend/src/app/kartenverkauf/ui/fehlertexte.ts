@@ -36,7 +36,8 @@ export const KINOKARTEN_FEHLER = {
 export const RUECKGABE_FEHLER = {
   AuftragUnbekannt: 'Zu dieser Auftragsnummer gibt es keine Kinokarten.',
   KinokarteNichtGueltig: 'Die Kinokarte ist schon zurückgegeben.',
-  RueckgabefristAbgelaufen: 'Zurückgeben geht nur bis 1 Stunde vor Beginn.',
+  RueckgabefristAbgelaufen:
+    'Zurückgeben geht nur, solange es mehr als 1 Stunde bis zum Beginn ist.',
   BarerstattungNurAnDerKasse: 'Bar bezahlte Kinokarten werden nur an der Kasse erstattet.',
   technisch: 'Die Rückgabe hat nicht geklappt. Versuche es noch einmal.',
 } as const;

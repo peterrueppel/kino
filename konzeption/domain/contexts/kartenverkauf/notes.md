@@ -10,7 +10,7 @@ Hervorgegangen aus dem früheren Kontext *Reservierung*.
 - Verkauft wird für Filmvorstellungen und Konzerte.
 - Kinokarten werden nach dem Kauf angezeigt und zusätzlich per E-Mail verschickt.
 - Gekaufte Kinokarten können zurückgegeben werden. Wird eine Vorstellung abgesetzt, gibt es das Geld zurück.
-- Die Rückgabefrist endet 1 Stunde vor Beginn (INV-10).
+- Die Rückgabefrist endet 1 Stunde vor Beginn. Genau 1 Stunde vorher ist es schon zu spät (INV-10, 2026-12-25/E85).
 - Es gibt keine Ermäßigungen.
 - Die Kasse wählt die Vorstellung aus einer Tagesübersicht mit Auslastung. Vergangene Tage sind sichtbar, verkauft wird dort nichts mehr. Es zählen nur verkaufte Plätze, keine Reservierungen.
 - Der Kartenpreis kommt aus *Programm*. *Kartenverkauf* legt keine Preise fest.

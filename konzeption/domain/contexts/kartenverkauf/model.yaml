@@ -126,7 +126,7 @@ aggregates:
       - { id: INV-7, rule: "Bar bezahlt und bar erstattet wird nur an der KASSE" }
       - { id: INV-8, rule: "Ein Kauf mit Vertriebsweg ONLINE hat eine E-Mail-Adresse, an der KASSE ist sie freiwillig" }
       - { id: INV-9, rule: "Jede Kinokarte kostet den Kartenpreis der Vorstellung" }
-      - { id: INV-10, rule: "Zurückgegeben werden nur gültige Kinokarten, bis 1 Stunde vor Beginn; nach Absetzen der Vorstellung ohne Frist" }
+      - { id: INV-10, rule: "Zurückgegeben werden nur gültige Kinokarten und nur, solange es mehr als 1 Stunde bis zum Beginn ist; nach Absetzen der Vorstellung ohne Frist" }
     commands:
       - name: VorstellungUebernehmen
         creates: true
