@@ -13,13 +13,13 @@
   </div>
   @if (plan(); as plan) {
     <div class="kopf">
-      <h1>{{ plan.titel }}</h1>
+      <h1 id="platzwahl" tabindex="-1">{{ plan.titel }}</h1>
       <span>{{ beginn() }}</span>
       <span class="marke-klein">{{ geld(plan.kartenpreis) }} je Platz</span>
     </div>
     @if (auftragsnummer(); as nummer) {
       <div role="status">
-        <p class="meldung">
+        <p class="meldung" id="fertig" tabindex="-1">
           Der Kauf ist abgeschlossen, Gesamtpreis {{ gesamtpreis() }}. Deine Auftragsnummer lautet
           <strong>{{ nummer }}</strong>. Damit findest du die Kinokarten wieder.
           @if (vertriebsweg === 'ONLINE') {
@@ -27,12 +27,22 @@
           }
         </p>
       </div>
+      @if (vertriebsweg === 'KASSE') {
+        <p class="naechster">
+          <a
+            matButton="filled"
+            routerLink="/kartenverkauf/kasse"
+            [queryParams]="{ tag: tagVon(plan.beginn) }"
+            >Nächster Verkauf</a
+          >
+        </p>
+      }
       <app-auftrag [auftragsnummer]="nummer" [vertriebsweg]="vertriebsweg" />
     } @else {
       <app-fehlermeldung [fehler]="uebrigerFehler()" [texte]="kaufFehler" />
       @if (reservierung(); as reservierung) {
         <section class="bezahlen" aria-labelledby="bezahlen">
-          <h2 id="bezahlen">Bezahlen</h2>
+          <h2 id="bezahlen" tabindex="-1">Bezahlen</h2>
           <ul>
             @for (p of reservierung.plaetze; track $index) {
               <li>{{ platz(p) }}</li>
@@ -111,7 +121,12 @@
           >
             Weiter zum Bezahlen
           </button>
-          <p aria-live="polite">{{ auswahl().length }} ausgewählt, {{ gesamtpreis() }}</p>
+          <p aria-live="polite">
+            {{ auswahl().length }} ausgewählt{{
+              auswahl().length ? ': ' + plaetze(auswahl()) : ''
+            }},
+            {{ gesamtpreis() }}
+          </p>
         </div>
       }
     }

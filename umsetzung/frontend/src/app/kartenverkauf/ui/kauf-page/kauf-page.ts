@@ -1,17 +1,21 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
+  Injector,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { formatiereGeld, mal } from '../../../shared/geld';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
@@ -21,6 +25,7 @@ import { formatiereTagLang, tagVon, uhrzeitVon } from '../../../shared/zeit';
 import { KinokartenKaufenFacade } from '../../application/kinokarten-kaufen.facade';
 import {
   Auftragsnummer,
+  formatiereSitzplaetze,
   formatiereSitzplatz,
   HOECHSTENS_SITZPLAETZE,
   istGleich,
@@ -61,12 +66,24 @@ interface Reservierung {
     MatLabel,
     Platzauswahl,
     ReactiveFormsModule,
+    RouterLink,
   ],
   providers: [KinokartenKaufenFacade],
   templateUrl: './kauf-page.html',
   styles: `
     .bezahlen {
       max-width: 35rem;
+    }
+    [tabindex='-1']:focus {
+      outline: none;
+    }
+    .naechster {
+      margin: 0 0 1rem;
+    }
+    @media print {
+      .naechster {
+        display: none;
+      }
     }
     .anzahl {
       width: 9rem;
@@ -87,6 +104,8 @@ export class KaufPage {
   protected readonly kaufFehler = KAUF_FEHLER;
   protected readonly geld = formatiereGeld;
   protected readonly platz = formatiereSitzplatz;
+  protected readonly plaetze = formatiereSitzplaetze;
+  protected readonly tagVon = tagVon;
   protected readonly hoechstens = HOECHSTENS_SITZPLAETZE;
 
   protected readonly auswahl = signal<readonly Sitzplatz[]>([]);
@@ -128,8 +147,28 @@ export class KaufPage {
     email: new FormControl('', { nonNullable: true }),
   });
 
+  private readonly platzauswahl = viewChild(Platzauswahl);
+  private readonly element: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+  /** Zugleich die id des Elements, das beim Wechsel den Fokus erhält. */
+  private readonly schritt = computed(() =>
+    this.auftragsnummer() ? 'fertig' : this.reservierung() ? 'bezahlen' : 'platzwahl',
+  );
+
   constructor() {
     effect(() => void this.facade.ladeBelegungsplanAnzeigen(this.vorstellungId()));
+    let bisher = this.schritt();
+    effect(() => {
+      const schritt = this.schritt();
+      if (schritt !== bisher) {
+        // Der gedrückte Knopf ist verschwunden, ohne neues Ziel ginge der Fokus verloren.
+        afterNextRender(
+          { write: () => this.element.querySelector<HTMLElement>(`#${schritt}`)?.focus() },
+          { injector: this.injector },
+        );
+      }
+      bisher = schritt;
+    });
   }
 
   protected planLaden(): Promise<void> {
@@ -161,6 +200,7 @@ export class KaufPage {
     const plaetze = await this.facade.plaetzeVorschlagen(this.vorstellungId(), anzahl);
     if (plaetze) {
       this.auswahl.set(plaetze);
+      this.platzauswahl()?.zeigeAuswahl();
       if (plaetze.length === 0) {
         this.hinweis.set(`Es gibt keine ${anzahl} freien Plätze nebeneinander.`);
       }

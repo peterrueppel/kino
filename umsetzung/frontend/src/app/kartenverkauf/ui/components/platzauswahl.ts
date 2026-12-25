@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+} from '@angular/core';
 
 import {
   formatiereSitzplatz,
@@ -112,6 +122,23 @@ export class Platzauswahl {
   readonly umschalten = output<Sitzplatz>();
 
   protected readonly reihen = computed(() => jeReihe(this.plaetze()));
+
+  private readonly element: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  /** Rückt die ausgewählten Plätze ins Bild. Auf dem Handy ist nur ein Teil der Reihe zu sehen. */
+  zeigeAuswahl(): void {
+    afterNextRender(
+      {
+        write: () => {
+          const plaetze = this.element.querySelectorAll('[aria-pressed=true]');
+          const mitte = plaetze.item(Math.floor(plaetze.length / 2));
+          mitte?.scrollIntoView({ block: 'nearest', inline: 'center' });
+        },
+      },
+      { injector: this.injector },
+    );
+  }
 
   protected istAusgewaehlt(platz: Sitzplatz): boolean {
     return this.auswahl().some((p) => istGleich(p, platz));

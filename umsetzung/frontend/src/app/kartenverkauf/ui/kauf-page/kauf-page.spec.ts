@@ -39,7 +39,11 @@ describe('Seite Kinokarten kaufen', () => {
       { vertriebsweg },
     );
 
+  // Fehlt in jsdom
+  const insBild = vi.fn();
   beforeEach(() => {
+    insBild.mockReset();
+    Element.prototype.scrollIntoView = insBild;
     [...Object.values(port), gemerkt.merken].forEach((m) => m.mockReset());
     port.belegungsplanAnzeigen.mockResolvedValue(plan);
     port.sitzplaetzeReservieren.mockResolvedValue({
@@ -68,8 +72,9 @@ describe('Seite Kinokarten kaufen', () => {
 
     await seite.klicke('Reihe 2, Platz 1, frei');
     await seite.klicke('Reihe 2, Platz 2, frei');
-    expect(seite.text).toContain('2 ausgewählt, 22,00 €');
+    expect(seite.text).toContain('2 ausgewählt: Reihe 2, Platz 1 und 2, 22,00 €');
     await seite.klicke('Weiter zum Bezahlen');
+    expect(document.activeElement?.textContent).toBe('Bezahlen');
     // Die Uhrzeit nennt das Backend, gleich was die Uhr des Browsers zeigt.
     expect(seite.text).toContain('bis 12:10 Uhr reserviert');
     expect(seite.text).not.toContain('Zahlungsart');
@@ -88,6 +93,8 @@ describe('Seite Kinokarten kaufen', () => {
       email: 'b@example.org',
     });
     expect(seite.text).toContain('Gesamtpreis 22,00 €. Deine Auftragsnummer lautet a-1');
+    expect(document.activeElement?.textContent).toContain('Der Kauf ist abgeschlossen');
+    expect(seite.text).not.toContain('Nächster Verkauf');
     expect(gemerkt.merken).toHaveBeenCalledWith('a-1');
     expect(seite.element.querySelector('app-qr-code path')?.getAttribute('d')).not.toBe('');
   });
@@ -104,6 +111,10 @@ describe('Seite Kinokarten kaufen', () => {
       email: undefined,
     });
     expect(gemerkt.merken).not.toHaveBeenCalled();
+    const weiter = Array.from(seite.element.querySelectorAll('a')).find(
+      (a) => a.textContent?.trim() === 'Nächster Verkauf',
+    );
+    expect(weiter?.getAttribute('href')).toBe('/kartenverkauf/kasse?tag=2027-01-08');
   });
 
   it('übernimmt den Vorschlag oder meldet, dass es keinen gibt', async () => {
@@ -113,6 +124,7 @@ describe('Seite Kinokarten kaufen', () => {
       .mockResolvedValueOnce([]);
     await seite.klicke('Plätze vorschlagen');
     expect(seite.text).toContain('1 ausgewählt');
+    expect(insBild.mock.contexts).toEqual([seite.knopf('Reihe 2, Platz 1, frei')]);
     await seite.klicke('Plätze vorschlagen');
     expect(seite.text).toContain('Es gibt keine 2 freien Plätze nebeneinander.');
   });
@@ -190,6 +202,7 @@ describe('Seite Kinokarten kaufen', () => {
     await seite.klicke('Weiter zum Bezahlen');
     await seite.klicke('Kauf abbrechen');
     expect(port.kaufAbbrechen).toHaveBeenCalledWith('1', 'r-1');
+    expect(document.activeElement?.textContent).toBe('Pulp Fiction');
     expect(seite.text).toContain('0 ausgewählt');
   });
 

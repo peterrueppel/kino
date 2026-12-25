@@ -1,5 +1,6 @@
 ---
-status: entwurf
+status: freigegeben
+freigegeben: 2026-12-25
 ---
 
 # UX Kartenverkauf
@@ -7,8 +8,8 @@ status: entwurf
 ## Akteure und Ziele
 | Akteur | Ziel | Nutzungssituation (Gerät, Häufigkeit, Zeitdruck) |
 |---|---|---|
-| Kinobesucher | Plätze wählen, bezahlen, Kinokarten erhalten und bei Bedarf zurückgeben | Annahme: oft auf dem Handy, gelegentlich |
-| Kassenmitarbeiter | dasselbe für Kinobesucher vor Ort, auch bar | Annahme: Desktop, häufig, Zeitdruck vor Beginn |
+| Kinobesucher | Plätze wählen, bezahlen, Kinokarten erhalten und bei Bedarf zurückgeben | Oft auf dem Handy, gelegentlich |
+| Kassenmitarbeiter | dasselbe für Kinobesucher vor Ort, auch bar | Desktop, häufig, Zeitdruck vor Beginn |
 
 ## Seiten
 | Seite | Zweck | Operationen | Erreichbar über |
@@ -24,12 +25,26 @@ Die Kasse nutzt die beiden letzten Seiten unter eigener Adresse. Dort gibt es zu
 |---|---|---|---|
 | `VorstellungenZumVerkaufAnzeigen` | Öffnen der Kasse | siehe `vorstellungen-zum-verkauf-anzeigen.md` | |
 | `BelegungsplanAnzeigen` | Öffnen der Seite | Leinwand oben, je Reihe eine Zeile, je Platz ein Knopf „Reihe 2, Platz 1, frei“. Zustände unterscheiden sich auch ohne Farbe | |
-| `PlaetzeVorschlagen` | „Plätze vorschlagen“ mit Anzahl | Vorschlag ersetzt die Auswahl und lässt sich ändern. Solange er lädt, sind Platzwahl und „Weiter zum Bezahlen“ gesperrt | „Es gibt keine 6 freien Plätze nebeneinander.“ Scheitert der Vorschlag technisch, bleibt die Auswahl und eine Meldung steht darüber |
-| `SitzplaetzeReservieren` | „Weiter zum Bezahlen“ | höchstens 10 Plätze wählbar | Gesamtpreis und Uhrzeit, bis zu der reserviert ist (`ReservierungAnsicht.gueltigBis`) |
-| `KaufAbschliessen` | „Jetzt bezahlen“, an der Kasse „Kauf abschließen“ | online mit E-Mail-Adresse und unbar | Auftragsnummer, Gesamtpreis und Kinokarten mit QR-Code |
+| `PlaetzeVorschlagen` | „Plätze vorschlagen“ mit Anzahl | Vorschlag ersetzt die Auswahl, rückt ins Bild und lässt sich ändern. Solange er lädt, sind Platzwahl und „Weiter zum Bezahlen“ gesperrt | „Es gibt keine 6 freien Plätze nebeneinander.“ Scheitert der Vorschlag technisch, bleibt die Auswahl und eine Meldung steht darüber |
+| `SitzplaetzeReservieren` | „Weiter zum Bezahlen“ | höchstens 10 Plätze wählbar. Neben dem Knopf stehen die Plätze mit Namen und Preis, „2 ausgewählt: Reihe 10, Platz 1 und 2, 22,00 €“ | Gesamtpreis und Uhrzeit, bis zu der reserviert ist (`ReservierungAnsicht.gueltigBis`) |
+| `KaufAbschliessen` | „Jetzt bezahlen“, an der Kasse „Kauf abschließen“ | online mit E-Mail-Adresse und unbar | Auftragsnummer, Gesamtpreis und Kinokarten mit QR-Code. An der Kasse führt „Nächster Verkauf“ zur Übersicht desselben Tages |
 | `KaufAbbrechen` | „Kauf abbrechen“ | ohne Rückfrage | Belegungsplan, Plätze wieder frei |
 | `KinokartenAnzeigen` | nach dem Kauf oder mit der Auftragsnummer. Online merkt sich der Browser die letzte Auftragsnummer bis zum Schließen des Tabs, „Meine Kinokarten“ zeigt die Kinokarten dann sofort. An der Kasse nicht, dort wechselt die Kundschaft | je Kinokarte Titel, Beginn, Platz, QR-Code, Kartennummer, „Drucken“ | |
-| `KinokartenZurueckgeben` | „Zurückgeben“ an der Kinokarte oder „Alle zurückgeben“ | Rückfrage nennt die Plätze | „Die Kinokarte ist zurückgegeben.“ |
+| `KinokartenZurueckgeben` | „Zurückgeben“ an der Kinokarte oder „Alle zurückgeben“. Online steht ab 1 Stunde vor Beginn „Rückgabe nicht mehr möglich“ statt der Knöpfe, nach der Uhr des Browsers. An der Kasse bleiben sie, weil bar bezahlte Kinokarten abgesetzter Vorstellungen dort ohne Frist erstattet werden | Rückfrage nennt die Plätze | „Die Kinokarte ist zurückgegeben.“ |
+
+## Zustände
+| Zustand | Text |
+|---|---|
+| Belegungsplan lädt | Belegungsplan wird geladen … |
+| Belegungsplan nicht geladen | Der Belegungsplan konnte nicht geladen werden. (mit „Erneut versuchen“) |
+| Vorstellung unbekannt | Diese Vorstellung gibt es nicht. |
+| nicht mehr im Verkauf | Für diese Vorstellung werden keine Kinokarten mehr verkauft. |
+| Kinokarten laden | Kinokarten werden geladen … |
+| Kinokarten nicht geladen | Die Kinokarten konnten nicht geladen werden. (mit „Erneut versuchen“) |
+| Auftragsnummer fehlt | Gib die Auftragsnummer ein. (am Feld) |
+
+## Barrierefreiheit
+Beim Wechsel zum Bezahlen, zu den fertigen Kinokarten und zurück zur Platzwahl geht der Fokus auf die neue Überschrift oder die Bestätigung.
 
 ## Fehler
 Alle Texte stehen in `umsetzung/frontend/src/app/kartenverkauf/ui/fehlertexte.ts`.
@@ -43,6 +58,8 @@ Alle Texte stehen in `umsetzung/frontend/src/app/kartenverkauf/ui/fehlertexte.ts
 |---|---|---|---|
 | 2026-12-25 | Die Kasse zeigt einen Tag, zuerst heute, und blättert tageweise, auch zurück | ganze Kinowoche, kein Blättern in die Vergangenheit | vom Menschen vorgegeben |
 | 2026-12-25 | Auslastung als Balken mit Prozentzahl in vier festen Farben | fließender Farbübergang | Vorschlag Claude, vom Menschen gewählt. Die Grenzen bei 75 % und „ausgebucht“ sind deutlich zu sehen |
+| 2026-12-25 | Online verschwindet „Zurückgeben“ nach der Frist, an der Kasse nicht | überall anbieten und ablehnen | Vorschlag Claude: Die Ablehnung kam erst nach der Bestätigung |
+| 2026-12-25 | Der Platzvorschlag rückt ins Bild, die Plätze stehen mit Namen neben dem Knopf | Plätze verkleinern | Vorschlag Claude: Auf dem Handy ist nur ein Teil der Reihe zu sehen, kleinere Plätze wären kaum zu treffen |
 
 ## Offen
 - Eine laufende Reservierung wird beim Verlassen der Seite nicht aufgehoben, sie läuft nach 10 Minuten ab.
