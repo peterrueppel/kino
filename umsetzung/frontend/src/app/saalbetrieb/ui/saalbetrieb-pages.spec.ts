@@ -2,6 +2,7 @@ import { problem } from '../../../testing/problem';
 import { Seite } from '../../../testing/seite';
 import { AblaufplaeneAnsehenPort } from '../application/ablaufplaene-ansehen.port';
 import { EinlassKontrollierenPort } from '../application/einlass-kontrollieren.port';
+import { GeraetPort, Kamera, KameraFehler, KameraStoerung } from '../application/geraet.port';
 import { Ablaufpunkt, AblaufpunktArt, Tagesablaufplan } from '../domain/ablauf';
 import { AblaufplaenePage } from './ablaufplaene-page/ablaufplaene-page';
 import { EinlassPage } from './einlass-page/einlass-page';
@@ -46,9 +47,14 @@ const plaene = {
   tagesablaufplanAnzeigen: vi.fn<AblaufplaeneAnsehenPort['tagesablaufplanAnzeigen']>(),
 };
 const einlass = { kinokarteEntwerten: vi.fn<EinlassKontrollierenPort['kinokarteEntwerten']>() };
+const geraet = {
+  kameraOeffnen: vi.fn<GeraetPort['kameraOeffnen']>(),
+  signalGeben: vi.fn<GeraetPort['signalGeben']>(),
+};
 const providers = [
   { provide: AblaufplaeneAnsehenPort, useValue: plaene },
   { provide: EinlassKontrollierenPort, useValue: einlass },
+  { provide: GeraetPort, useValue: geraet },
 ];
 
 beforeEach(() => {
@@ -143,5 +149,168 @@ describe('Seite Einlass', () => {
     await seite.klicke('Prüfen');
     expect(seite.text).toContain(`Kein Zutritt: Diese Kinokarte ${text}`);
     expect(seite.element.querySelector('[role=status]')?.textContent?.trim()).toBe('');
+  });
+});
+
+describe('Einlass mit der Kamera', () => {
+  let zeige: (text: string) => void;
+  let brichAb: () => void;
+  const lichtSchalten = vi.fn<Kamera['lichtSchalten']>();
+  const schliessen = vi.fn<Kamera['schliessen']>();
+
+  beforeEach(() => {
+    lichtSchalten.mockReset().mockResolvedValue();
+    schliessen.mockReset();
+    geraet.signalGeben.mockReset();
+    geraet.kameraOeffnen.mockReset().mockImplementation(async () => ({
+      aufnahme: null as unknown as MediaStream,
+      hatLicht: true,
+      lesen: (_, gelesen, abgebrochen) => {
+        zeige = gelesen;
+        brichAb = abgebrochen;
+      },
+      lichtSchalten,
+      schliessen,
+    }));
+    vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout'] });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  async function scannend(): Promise<Seite> {
+    const seite = await Seite.oeffne(EinlassPage, providers);
+    await seite.fuelle('Tag', '2027-01-08');
+    await seite.fuelle('Vorstellung', 'v-1');
+    await seite.klicke('Mit Kamera scannen');
+    expect(seite.text).toContain('20:00 Pulp Fiction, Saal 1');
+    return seite;
+  }
+  async function halte(seite: Seite, kartennummer: string): Promise<void> {
+    zeige(kartennummer);
+    await seite.ruhe();
+  }
+  const vergehen = async (seite: Seite, ms: number): Promise<void> => {
+    vi.advanceTimersByTime(ms);
+    await seite.ruhe();
+  };
+
+  it('braucht zuerst eine Vorstellung', async () => {
+    const seite = await Seite.oeffne(EinlassPage, providers);
+    await seite.klicke('Mit Kamera scannen');
+    expect(seite.text).toContain('Wähle zuerst die Vorstellung.');
+    expect(seite.fokus).toBe('Vorstellung');
+    expect(geraet.kameraOeffnen).not.toHaveBeenCalled();
+  });
+
+  it.each<[KameraFehler, string]>([
+    ['KameraNichtErlaubt', 'Der Browser darf die Kamera nicht benutzen.'],
+    ['KameraFehlt', 'Dieses Gerät hat keine Kamera.'],
+    ['KameraBelegt', 'Die Kamera lässt sich nicht starten.'],
+  ])('%s: Eingabe von Hand geht weiter', async (art, text) => {
+    geraet.kameraOeffnen.mockRejectedValue(new KameraStoerung(art));
+    const seite = await Seite.oeffne(EinlassPage, providers);
+    await seite.fuelle('Tag', '2027-01-08');
+    await seite.fuelle('Vorstellung', 'v-1');
+    await seite.klicke('Mit Kamera scannen');
+    expect(seite.text).toContain(text);
+    await seite.fuelle('Kartennummer', 'k-1');
+    await seite.klicke('Prüfen');
+    expect(seite.text).toContain('Zutritt Kinokarte k-1');
+  });
+
+  it('Zutritt verschwindet von selbst, die nächste Kinokarte geht sofort', async () => {
+    const seite = await scannend();
+    await halte(seite, 'k-1');
+    expect(einlass.kinokarteEntwerten).toHaveBeenCalledExactlyOnceWith('k-1', 'v-1');
+    expect(seite.text).toContain('ZutrittKinokarte k-1');
+    expect(geraet.signalGeben).toHaveBeenCalledExactlyOnceWith(true, true);
+
+    await vergehen(seite, 1000);
+    await halte(seite, 'k-2');
+    await vergehen(seite, 2400);
+    expect(seite.text).toContain('ZutrittKinokarte k-2');
+    await vergehen(seite, 200);
+    expect(seite.text).not.toContain('Zutritt');
+    expect(seite.text).toContain('QR-Code der Kinokarte in den Rahmen halten');
+  });
+
+  it('dieselbe Kinokarte zählt erst wieder, wenn sie 3 Sekunden nicht im Bild war', async () => {
+    const seite = await scannend();
+    for (let sekunden = 0; sekunden < 10; sekunden += 2) {
+      await halte(seite, 'k-1');
+      await vergehen(seite, 2000);
+    }
+    expect(einlass.kinokarteEntwerten).toHaveBeenCalledTimes(1);
+    await vergehen(seite, 1000);
+    await halte(seite, 'k-1');
+    expect(einlass.kinokarteEntwerten).toHaveBeenCalledTimes(2);
+  });
+
+  it('kein Zutritt bleibt stehen, bis der Einlasser weiter scannt', async () => {
+    einlass.kinokarteEntwerten.mockRejectedValueOnce(
+      problem('saalbetrieb:kinokarte-bereits-entwertet'),
+    );
+    const seite = await scannend();
+    await halte(seite, 'k-1');
+    expect(seite.text).toContain('Kein ZutrittDiese Kinokarte wurde schon gescannt.');
+    expect(geraet.signalGeben).toHaveBeenCalledExactlyOnceWith(false, true);
+    expect(document.activeElement).toBe(seite.knopf('Weiter scannen'));
+
+    await vergehen(seite, 60_000);
+    await halte(seite, 'k-2');
+    expect(einlass.kinokarteEntwerten).toHaveBeenCalledTimes(1);
+
+    // Die nächste Kinokarte lag schon im Bild, sie darf nicht verloren gehen.
+    await seite.klicke('Weiter scannen');
+    await halte(seite, 'k-2');
+    expect(einlass.kinokarteEntwerten).toHaveBeenLastCalledWith('k-2', 'v-1');
+    expect(seite.text).toContain('ZutrittKinokarte k-2');
+  });
+
+  it('nicht geprüft: dieselbe Kinokarte darf sofort noch einmal', async () => {
+    einlass.kinokarteEntwerten.mockRejectedValueOnce(new Error('Netz weg'));
+    const seite = await scannend();
+    await halte(seite, 'k-1');
+    expect(seite.text).toContain('Nicht geprüftDie Kinokarte konnte nicht geprüft werden.');
+    await seite.klicke('Weiter scannen');
+    await halte(seite, 'k-1');
+    expect(seite.text).toContain('ZutrittKinokarte k-1');
+  });
+
+  it.each(['https://example.org/speisekarte', 'WIFI:T:WPA;S:Kino;;', '..', 'x'.repeat(5000)])(
+    'fremder QR-Code: %.40s',
+    async (inhalt) => {
+      const seite = await scannend();
+      await halte(seite, inhalt);
+      expect(seite.text).toContain('Kein ZutrittDiese Kinokarte gibt es nicht.');
+      expect(einlass.kinokarteEntwerten).not.toHaveBeenCalled();
+    },
+  );
+
+  it('schaltet Ton und Licht', async () => {
+    const seite = await scannend();
+    await seite.klicke('Ton an');
+    await halte(seite, 'k-1');
+    expect(geraet.signalGeben).toHaveBeenCalledExactlyOnceWith(true, false);
+    await seite.klicke('Licht aus');
+    expect(lichtSchalten).toHaveBeenLastCalledWith(true);
+    lichtSchalten.mockRejectedValueOnce(new Error());
+    await seite.klicke('Licht an');
+    expect(seite.knopf('Licht an').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('Beenden schaltet die Kamera aus und führt zurück zur Wahl', async () => {
+    const seite = await scannend();
+    await seite.klicke('Beenden');
+    expect(schliessen).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(seite.knopf('Mit Kamera scannen'));
+    expect(seite.text).toContain('Kartennummer');
+  });
+
+  it('meldet, wenn die Kamera ausfällt', async () => {
+    const seite = await scannend();
+    brichAb();
+    await seite.ruhe();
+    expect(schliessen).toHaveBeenCalledOnce();
+    expect(seite.text).toContain('Die Kamera lässt sich nicht starten.');
   });
 });

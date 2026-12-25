@@ -15,6 +15,8 @@ export default defineConfig({
     { name: 'stories', testDir },
     // Die Anmeldung steht in keinem Modell und hat deshalb keine Story.
     { name: 'anmeldung', testDir: 'anmeldung' },
+    // Die Kamera ist eine zweite Bedienung derselben Story.
+    { name: 'einlass', testDir: 'einlass' },
   ],
   workers: 1, // alle Szenarien teilen sich eine Datenbank
   forbidOnly: true,

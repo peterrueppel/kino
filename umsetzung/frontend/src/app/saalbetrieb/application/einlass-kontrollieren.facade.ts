@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 
 import { Fehlerart, Vorgang } from '../../shared/vorgang';
-import { Kartennummer, VorstellungId } from '../domain/ablauf';
+import { Kartennummer, moeglicheKartennummer, VorstellungId } from '../domain/ablauf';
 import { EinlassKontrollierenPort } from './einlass-kontrollieren.port';
 
 @Injectable()
@@ -17,6 +17,9 @@ export class EinlassKontrollierenFacade {
     vorstellungId: VorstellungId,
   ): Promise<Fehlerart | undefined> {
     const pruefung = this.letzte.then(async () => {
+      if (!moeglicheKartennummer(kartennummer)) {
+        return 'KinokarteUnbekannt';
+      }
       await this.entwerten.ausfuehren(() =>
         this.port.kinokarteEntwerten(kartennummer, vorstellungId),
       );

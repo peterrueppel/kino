@@ -34,6 +34,14 @@ export interface Veranstaltung {
   readonly beginn: Zeitpunkt;
 }
 
+/**
+ * Kartennummern bestehen aus Buchstaben, Ziffern und Bindestrichen. Eine Kinokarte mit anderem Inhalt gibt es sicher
+ * nicht, etwa bei einem fremden QR-Code mit einer Webadresse. Ob es eine mögliche gibt, weiß nur das Backend.
+ */
+export function moeglicheKartennummer(text: string): boolean {
+  return /^[\p{L}\p{N}-]{1,100}$/u.test(text);
+}
+
 /** Vorstellungen eines Tages nach Beginn, zur Auswahl beim Einlass. */
 export function veranstaltungen(plan: Gesamtablaufplan): readonly Veranstaltung[] {
   return plan.saele

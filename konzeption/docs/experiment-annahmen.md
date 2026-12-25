@@ -49,6 +49,7 @@
 | T8 | Events zwischen den Kontexten werden nach dem Commit im selben Prozess zugestellt, einzeln und in der Reihenfolge ihres Entstehens. Bei einem Fehler wird nicht wiederholt | Für den Betrieb bräuchte es eine Outbox, sonst kann z. B. ein Verkauf in der Abrechnung fehlen. Die Reihenfolge gilt nur innerhalb eines Prozesses, mehrere Instanzen bräuchten sie in der Outbox |
 | T9 | Es gibt keine Anmeldung und keine Rollenprüfung, auch „Kasse“ ist für jeden aufrufbar | Weder Modell noch Fallstudie beschreiben eine Anmeldung. Vor echtem Betrieb nötig |
 | T10 | Neue Abhängigkeit `qrcode-generator` im Frontend (MIT, ohne weitere Abhängigkeiten) | Kinokarten sollen einen QR-Code tragen. Er enthält nur die Kartennummer |
+| T11 | Neue Abhängigkeit `qr` im Frontend (MIT oder Apache 2.0, ohne weitere Abhängigkeiten) | Safari erkennt QR-Codes nicht selbst. Las im Vergleich mehr schwierige Bilder als `jsqr` und war über 100-mal schneller |
 
 ## Oberfläche
 | Nr. | Annahme | Grund, Alternative |
@@ -80,8 +81,7 @@
 | U3 | **geändert und umgesetzt:** Bis wann reserviert ist, kommt vom Backend | 2026-12-25/E90, E103 |
 | U4 | **geändert und umgesetzt:** Der Browser merkt sich die Auftragsnummer bis zum Schließen des Tabs, nicht an der Kasse | 2026-12-25/E90, E104, E105 |
 | U5 | **geändert und umgesetzt:** Fehler stehen am Feld, geänderte Zeilen sind hervorgehoben | 2026-12-25/E90, E106, E107 |
-| U6 | **ändern:** Einlass auch mit Kamera | 2026-12-25/E90 |
+| U6 | **geändert und umgesetzt:** Einlass auch mit der Handykamera, Scanner und Eingabe von Hand bleiben | 2026-12-25/E90, E122 |
 | U1 | **überholt durch T9:** Das Personal sieht nur die Seiten der eigenen Rollen | 2026-12-25/E115 |
 | U2, U7 | bestätigt | 2026-12-25/E89 |
-
-Die mit **ändern** markierten Punkte sind noch nicht umgesetzt.
+| T11 | bestätigt mit der Freigabe des Entwurfs, Wahl der Bibliothek durch Claude | 2026-12-25/E122, E123 |
