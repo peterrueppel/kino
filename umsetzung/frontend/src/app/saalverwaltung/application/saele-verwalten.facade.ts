@@ -15,8 +15,8 @@ export class SaeleVerwaltenFacade {
     return this.saele.laden(() => this.port.saeleAnzeigen());
   }
 
-  async saalEinrichten(command: SaalEinrichten): Promise<boolean> {
-    return !!(await this.aendern.ausfuehren(() => this.port.saalEinrichten(command)));
+  async saalEinrichten(command: SaalEinrichten): Promise<SaalId | undefined> {
+    return (await this.aendern.ausfuehren(() => this.port.saalEinrichten(command)))?.wert;
   }
 
   async saalUmbauen(saalId: SaalId, command: SaalUmbauen): Promise<boolean> {

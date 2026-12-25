@@ -7,31 +7,35 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
 import { Dialog } from '../../../shared/ui/dialog';
 import { Fehlermeldung } from '../../../shared/ui/fehlermeldung';
+import { fehlerfokus, Feldfehler } from '../../../shared/ui/feldfehler';
 import { Kopfzeile } from '../../../shared/ui/kopfzeile';
 import { formatiereTag } from '../../../shared/zeit';
 import { SaeleVerwaltenFacade } from '../../application/saele-verwalten.facade';
-import { naechsteBezeichnung, platzanzahl, SaalUebersicht } from '../../domain/saal';
+import { naechsteBezeichnung, platzanzahl, SaalId, SaalUebersicht } from '../../domain/saal';
 import { FEHLERTEXTE, LADEFEHLER } from '../fehlertexte';
 
 const reihe = (bezeichnung: string, anzahlPlaetze: number | null) =>
   new FormGroup({
-    bezeichnung: new FormControl(bezeichnung, {
-      nonNullable: true,
-      validators: Validators.required,
-    }),
-    anzahlPlaetze: new FormControl(anzahlPlaetze, [
-      Validators.required,
-      Validators.min(1),
-      Validators.pattern(/^\d+$/),
-    ]),
+    bezeichnung: new FormControl(bezeichnung, { nonNullable: true }),
+    anzahlPlaetze: new FormControl(anzahlPlaetze),
   });
+
+/** Texte je Feld, aus der Prüfung beim Absenden. */
+interface Eingabefehler {
+  readonly name?: string;
+  readonly gueltigAb?: string;
+  readonly reihen?: readonly { readonly bezeichnung?: string; readonly plaetze?: string }[];
+}
+
+/** Fehler des Backends, die zu einem Feld gehören. Alle anderen stehen über dem Formular. */
+const AM_FELD = ['SaalnameBereitsVergeben', 'UmbauAmSelbenTagVorhanden'];
 
 /** Säle sehen, einrichten und umbauen. */
 @Component({
@@ -39,8 +43,10 @@ const reihe = (bezeichnung: string, anzahlPlaetze: number | null) =>
   imports: [
     Dialog,
     Fehlermeldung,
+    Feldfehler,
     Kopfzeile,
     MatButton,
+    MatError,
     MatFormField,
     MatInput,
     MatLabel,
@@ -53,7 +59,7 @@ const reihe = (bezeichnung: string, anzahlPlaetze: number | null) =>
       display: grid;
       grid-template-columns: 1fr 1fr auto;
       gap: 0.5rem;
-      align-items: center;
+      align-items: start;
     }
     fieldset {
       display: grid;
@@ -86,14 +92,33 @@ export class SaelePage {
   /** Saal, der umgebaut wird, undefined beim Einrichten. */
   protected readonly umbau = signal<SaalUebersicht | undefined>(undefined);
   protected readonly meldung = signal('');
-  protected readonly unvollstaendig = signal(false);
-  protected readonly fehler = computed(() =>
-    this.unvollstaendig() ? 'Eingabe' : this.facade.aendern.fehler(),
+  /** Gerade eingerichteter oder umgebauter Saal. */
+  protected readonly hervorgehoben = signal<SaalId | undefined>(undefined);
+  protected readonly eingabefehler = signal<Eingabefehler>({});
+  private readonly ohneReihe = signal(false);
+  private readonly fokussiereFehler = fehlerfokus();
+  protected readonly fehler = computed(() => {
+    const fehler = this.ohneReihe() ? 'ReiheFehlt' : this.facade.aendern.fehler();
+    return fehler && AM_FELD.includes(fehler) ? undefined : fehler;
+  });
+  protected readonly nameFehler = computed(
+    () =>
+      this.eingabefehler().name ??
+      (this.facade.aendern.fehler() === 'SaalnameBereitsVergeben'
+        ? FEHLERTEXTE.SaalnameBereitsVergeben
+        : undefined),
+  );
+  protected readonly tagFehler = computed(
+    () =>
+      this.eingabefehler().gueltigAb ??
+      (this.facade.aendern.fehler() === 'UmbauAmSelbenTagVorhanden'
+        ? FEHLERTEXTE.UmbauAmSelbenTagVorhanden
+        : undefined),
   );
 
   protected readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true }),
-    gueltigAb: new FormControl('', { nonNullable: true, validators: Validators.required }),
+    gueltigAb: new FormControl('', { nonNullable: true }),
     reihen: new FormArray([reihe('1', null)]),
   });
 
@@ -102,8 +127,9 @@ export class SaelePage {
   }
 
   protected oeffnen(saal?: SaalUebersicht): void {
-    this.facade.aendern.fehlerVerwerfen();
-    this.unvollstaendig.set(false);
+    this.fehlerVerwerfen();
+    this.meldung.set('');
+    this.hervorgehoben.set(undefined);
     this.umbau.set(saal);
     // Ein Umbau beginnt mit den Reihen der letzten Bestuhlung.
     const vorlage = saal?.bestuhlungen
@@ -123,6 +149,8 @@ export class SaelePage {
 
   protected reiheEntfernen(index: number): void {
     this.form.controls.reihen.removeAt(index);
+    // Die Texte gehören zu den bisherigen Zeilen.
+    this.eingabefehler.update((bisher) => ({ ...bisher, reihen: undefined }));
   }
 
   protected schliessen(): void {
@@ -132,8 +160,17 @@ export class SaelePage {
   protected async speichern(): Promise<void> {
     const { name, gueltigAb, reihen } = this.form.getRawValue();
     const umbau = this.umbau();
-    this.unvollstaendig.set(this.form.invalid || reihen.length === 0 || (!umbau && !name.trim()));
-    if (this.unvollstaendig()) {
+    this.fehlerVerwerfen();
+    const fehler: Eingabefehler = {
+      name: umbau || name.trim() ? undefined : FEHLERTEXTE.NameFehlt,
+      gueltigAb: gueltigAb ? undefined : FEHLERTEXTE.TagFehlt,
+      reihen: pruefeReihen(reihen),
+    };
+    this.eingabefehler.set(fehler);
+    this.ohneReihe.set(reihen.length === 0);
+    const reihenFehler = fehler.reihen?.some((r) => r.bezeichnung || r.plaetze);
+    if (fehler.name || fehler.gueltigAb || reihenFehler || this.ohneReihe()) {
+      this.fokussiereFehler();
       return;
     }
     const saalplan = {
@@ -142,10 +179,11 @@ export class SaelePage {
         anzahlPlaetze: r.anzahlPlaetze ?? 0,
       })),
     };
-    const gelungen = umbau
-      ? await this.facade.saalUmbauen(umbau.saalId, { saalplan, gueltigAb })
+    const saalId = umbau
+      ? (await this.facade.saalUmbauen(umbau.saalId, { saalplan, gueltigAb })) && umbau.saalId
       : await this.facade.saalEinrichten({ name, saalplan, gueltigAb });
-    if (gelungen) {
+    if (saalId) {
+      this.hervorgehoben.set(saalId);
       this.meldung.set(
         umbau
           ? `Der Umbau von „${umbau.name}“ ab ${formatiereTag(gueltigAb)} ist gespeichert.`
@@ -153,6 +191,30 @@ export class SaelePage {
       );
       this.schliessen();
       void this.facade.ladeSaeleAnzeigen();
+    } else {
+      this.fokussiereFehler();
     }
   }
+
+  private fehlerVerwerfen(): void {
+    this.facade.aendern.fehlerVerwerfen();
+    this.eingabefehler.set({});
+    this.ohneReihe.set(false);
+  }
+}
+
+function pruefeReihen(
+  reihen: readonly { bezeichnung: string; anzahlPlaetze: number | null }[],
+): Eingabefehler['reihen'] {
+  return reihen.map(({ bezeichnung, anzahlPlaetze }, i) => ({
+    bezeichnung: !bezeichnung.trim()
+      ? FEHLERTEXTE.BezeichnungFehlt
+      : reihen.findIndex((r) => r.bezeichnung === bezeichnung) < i
+        ? FEHLERTEXTE.BezeichnungDoppelt
+        : undefined,
+    plaetze:
+      Number.isInteger(anzahlPlaetze) && (anzahlPlaetze ?? 0) >= 1
+        ? undefined
+        : FEHLERTEXTE.PlaetzeFehlen,
+  }));
 }

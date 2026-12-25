@@ -147,6 +147,16 @@ h1:focus-visible {
       font-variant-numeric: tabular-nums;
     }
 
+    /* Gerade angelegt oder geändert. Eine Meldung nennt es zusätzlich als Text. */
+    .neu {
+      color: var(--mat-sys-on-secondary-container);
+      background: var(--mat-sys-secondary-container);
+
+      > th {
+        box-shadow: inset 6px 0 var(--mat-sys-primary);
+      }
+    }
+
     .abgesetzt :is(th, .durchgestrichen) {
       text-decoration: line-through;
     }

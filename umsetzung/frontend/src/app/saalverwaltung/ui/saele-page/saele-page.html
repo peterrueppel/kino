@@ -33,7 +33,7 @@
           </thead>
           <tbody>
             @for (saal of saele; track saal.saalId) {
-              <tr>
+              <tr [class.neu]="saal.saalId === hervorgehoben()">
                 <th scope="row">{{ saal.name }}</th>
                 <td>
                   <ul>
@@ -74,12 +74,20 @@
       @if (!umbau()) {
         <mat-form-field>
           <mat-label>Name</mat-label>
-          <input matInput type="text" autocomplete="off" formControlName="name" />
+          <input
+            matInput
+            type="text"
+            autocomplete="off"
+            formControlName="name"
+            [appFeldfehler]="nameFehler()"
+          />
+          <mat-error>{{ nameFehler() }}</mat-error>
         </mat-form-field>
       }
       <mat-form-field>
         <mat-label>Erster Tag</mat-label>
-        <input matInput type="date" formControlName="gueltigAb" />
+        <input matInput type="date" formControlName="gueltigAb" [appFeldfehler]="tagFehler()" />
+        <mat-error>{{ tagFehler() }}</mat-error>
       </mat-form-field>
       <fieldset formArrayName="reihen">
         <legend>Reihen von vorne nach hinten</legend>
@@ -87,11 +95,25 @@
           <div class="reihe" [formGroupName]="i">
             <mat-form-field>
               <mat-label>Reihe</mat-label>
-              <input matInput type="text" autocomplete="off" formControlName="bezeichnung" />
+              <input
+                matInput
+                type="text"
+                autocomplete="off"
+                formControlName="bezeichnung"
+                [appFeldfehler]="eingabefehler().reihen?.[i]?.bezeichnung"
+              />
+              <mat-error>{{ eingabefehler().reihen?.[i]?.bezeichnung }}</mat-error>
             </mat-form-field>
             <mat-form-field>
               <mat-label>Plätze</mat-label>
-              <input matInput type="number" min="1" formControlName="anzahlPlaetze" />
+              <input
+                matInput
+                type="number"
+                min="1"
+                formControlName="anzahlPlaetze"
+                [appFeldfehler]="eingabefehler().reihen?.[i]?.plaetze"
+              />
+              <mat-error>{{ eingabefehler().reihen?.[i]?.plaetze }}</mat-error>
             </mat-form-field>
             <button
               matButton

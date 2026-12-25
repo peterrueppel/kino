@@ -28,10 +28,15 @@ status: entwurf
 | Laden gescheitert | Die Säle konnten nicht geladen werden. (mit „Erneut versuchen“) |
 | `SaalnameBereitsVergeben` | Es gibt schon einen Saal mit diesem Namen. Wähle einen anderen Namen. |
 | `UmbauAmSelbenTagVorhanden` | Für diesen Tag gibt es schon eine Bestuhlung. Wähle einen anderen ersten Tag. |
-| ungültige Angaben | Prüfe deine Angaben: Name und erster Tag dürfen nicht fehlen, jede Reihe braucht eine eigene Bezeichnung und mindestens 1 Platz. |
+| Name fehlt | Gib den Namen des Saals ein. |
+| erster Tag fehlt | Wähle den ersten Tag. |
+| Bezeichnung einer Reihe fehlt oder kommt doppelt vor | Gib eine Bezeichnung ein. / Diese Bezeichnung gibt es schon. |
+| Plätze fehlen oder sind keine ganze Zahl ab 1 | Mindestens 1 Platz. |
+| keine Reihe | Ein Saal braucht mindestens eine Reihe. |
+| vom Backend als ungültig abgelehnt | Prüfe deine Angaben: Name und erster Tag dürfen nicht fehlen, jede Reihe braucht eine eigene Bezeichnung und mindestens 1 Platz. |
 | Speichern gescheitert | Der Saal konnte nicht gespeichert werden. Deine Eingaben bleiben erhalten. |
 
-Fehler beim Speichern stehen im Dialog über dem Formular, die Eingaben bleiben erhalten.
+Fehler stehen am betroffenen Feld, das erste fehlerhafte Feld erhält den Fokus. Was zu keinem Feld gehört, steht über dem Formular. Die Eingaben bleiben erhalten. Nach dem Speichern ist der eingerichtete oder umgebaute Saal in der Tabelle hervorgehoben.
 
 ## Offen
 - Ein Umbau setzt freigegebene Vorstellungen ab diesem Tag ab. Der Dialog weist darauf bisher nicht hin.

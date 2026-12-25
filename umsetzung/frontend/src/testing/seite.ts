@@ -52,8 +52,31 @@ export class Seite {
     await this.ruhe();
   }
 
-  /** Füllt das n-te Feld mit dieser Beschriftung. */
-  async fuelle(beschriftung: string, wert: string, n = 0): Promise<void> {
+  /** Text, der mit dem n-ten Feld als Fehler verknüpft ist, undefined ohne Fehler. */
+  fehlerAm(beschriftung: string, n = 0): string | undefined {
+    const beschreibungen = this.feld(beschriftung, n).getAttribute('aria-describedby') ?? '';
+    return beschreibungen
+      .split(' ')
+      .map((id) => document.getElementById(id))
+      .find((e) => e?.tagName === 'MAT-ERROR')
+      ?.textContent?.trim();
+  }
+
+  /** Beschriftung des Feldes, das den Fokus hat. */
+  get fokus(): string | undefined {
+    const id = document.activeElement?.id;
+    const label = Array.from(this.element.querySelectorAll('label')).find((l) => l.htmlFor === id);
+    return label?.textContent?.trim();
+  }
+
+  /** Zeilenüberschriften der hervorgehobenen Zeilen. */
+  get hervorgehoben(): (string | undefined)[] {
+    return Array.from(this.element.querySelectorAll('tr.neu > th')).map((th) =>
+      th.textContent?.trim(),
+    );
+  }
+
+  private feld(beschriftung: string, n: number): HTMLInputElement {
     const label = Array.from(this.element.querySelectorAll('label')).filter(
       (l) => l.textContent?.trim() === beschriftung,
     )[n];
@@ -61,6 +84,12 @@ export class Seite {
     if (!feld) {
       throw new Error(`Feld „${beschriftung}“ fehlt`);
     }
+    return feld;
+  }
+
+  /** Füllt das n-te Feld mit dieser Beschriftung. */
+  async fuelle(beschriftung: string, wert: string, n = 0): Promise<void> {
+    const feld = this.feld(beschriftung, n);
     feld.value = wert;
     feld.dispatchEvent(new Event('input'));
     feld.dispatchEvent(new Event('change'));
