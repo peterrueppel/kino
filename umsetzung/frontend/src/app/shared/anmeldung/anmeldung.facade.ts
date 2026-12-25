@@ -19,7 +19,8 @@ export class AnmeldungFacade {
   readonly abmelden = new Vorgang();
 
   readonly rollen = computed(() => this.anmeldung().rollen);
-  readonly angemeldet = computed(() => this.anmeldung().benutzername !== undefined);
+  readonly benutzername = computed(() => this.anmeldung().benutzername);
+  readonly angemeldet = computed(() => this.benutzername() !== undefined);
   /** Die Anmeldung endete, ohne dass sich jemand abgemeldet hat. */
   readonly abgelaufen = this._abgelaufen.asReadonly();
   readonly seiten = computed(() =>

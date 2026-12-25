@@ -27,6 +27,16 @@ test('Vom Anmelden bis zum Abmelden', async ({ page }) => {
     'Ablaufpläne',
   ]);
 
+  // Die Rollen stehen nur im Dialog zum Benutzer
+  const benutzer = page.getByRole('button', { name: 'kinomanager' });
+  const dialog = page.getByRole('dialog', { name: 'Angemeldet als kinomanager' });
+  await expect(page.getByText('Deine Rolle')).toBeHidden();
+  await benutzer.click();
+  await expect(dialog.getByRole('listitem')).toHaveText(['Kinomanager']);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(benutzer).toBeFocused();
+
   // Neuladen und Seiten einer anderen Rolle
   await page.goto('/saalverwaltung/saele');
   await expect(page.getByRole('alert')).toContainText('Diese Seite gehört nicht zu deinen Aufgaben.');

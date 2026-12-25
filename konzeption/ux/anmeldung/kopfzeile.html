@@ -1,0 +1,53 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kopfzeile</title><style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;margin:0;color:#1a1a1a;background:#fff}
+#schalter{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;background:#fff3c4;border-bottom:3px dashed #8a6d00;padding:8px 16px;font-size:14px}
+#schalter select{font:inherit;min-height:44px}
+#rahmen{container-type:inline-size;margin:auto}#rahmen.handy{width:375px;border:1px solid #999;margin-top:16px;min-height:640px}
+header{background:#f0eef1;border-bottom:1px solid #999}
+.oben{display:flex;gap:8px 12px;align-items:center;padding:8px 16px;min-height:60px;border-bottom:1px solid #c9c6cc}
+.marke{font-size:24px;font-weight:700;color:#0057b8;margin-right:auto}
+.fehler{margin:0;padding:8px 16px;color:#a40000;background:#fdeeee;text-align:right}
+nav{display:grid;grid-template-columns:repeat(auto-fill,14rem);gap:8px;padding:12px 16px;max-width:calc(72rem + 32px)}
+nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:4px 8px;line-height:1.2;color:#1a1a1a;background:#fff;border:1px solid #c9c6cc;border-radius:8px;text-decoration:none}
+nav a:hover{border-color:#1a1a1a}
+nav a[aria-current]{background:#0057b8;border-color:#0057b8;color:#fff;font-weight:700}
+@container (max-width:40rem){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{font-size:14px;padding:4px}}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+#wer{border-color:transparent;background:transparent;max-width:14rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+#wer:hover{border-color:#1a1a1a}
+main{padding:16px}h1{margin:8px 0 16px}.platzhalter{border:2px dashed #999;padding:40px 16px;text-align:center;color:#595959}
+dialog{width:min(22rem,calc(100vw - 32px));border:1px solid #999;border-radius:12px;padding:24px}dialog::backdrop{background:#0006}
+dialog h2{margin:0 0 16px;font-size:20px;overflow-wrap:anywhere}dialog p{margin:0;font-weight:600}dialog ul{margin:4px 0 24px;padding-left:20px}
+:focus-visible{outline:3px solid #0057b8;outline-offset:2px}[hidden]{display:none!important}
+</style></head><body>
+<div id="schalter"><strong>Nicht Teil des Entwurfs</strong>
+<label>Benutzer <select id="benutzer"><option value="admin">admin (alle Rollen)</option><option>kinomanager</option><option>kinoadmin</option><option>kasse</option><option>einlass</option><option value="">Kinobesucher, ohne Anmeldung</option></select></label>
+<label>Zustand <select id="zustand"><option value="">Ausgangslage</option><option value="laedt">Abmelden lädt</option><option value="fehler">Abmelden gescheitert</option></select></label>
+<label>Breite <select id="breite"><option value="">Fenster</option><option value="handy">Handy</option></select></label></div>
+<div id="rahmen"><header>
+<div class="oben"><span class="marke">Kino</span><button type="button" id="wer" aria-haspopup="dialog"></button><button type="button" id="ab">Abmelden</button></div>
+<p class="fehler" id="fehler" role="alert" hidden></p>
+<nav id="nav" aria-label="Hauptnavigation"></nav></header>
+<main><h1 id="titel"></h1><p class="platzhalter" id="inhalt"></p></main></div>
+<dialog id="dialog" aria-labelledby="dtitel"><h2 id="dtitel"></h2><p id="rtitel"></p><ul id="rollen"></ul><button type="button" id="zu">Schließen</button></dialog>
+<script>
+const $=i=>document.getElementById(i);
+const seiten=[['Wochenplanung','M'],['Filme','M'],['Auslastung','M'],['Säle','A'],['Wochenabrechnung','A'],['Kasse','K'],['Kinokarten zurücknehmen','K'],['Einlass','E'],['Ablaufpläne','MAKE']];
+const namen={M:'Kinomanager',A:'Kinoadmin',K:'Kassenmitarbeiter',E:'Einlasser'};
+const benutzer={admin:'MAKE',kinomanager:'M',kinoadmin:'A',kasse:'K',einlass:'E'};
+let aktuell;
+const erlaubt=()=>{const r=benutzer[$('benutzer').value];return r?seiten.filter(s=>[...r].some(x=>s[1].includes(x))).map(s=>s[0]):['Wochenplan','Meine Kinokarten']};
+function zeige(){const wer=$('benutzer').value,z=wer?$('zustand').value:'',liste=erlaubt();if(!liste.includes(aktuell))aktuell=liste[0];
+ $('rahmen').className=$('breite').value;$('wer').hidden=$('ab').hidden=!wer;$('zustand').disabled=!wer;
+ $('wer').textContent=wer;$('wer').setAttribute('aria-label',wer+', Angaben zur Anmeldung');
+ $('ab').disabled=z==='laedt';$('fehler').hidden=z!=='fehler';$('fehler').textContent=z==='fehler'?'Abmelden hat nicht geklappt. Versuche es noch einmal.':'';
+ $('nav').replaceChildren(...liste.map(s=>{const a=document.createElement('a');a.href='#';a.textContent=s;if(s===aktuell)a.setAttribute('aria-current','page');a.onclick=e=>{e.preventDefault();aktuell=s;zeige();$('nav').querySelector('[aria-current]').focus()};return a}));
+ $('titel').textContent=aktuell;$('inhalt').textContent='Hier steht die Seite „'+aktuell+'“, wie sie heute ist.'}
+$('wer').onclick=()=>{const r=[...benutzer[$('benutzer').value]];$('dtitel').textContent='Angemeldet als '+$('benutzer').value;$('rtitel').textContent=r.length>1?'Deine Rollen':'Deine Rolle';
+ $('rollen').replaceChildren(...r.map(x=>{const l=document.createElement('li');l.textContent=namen[x];return l}));$('dialog').showModal()};
+$('zu').onclick=()=>$('dialog').close();
+$('ab').onclick=()=>{$('nav').replaceChildren();$('wer').hidden=$('ab').hidden=$('fehler').hidden=true;$('titel').textContent='Anmelden';$('inhalt').textContent='Hier steht die Anmeldung, siehe anmelden.html. Oben einen Benutzer wählen, um weiterzumachen.';$('benutzer').selectedIndex=-1};
+$('benutzer').onchange=()=>{aktuell=null;$('zustand').value='';zeige()};$('zustand').onchange=$('breite').onchange=zeige;
+zeige();
+</script></body></html>

@@ -13,6 +13,7 @@ import {
 } from '../../shared/anmeldung/zugang';
 import { Api } from '../../shared/api';
 import { Kopfzeile } from '../../shared/ui/kopfzeile';
+import { ergaenzeDialog } from '../../../testing/dialog';
 import { problem } from '../../../testing/problem';
 import { AnmeldenPage } from './anmelden-page/anmelden-page';
 import { KeinZugangPage } from './kein-zugang-page/kein-zugang-page';
@@ -29,6 +30,7 @@ const routes: Routes = [
   seite('programm/filme'),
   seite('programm/wochenplanung'),
   seite('saalbetrieb/einlass'),
+  seite('saalbetrieb/ablaufplaene'),
   { path: 'anmelden', component: AnmeldenPage, canActivate: [nurOhneAnmeldung] },
   { path: 'kein-zugang', component: KeinZugangPage },
 ];
@@ -39,6 +41,7 @@ describe('Anmeldung', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    ergaenzeDialog();
     vi.resetAllMocks();
     document.body.replaceChildren();
     port.anzeigen.mockResolvedValue({ rollen: [] });
@@ -65,6 +68,9 @@ describe('Anmeldung', () => {
   const felder = () => Array.from(element().querySelectorAll('input'));
   const navigation = () =>
     Array.from(element().querySelectorAll('nav a')).map((a) => a.textContent?.trim());
+
+  const knopf = (name: string) =>
+    Array.from(element().querySelectorAll('button')).find((b) => b.textContent?.trim() === name)!;
 
   async function ruhe() {
     for (let i = 0; i < 3; i++) {
@@ -94,7 +100,26 @@ describe('Anmeldung', () => {
     expect(port.anmelden).toHaveBeenCalledWith('kinomanager', 'geheim');
     expect(adresse()).toBe('/programm/filme?x=1');
     expect(navigation()).toEqual(['Wochenplanung', 'Filme', 'Auslastung', 'Ablaufpläne']);
-    expect(text()).toContain('Kinomanager');
+    expect(knopf('kinomanager')).toBeDefined();
+  });
+
+  it.each([
+    [['KASSENMITARBEITER'], 'Deine Rolle', ['Kassenmitarbeiter']],
+    [['KINOMANAGER', 'EINLASSER'], 'Deine Rollen', ['Kinomanager', 'Einlasser']],
+  ])('zeigt die Rollen erst im Dialog zum Benutzer: %s', async (rollen, beschriftung, namen) => {
+    port.anzeigen.mockResolvedValue({ benutzername: 'm', rollen });
+    await oeffne('/saalbetrieb/ablaufplaene');
+    const dialog = element().querySelector('dialog')!;
+    expect(dialog.open).toBe(false);
+
+    knopf('m').click();
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('h2')?.textContent).toBe('Angemeldet als m');
+    expect(dialog.querySelector('p')?.textContent).toBe(beschriftung);
+    expect(Array.from(dialog.querySelectorAll('li')).map((l) => l.textContent)).toEqual(namen);
+
+    knopf('Schließen').click();
+    expect(dialog.open).toBe(false);
   });
 
   it('führt zum Einstieg der Rolle, wenn die gewünschte Seite nicht dazugehört', async () => {
@@ -159,13 +184,13 @@ describe('Anmeldung', () => {
     port.anzeigen.mockResolvedValue({ benutzername: 'm', rollen: ['KINOMANAGER'] });
     await oeffne('/programm/filme');
     port.abmelden.mockRejectedValueOnce(new Error('Netz'));
-    element().querySelector('button')?.click();
+    knopf('Abmelden').click();
     await ruhe();
     expect(text()).toContain('Abmelden hat nicht geklappt.');
     expect(adresse()).toBe('/programm/filme');
 
     port.anzeigen.mockResolvedValue({ rollen: [] });
-    element().querySelector('button')?.click();
+    knopf('Abmelden').click();
     await ruhe();
     expect(adresse()).toBe('/anmelden');
     expect(text()).not.toContain('abgelaufen');
