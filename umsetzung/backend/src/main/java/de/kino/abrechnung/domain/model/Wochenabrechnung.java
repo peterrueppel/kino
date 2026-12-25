@@ -49,6 +49,11 @@ public class Wochenabrechnung extends AggregateRoot {
         }
     }
 
+    /** Was diese Wochenabrechnung zu einer Vorstellung ausweist. */
+    public List<Abrechnungsposition> positionenZu(VorstellungId vorstellungId) {
+        return positionen.stream().filter(p -> p.vorstellungId().equals(vorstellungId)).toList();
+    }
+
     public WochenabrechnungId id() {
         return id;
     }

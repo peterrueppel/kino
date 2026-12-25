@@ -11,13 +11,23 @@ import java.util.List;
 public class InMemoryVorstellungsabrechnungRepository extends InMemory<VorstellungId, Vorstellungsabrechnung>
         implements VorstellungsabrechnungRepository {
 
-    public InMemoryVorstellungsabrechnungRepository() {
+    private final InMemoryWochenabrechnungRepository wochen;
+
+    public InMemoryVorstellungsabrechnungRepository(InMemoryWochenabrechnungRepository wochen) {
         super(Vorstellungsabrechnung::id);
+        this.wochen = wochen;
     }
 
     @Override
     public List<VorstellungId> findeImZeitraum(LocalDate von, LocalDate bis) {
         return alle().stream().filter(v -> !Ortszeit.tagVon(v.beginn()).isBefore(von)
                 && !Ortszeit.tagVon(v.beginn()).isAfter(bis)).map(Vorstellungsabrechnung::id).toList();
+    }
+
+    /** Liefert mehr als die Datenbank: Die Abweichung selbst berechnet der Wochenabschluss. */
+    @Override
+    public List<VorstellungId> findeSeitAbrechnungGeaenderte() {
+        return alle().stream().map(Vorstellungsabrechnung::id).filter(id -> !wochen.findeZuVorstellung(id).isEmpty())
+                .toList();
     }
 }

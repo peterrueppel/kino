@@ -9,6 +9,7 @@ valueObjects:
       - { name: betrag, type: decimal }
       - { name: waehrung, type: string }
   - name: Abrechnungsposition
+    description: "Zahlen einer Vorstellung in einer Wochenabrechnung. Zieht sie Rückgaben einer schon abgerechneten Vorstellung ab, sind verkaufteKinokarten und einnahmen negativ"
     attributes:
       - { name: vorstellungId, type: VorstellungId }
       - { name: titel, type: string }
@@ -82,13 +83,14 @@ aggregates:
     invariants:
       - { id: INV-1, rule: "Eine Kinowoche wird erst nach ihrem Ende und nur einmal abgerechnet" }
       - { id: INV-2, rule: "Der erste Tag ist ein Donnerstag (Beginn der Kinowoche)" }
+      - { id: INV-3, rule: "Rückgaben, die erst nach der Wochenabrechnung ihrer Vorstellung eingehen, zieht die nächste Wochenabrechnung genau einmal ab" }
     commands:
       - name: WochenabrechnungErstellen
         creates: true
-        description: "Fasst die Vorstellungsabrechnungen der Woche zusammen und übergibt sie der Buchhaltung"
+        description: "Fasst die Vorstellungsabrechnungen der Woche zusammen, auch abgesetzter Vorstellungen, zieht spätere Rückgaben früherer Wochen ab und übergibt alles der Buchhaltung"
         params:
           - { name: ersterTag, type: date }
-        checks: [INV-1, INV-2]
+        checks: [INV-1, INV-2, INV-3]
         emits: [WochenabrechnungErstellt]
         failsWith: [KinowocheBeginntNichtAmDonnerstag, KinowocheNichtBeendet, KinowocheBereitsAbgerechnet]
     events:
@@ -99,7 +101,7 @@ aggregates:
 
 domainServices:
   - name: Wochenabschluss
-    description: "Bildet aus den Vorstellungsabrechnungen einer Kinowoche die Positionen und prüft, ob die Woche schon abgerechnet ist."
+    description: "Bildet aus den Vorstellungsabrechnungen einer Kinowoche die Positionen, vergleicht schon abgerechnete Vorstellungen mit ihrem jetzigen Stand (INV-3) und prüft, ob die Woche schon abgerechnet ist."
     usedBy: [WochenabrechnungErstellen]
 
 readModels:
@@ -142,6 +144,9 @@ ports:
             - { name: von, type: date }
             - { name: bis, type: date }
           returns: list<VorstellungId>
+        - name: findeSeitAbrechnungGeaenderte
+          description: "Schon abgerechnete Vorstellungen, deren Stand von der Summe ihrer Abrechnungspositionen abweicht"
+          returns: list<VorstellungId>
     - name: WochenabrechnungRepository
       kind: repository
       aggregate: Wochenabrechnung
@@ -151,6 +156,11 @@ ports:
           params:
             - { name: ersterTag, type: date }
           returns: WochenabrechnungId
+        - name: findeZuVorstellung
+          description: "Alle Wochenabrechnungen mit einer Position zu dieser Vorstellung"
+          params:
+            - { name: vorstellungId, type: VorstellungId }
+          returns: list<WochenabrechnungId>
     - name: Buchhaltung
       kind: gateway
       externalSystems: ["Buchhaltung (SAP)"]

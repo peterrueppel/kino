@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -142,6 +143,46 @@ class VerkaufIntegrationTest {
         http.hole(AUSLASTUNG).andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].verkaufteKinokarten").value(0))
                 .andExpect(jsonPath("$[0].einnahmen.betrag").value("0.00"));
+    }
+
+    @Test
+    void jedeSpaeteRueckgabeWirdGenauEinmalAbgezogen() throws Exception {
+        List<String> auftraege = new ArrayList<>();
+        for (int nummer = 1; nummer <= 5; nummer++) {
+            auftraege.add(kaufe(reserviere(nummer), "KASSE", "BAR", null));
+        }
+        http.sende(plan + "/vorstellung-absetzen", "{\"vorstellungId\":\"" + vorstellung + "\"}")
+                .andExpect(status().isNoContent());
+        stelleUhr("2027-06-01T08:00:00Z");
+        rechneAb(LocalDate.parse("2027-01-07"));
+
+        LocalDate woche = LocalDate.parse("2027-01-14");
+        List<String> abzuege = new ArrayList<>();
+        for (String auftrag : auftraege) {
+            nimmAnDerKasseZurueck(auftrag).andExpect(status().isNoContent());
+            LocalDate eine = woche;
+            LocalDate andere = woche.plusWeeks(1);
+            try (var pool = Executors.newFixedThreadPool(2)) {
+                List<Callable<String>> beide = List.of(() -> rechneAb(eine), () -> rechneAb(andere));
+                for (Future<String> abrechnung : pool.invokeAll(beide)) {
+                    abrechnung.get();
+                }
+            }
+            abzuege.addAll(positionen(eine));
+            abzuege.addAll(positionen(andere));
+            woche = woche.plusWeeks(2);
+        }
+
+        assertThat(positionen(LocalDate.parse("2027-01-07"))).singleElement().asString().endsWith(";5;55,00;EUR");
+        assertThat(abzuege).hasSize(5).allMatch(zeile -> zeile.startsWith(vorstellung) && zeile.endsWith(";-1;-11,00;EUR"));
+    }
+
+    private String rechneAb(LocalDate ersterTag) throws Exception {
+        return http.lege("/api/abrechnung/wochenabrechnung", "{\"ersterTag\":\"" + ersterTag + "\"}");
+    }
+
+    private static List<String> positionen(LocalDate ersterTag) throws Exception {
+        return Files.readAllLines(buchhaltung.resolve("wochenabrechnung-" + ersterTag + ".csv")).stream().skip(1).toList();
     }
 
     @Test

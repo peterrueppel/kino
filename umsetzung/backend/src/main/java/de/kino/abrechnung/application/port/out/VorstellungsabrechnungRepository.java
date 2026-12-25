@@ -15,4 +15,7 @@ public interface VorstellungsabrechnungRepository {
 
     /** Vorstellungen, die von einschließlich {@code von} bis einschließlich {@code bis} beginnen. */
     List<VorstellungId> findeImZeitraum(LocalDate von, LocalDate bis);
+
+    /** Schon abgerechnete Vorstellungen, deren Stand von der Summe ihrer Positionen abweicht. */
+    List<VorstellungId> findeSeitAbrechnungGeaenderte();
 }

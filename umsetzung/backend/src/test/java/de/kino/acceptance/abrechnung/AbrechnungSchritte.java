@@ -27,25 +27,27 @@ import io.cucumber.java.de.Angenommen;
 import io.cucumber.java.de.Dann;
 import io.cucumber.java.de.Wenn;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 public class AbrechnungSchritte {
 
     private final Ablauf ablauf;
-    private final InMemoryVorstellungsabrechnungRepository abrechnungen = new InMemoryVorstellungsabrechnungRepository();
     private final InMemoryWochenabrechnungRepository wochen = new InMemoryWochenabrechnungRepository();
-    private final List<Abrechnungsposition> verbucht = new ArrayList<>();
+    private final InMemoryVorstellungsabrechnungRepository abrechnungen =
+            new InMemoryVorstellungsabrechnungRepository(wochen);
     private final ProgrammUndVerkaeufeUebernehmen uebernahme = new ProgrammUndVerkaeufeUebernehmenService(abrechnungen);
     private final Auswerten auswerten = new AuswertenService(abrechnungen);
     private final WocheAbrechnen wocheAbrechnen;
     private final VorstellungId vorstellung = VorstellungId.neu();
     private List<Auslastung> auslastung;
+    /** Was die Buchhaltung zuletzt erhalten hat. */
+    private List<Abrechnungsposition> verbucht;
 
     public AbrechnungSchritte(Ablauf ablauf) {
         this.ablauf = ablauf;
         wocheAbrechnen = new WocheAbrechnenService(
-                abrechnungen, wochen, (ersterTag, positionen) -> verbucht.addAll(positionen), ablauf.uhr);
+                abrechnungen, wochen, (ersterTag, positionen) -> verbucht = positionen, ablauf.uhr);
     }
 
     @Angenommen("abgerechnet wird {string} am {string} mit {int} Plätzen")
@@ -73,6 +75,14 @@ public class AbrechnungSchritte {
         uebernahme.rueckgabeVerbuchen(rueckgabe);
     }
 
+    @Angenommen("danach wird {int} Kinokarte für {string} zu {string} Euro zurückgegeben")
+    public void zurueckgegeben(int anzahl, String titel, String preis) {
+        uebernahme.rueckgabeVerbuchen(new RueckgabeVerbuchenCommand(vorstellung,
+                IntStream.range(0, anzahl).mapToObj(nummer -> "R" + nummer).toList(),
+                euro(new BigDecimal(preis).multiply(BigDecimal.valueOf(anzahl)))));
+    }
+
+    @Angenommen("{string} ist abgesetzt")
     @Wenn("{string} als abgesetzt gemeldet wird")
     public void abgesetzt(String titel) {
         uebernahme.absetzungVermerken(new AbsetzungVermerkenCommand(vorstellung));
@@ -118,6 +128,12 @@ public class AbrechnungSchritte {
             assertThat(p.verkaufteKinokarten()).isEqualTo(anzahl);
             assertThat(p.einnahmen()).isEqualTo(euro(new BigDecimal(betrag)));
         });
+    }
+
+    @Dann("erhält die Buchhaltung keine Einnahmen")
+    public void buchhaltungErhaeltNichts() {
+        assertThat(ablauf.fehler).isNull();
+        assertThat(verbucht).isEmpty();
     }
 
     private void verbuche(String auftragsnummer, int anzahl, String preis) {

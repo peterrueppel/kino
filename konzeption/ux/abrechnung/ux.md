@@ -20,7 +20,7 @@ status: entwurf
 | Operation | Auslöser | Ablauf | Ergebnis |
 |---|---|---|---|
 | `AuslastungAnzeigen` | Öffnen der Seite oder „Anzeigen“ | Von und Bis, vorbelegt mit der laufenden Kinowoche | Tabelle mit verkauften Kinokarten, Plätzen, Auslastung und Einnahmen, auch für abgesetzte Vorstellungen |
-| `WochenabrechnungErstellen` | „Abrechnen“ | Erster Tag vorbelegt mit der zuletzt beendeten Kinowoche, danach Rückfrage | „Die Kinowoche ab 07.01.2027 ist abgerechnet.“ |
+| `WochenabrechnungErstellen` | „Abrechnen“ | Erster Tag vorbelegt mit der zuletzt beendeten Kinowoche, danach Rückfrage. Spätere Rückgaben früherer Wochen werden ohne Hinweis mit abgezogen | „Die Kinowoche ab 07.01.2027 ist abgerechnet.“ |
 
 ## Zustände und Fehler
 Alle Texte stehen in `umsetzung/frontend/src/app/abrechnung/ui/fehlertexte.ts`. Ohne Vorstellungen zeigt die Auslastung „In diesem Zeitraum gibt es keine Vorstellungen.“

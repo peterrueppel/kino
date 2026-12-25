@@ -45,7 +45,8 @@ paths:
       operationId: wochenabrechnungErstellen
       tags:
         - WocheAbrechnen
-      description: Fasst die Vorstellungsabrechnungen der Woche zusammen und übergibt sie der Buchhaltung
+      description: Fasst die Vorstellungsabrechnungen der Woche zusammen, auch abgesetzter Vorstellungen, zieht spätere Rückgaben früherer
+        Wochen ab und übergibt alles der Buchhaltung
       requestBody:
         required: true
         content:

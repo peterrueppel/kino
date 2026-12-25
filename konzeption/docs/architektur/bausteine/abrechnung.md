@@ -72,10 +72,12 @@ classDiagram
         class D1["VorstellungsabrechnungRepository"] {
             <<Driven Port, repository>>
             findeImZeitraum() list~VorstellungId~
+            findeSeitAbrechnungGeaenderte() list~VorstellungId~
         }
         class D2["WochenabrechnungRepository"] {
             <<Driven Port, repository>>
             findeZuErstemTag() WochenabrechnungId
+            findeZuVorstellung() list~WochenabrechnungId~
         }
         class D3["Buchhaltung"] {
             <<Driven Port, gateway>>
@@ -101,8 +103,8 @@ Ausgefüllte Raute: Bestandteil. Gestrichelter Pfeil: nutzt oder verweist über 
 | `Vorstellungsabrechnung` | Aggregate Root | Laufende Summen einer Vorstellung. |
 | `Wochenabrechnung` | Aggregate Root | Abgeschlossene Zusammenstellung einer Kinowoche für die Buchhaltung. |
 | `Geldbetrag` | Value Object |  |
-| `Abrechnungsposition` | Value Object |  |
-| `Wochenabschluss` | Domain Service | Bildet aus den Vorstellungsabrechnungen einer Kinowoche die Positionen und prüft, ob die Woche schon abgerechnet ist. |
+| `Abrechnungsposition` | Value Object | Zahlen einer Vorstellung in einer Wochenabrechnung. Zieht sie Rückgaben einer schon abgerechneten Vorstellung ab, sind verkaufteKinokarten und einnahmen negativ |
+| `Wochenabschluss` | Domain Service | Bildet aus den Vorstellungsabrechnungen einer Kinowoche die Positionen, vergleicht schon abgerechnete Vorstellungen mit ihrem jetzigen Stand (INV-3) und prüft, ob die Woche schon abgerechnet ist. |
 
 ## Driving Ports
 
@@ -122,5 +124,7 @@ Repositories bieten zusätzlich die Standardoperationen zum Laden und Speichern.
 | Port | Art | Operation | Parameter | Ergebnis | Zweck |
 |---|---|---|---|---|---|
 | `VorstellungsabrechnungRepository` | repository | `findeImZeitraum` | `von: date`, `bis: date` | `list<VorstellungId>` | Bestand von `Vorstellungsabrechnung` |
+| `VorstellungsabrechnungRepository` | repository | `findeSeitAbrechnungGeaenderte` |  | `list<VorstellungId>` |  |
 | `WochenabrechnungRepository` | repository | `findeZuErstemTag` | `ersterTag: date` | `WochenabrechnungId` | Bestand von `Wochenabrechnung` |
+| `WochenabrechnungRepository` | repository | `findeZuVorstellung` | `vorstellungId: VorstellungId` | `list<WochenabrechnungId>` |  |
 | `Buchhaltung` | gateway | `einnahmenVerbuchen` | `ersterTag: date`, `positionen: list<Abrechnungsposition>` |  | Externe Buchhaltungssoftware (SAP) (extern: Buchhaltung (SAP)) |

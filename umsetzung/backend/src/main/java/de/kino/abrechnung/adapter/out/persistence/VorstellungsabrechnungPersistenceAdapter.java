@@ -37,4 +37,9 @@ class VorstellungsabrechnungPersistenceAdapter implements Vorstellungsabrechnung
         return jpa.findeIdsMitBeginn(Ortszeit.beginnVon(von), Ortszeit.beginnVon(bis.plusDays(1))).stream()
                 .map(VorstellungId::new).toList();
     }
+
+    @Override
+    public List<VorstellungId> findeSeitAbrechnungGeaenderte() {
+        return jpa.findeIdsMitAbweichung().stream().map(VorstellungId::new).toList();
+    }
 }

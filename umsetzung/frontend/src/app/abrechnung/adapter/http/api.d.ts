@@ -30,7 +30,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Fasst die Vorstellungsabrechnungen der Woche zusammen und übergibt sie der Buchhaltung */
+        /** @description Fasst die Vorstellungsabrechnungen der Woche zusammen, auch abgesetzter Vorstellungen, zieht spätere Rückgaben früherer Wochen ab und übergibt alles der Buchhaltung */
         post: operations["wochenabrechnungErstellen"];
         delete?: never;
         options?: never;

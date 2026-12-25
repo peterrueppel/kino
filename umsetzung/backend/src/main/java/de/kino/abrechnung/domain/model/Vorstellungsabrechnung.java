@@ -86,11 +86,6 @@ public class Vorstellungsabrechnung extends AggregateRoot {
                 .divide(BigDecimal.valueOf(platzanzahl), 1, RoundingMode.HALF_UP);
     }
 
-    /** Eine abgesetzte Vorstellung zählt nur noch, solange nicht alle Kinokarten erstattet sind. */
-    public boolean istAuszuweisen() {
-        return !abgesetzt || verkaufteKinokarten > 0;
-    }
-
     public VorstellungId id() {
         return id;
     }
