@@ -13,9 +13,11 @@ classDiagram
     namespace DrivingPorts {
         class P1["KinokartenKaufen"] {
             <<Driving Port>>
+            VorstellungenZumVerkaufAnzeigen() list~VorstellungZumVerkauf~
+            VorstellungsauslastungAnzeigen() list~Vorstellungsauslastung~
             BelegungsplanAnzeigen() Belegungsplan
             PlaetzeVorschlagen() list~Sitzplatz~
-            SitzplaetzeReservieren() ReservierungId
+            SitzplaetzeReservieren() ReservierungAnsicht
             KaufAbschliessen() Auftragsnummer
             KaufAbbrechen()
             KinokartenAnzeigen() list~KinokarteAnsicht~
@@ -48,9 +50,11 @@ classDiagram
             beginn : datetime
             saalplan : Saalplan
             kartenpreis : Geldbetrag
+            saalName : string
+            altersfreigabe : Altersfreigabe [0..1]
             buchbarkeit : Buchbarkeit
             VorstellungUebernehmen()
-            SitzplaetzeReservieren() ReservierungId
+            SitzplaetzeReservieren() ReservierungAnsicht
             KaufAbschliessen() Auftragsnummer
             KaufAbbrechen()
             AbgelaufeneReservierungenAufheben()
@@ -119,6 +123,7 @@ classDiagram
         class D2["VorstellungRepository"] {
             <<Driven Port, repository>>
             findeZuAuftragsnummer() VorstellungId
+            findeAmTag() list~VorstellungId~
             findeMitAbgelaufenenReservierungen() list~VorstellungId~
         }
         class D3["Bezahlsystem"] {
@@ -181,6 +186,7 @@ Ausgefüllte Raute: Bestandteil. Gestrichelter Pfeil: nutzt oder verweist über 
 
 | Name | Werte |
 |---|---|
+| `Altersfreigabe` | `FSK0`, `FSK6`, `FSK12`, `FSK16`, `FSK18` |
 | `Buchbarkeit` | `OFFEN`, `GESCHLOSSEN` |
 | `PlatzStatus` | `FREI`, `RESERVIERT`, `VERKAUFT` |
 | `Vertriebsweg` | `ONLINE`, `KASSE` |
@@ -191,16 +197,18 @@ Ausgefüllte Raute: Bestandteil. Gestrichelter Pfeil: nutzt oder verweist über 
 
 | Port | Akteur | Operation | Art | Parameter | Ergebnis | Fehler | ausgelöst durch |
 |---|---|---|---|---|---|---|---|
+| `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `VorstellungenZumVerkaufAnzeigen` | Query | `tag: date` | `list<VorstellungZumVerkauf>` |  |  |
+| `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `VorstellungsauslastungAnzeigen` | Query | `ersterTag: date` | `list<Vorstellungsauslastung>` |  |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `BelegungsplanAnzeigen` | Query | `vorstellungId: VorstellungId` | `Belegungsplan` | `VorstellungUnbekannt` |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `PlaetzeVorschlagen` | Query | `vorstellungId: VorstellungId`, `anzahl: integer` | `list<Sitzplatz>` | `VorstellungUnbekannt` |  |
-| `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `SitzplaetzeReservieren` | Command | `sitzplaetze: list<Sitzplatz>` | `ReservierungId` | `SitzplatzBereitsVergeben`, `SitzplatzUnbekannt`, `UngueltigeAnzahlSitzplaetze`, `VorstellungNichtBuchbar` |  |
+| `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `SitzplaetzeReservieren` | Command | `sitzplaetze: list<Sitzplatz>` | `ReservierungAnsicht` | `SitzplatzBereitsVergeben`, `SitzplatzUnbekannt`, `UngueltigeAnzahlSitzplaetze`, `VorstellungNichtBuchbar` |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `KaufAbschliessen` | Command | `reservierungId: ReservierungId`, `vertriebsweg: Vertriebsweg`, `zahlungsart: Zahlungsart`, `email: EMail (optional)` | `Auftragsnummer` | `ReservierungAbgelaufen`, `VorstellungNichtBuchbar`, `BarzahlungNurAnDerKasse`, `EMailFehlt`, `ZahlungAbgelehnt` |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `KaufAbbrechen` | Command | `reservierungId: ReservierungId` |  |  |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `KinokartenAnzeigen` | Query | `auftragsnummer: Auftragsnummer` | `list<KinokarteAnsicht>` | `AuftragUnbekannt` |  |
 | `KinokartenKaufen` | Kinobesucher, Kassenmitarbeiter | `KinokartenZurueckgeben` | Command | `auftragsnummer: Auftragsnummer`, `kartennummern: list<Kartennummer>`, `vertriebsweg: Vertriebsweg` |  | `AuftragUnbekannt`, `KinokarteNichtGueltig`, `RueckgabefristAbgelaufen`, `BarerstattungNurAnDerKasse` |  |
 | `ProgrammUndSaalaenderungenUebernehmen` | system | `SaalUebernehmen` | Command | `saalId: SaalId`, `bestuhlung: Bestuhlung` |  |  | `Saalverwaltung.SaalEingerichtet` |
 | `ProgrammUndSaalaenderungenUebernehmen` | system | `BestuhlungErgaenzen` | Command | `bestuhlung: Bestuhlung` |  |  | `Saalverwaltung.SaalUmgebaut` |
-| `ProgrammUndSaalaenderungenUebernehmen` | system | `VorstellungUebernehmen` | Command | `vorstellungId: VorstellungId`, `titel: string`, `beginn: datetime`, `saalId: SaalId`, `kartenpreis: Geldbetrag` |  | `SaalUnbekannt` | `Programm.WochenplanFreigegeben`, `Programm.ZusatzvorstellungGeplant` |
+| `ProgrammUndSaalaenderungenUebernehmen` | system | `VorstellungUebernehmen` | Command | `vorstellungId: VorstellungId`, `titel: string`, `beginn: datetime`, `saalId: SaalId`, `kartenpreis: Geldbetrag`, `saalName: string`, `altersfreigabe: Altersfreigabe (optional)` |  | `SaalUnbekannt` | `Programm.WochenplanFreigegeben`, `Programm.ZusatzvorstellungGeplant` |
 | `ProgrammUndSaalaenderungenUebernehmen` | system | `VorstellungSchliessen` | Command |  |  |  | `Programm.VorstellungAbgesetzt` |
 | `ReservierungenUeberwachen` | system | `AbgelaufeneReservierungenAufheben` | Command |  |  |  |  |
 
@@ -212,6 +220,7 @@ Repositories bieten zusätzlich die Standardoperationen zum Laden und Speichern.
 |---|---|---|---|---|---|
 | `SaalRepository` | repository |  |  |  | Bestand von `Saal` |
 | `VorstellungRepository` | repository | `findeZuAuftragsnummer` | `auftragsnummer: Auftragsnummer` | `VorstellungId` | Bestand von `Vorstellung` |
+| `VorstellungRepository` | repository | `findeAmTag` | `tag: date` | `list<VorstellungId>` |  |
 | `VorstellungRepository` | repository | `findeMitAbgelaufenenReservierungen` | `zeitpunkt: datetime` | `list<VorstellungId>` |  |
 | `Bezahlsystem` | gateway | `bezahlen` | `betrag: Geldbetrag` | `boolean` | Externes Bezahlsystem für unbare Zahlungen (extern: Bezahlsystem) |
 | `Bezahlsystem` | gateway | `erstatten` | `auftragsnummer: Auftragsnummer`, `betrag: Geldbetrag` |  |  |

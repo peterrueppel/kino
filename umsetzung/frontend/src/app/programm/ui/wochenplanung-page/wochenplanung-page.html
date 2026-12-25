@@ -1,0 +1,185 @@
+<app-kopfzeile />
+<main class="seite">
+  <div class="kopf">
+    <h1>Wochenplanung</h1>
+    @if (wochenplan(); as wochenplan) {
+      <span class="marke-klein">{{
+        wochenplan.status === 'ENTWURF' ? 'Entwurf' : 'Freigegeben'
+      }}</span>
+      @if (wochenplan.status === 'ENTWURF') {
+        <button matButton="outlined" type="button" (click)="planenOeffnen()">
+          Vorstellung planen
+        </button>
+        <button matButton="filled" type="button" (click)="nachfragen()">
+          Wochenplan freigeben
+        </button>
+      } @else if (wochenplan.offenerErsatz > 0) {
+        <button matButton="filled" type="button" (click)="planenOeffnen()">
+          Zusatzvorstellung planen
+        </button>
+      }
+    }
+  </div>
+  <app-kinowoche-wahl [ersterTag]="kinowoche.ersterTag()" (gewaehlt)="kinowoche.waehlen($event)" />
+  <div role="status">
+    @if (meldung()) {
+      <p class="meldung">{{ meldung() }}</p>
+    }
+  </div>
+  <div aria-live="polite">
+    @if (facade.planung.laedt()) {
+      <p>Wochenplan wird geladen …</p>
+    }
+  </div>
+  @if (ort() === 'seite') {
+    <app-fehlermeldung [fehler]="aenderungsfehler()" [texte]="texte" />
+  }
+  @if (facade.planung.fehler() === 'WochenplanUnbekannt') {
+    <div class="leer">
+      <p>Für diese Kinowoche gibt es noch keinen Wochenplan.</p>
+      <button
+        matButton="filled"
+        type="button"
+        [disabled]="facade.planAendern.laedt()"
+        (click)="anlegen()"
+      >
+        Wochenplan anlegen
+      </button>
+    </div>
+  } @else {
+    <app-fehlermeldung
+      [fehler]="facade.planung.fehler()"
+      [texte]="ladefehler"
+      [wiederholbar]="true"
+      (erneut)="laden()"
+    />
+  }
+  @if (wochenplan(); as wochenplan) {
+    @if (wochenplan.offenerErsatz > 0) {
+      <p>
+        Noch {{ wochenplan.offenerErsatz }}
+        {{ wochenplan.offenerErsatz === 1 ? 'Zusatzvorstellung' : 'Zusatzvorstellungen' }} als
+        Ersatz nach einem Saalumbau möglich.
+      </p>
+    }
+    @for (t of tage(); track t.tag) {
+      <h2>{{ tagLang(t.tag) }}</h2>
+      <div class="tabelle">
+        <table [attr.aria-label]="tagLang(t.tag)">
+          <thead>
+            <tr>
+              <th scope="col">Vorstellung</th>
+              <th scope="col">Art</th>
+              <th scope="col">Saal</th>
+              <th scope="col">Beginn</th>
+              <th scope="col">Ende</th>
+              <th scope="col" class="zahl">Kartenpreis</th>
+              <th scope="col">Zustand</th>
+              <th scope="col">Aktion</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of t.eintraege; track v.vorstellungId) {
+              <tr
+                [class.abgesetzt]="v.absetzungsgrund"
+                [class.begonnen]="wochenplan.status === 'FREIGEGEBEN' && hatBegonnen(v.beginn)"
+                [class.neu]="v.vorstellungId === hervorgehoben()"
+              >
+                <th scope="row">{{ v.titel }}</th>
+                <td>{{ arten[v.art] }}</td>
+                <td class="einzeilig">{{ v.saalName }}</td>
+                <td class="durchgestrichen">{{ uhrzeit(v.beginn) }}</td>
+                <td class="durchgestrichen">{{ uhrzeit(v.ende) }}</td>
+                <td class="zahl">{{ v.kartenpreis ? geld(v.kartenpreis) : '' }}</td>
+                <td>
+                  {{ v.absetzungsgrund ? absetzungsgrund[v.absetzungsgrund] : 'Geplant'
+                  }}{{ v.zusatzvorstellung ? ', Zusatzvorstellung' : '' }}
+                </td>
+                <td class="einzeilig">
+                  @if (wochenplan.status === 'ENTWURF') {
+                    <button
+                      matButton
+                      type="button"
+                      [disabled]="facade.planAendern.laedt()"
+                      [attr.aria-label]="beschreibung(v) + ' entfernen'"
+                      (click)="entfernen(v)"
+                    >
+                      Entfernen
+                    </button>
+                  } @else if (v.absetzungsgrund) {
+                    <!-- Den Grund nennt der Zustand. -->
+                  } @else if (hatBegonnen(v.beginn)) {
+                    Hat begonnen
+                  } @else {
+                    <button
+                      matButton
+                      type="button"
+                      [attr.aria-label]="beschreibung(v) + ' absetzen'"
+                      (click)="nachfragen(v)"
+                    >
+                      Absetzen
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @empty {
+      <p class="leer">Noch keine Vorstellungen geplant.</p>
+    }
+  }
+
+  <app-vorstellung-planen-dialog
+    [zusatz]="wochenplan()?.status === 'FREIGEGEBEN'"
+    [filme]="facade.filme()"
+    [saele]="facade.saele.daten() ?? []"
+    [ladenGescheitert]="facade.filmeLadenGescheitert() || !!facade.saele.fehler()"
+    [laedt]="facade.planAendern.laedt()"
+    [fehler]="ort() === 'planen' ? aenderungsfehler() : undefined"
+    (tagGewaehlt)="saeleLaden($event)"
+    (erneutLaden)="auswahlLaden($event)"
+    (abgesendet)="facade.planAendern.fehlerVerwerfen()"
+    (planen)="planen($event)"
+  />
+
+  <app-dialog
+    #rueckfrage
+    [titel]="absetzung() ? 'Vorstellung absetzen' : 'Wochenplan freigeben'"
+    [laedt]="facade.planAendern.laedt()"
+  >
+    @if (ort() === 'rueckfrage') {
+      <app-fehlermeldung [fehler]="aenderungsfehler()" [texte]="texte" />
+    }
+    @if (absetzung(); as absetzung) {
+      <p>
+        {{ beschreibung(absetzung) }} findet dann nicht statt. Unbar bezahlte Kinokarten werden
+        sofort erstattet. Das lässt sich nicht zurücknehmen.
+      </p>
+    } @else {
+      <p>
+        Der Wochenplan wird öffentlich und der Kartenverkauf beginnt. Danach lässt sich nichts mehr
+        entfernen. Das lässt sich nicht zurücknehmen.
+      </p>
+    }
+    <div class="aktionen">
+      <button
+        matButton="filled"
+        type="button"
+        [disabled]="facade.planAendern.laedt()"
+        (click)="bestaetigen()"
+      >
+        {{ absetzung() ? 'Verbindlich absetzen' : 'Verbindlich freigeben' }}
+      </button>
+      <button
+        matButton
+        type="button"
+        [disabled]="facade.planAendern.laedt()"
+        (click)="rueckfrage.schliessen()"
+      >
+        Abbrechen
+      </button>
+    </div>
+  </app-dialog>
+</main>

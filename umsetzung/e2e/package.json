@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "bddgen && playwright test",
+    "testdaten": "node testdaten/laden.mjs",
     "zuschauen": "ZUSCHAUEN=1 bddgen && ZUSCHAUEN=1 playwright test"
   },
   "keywords": [],

@@ -64,5 +64,5 @@ Werbeagentur und Verleiher sind Partner ohne Systemanbindung: Der Kinomanager er
 - **Zwei Kernkontexte:** *Programm* wird zuerst ausgearbeitet, weil *Kartenverkauf* seine Events braucht.
 - **Buchbar erst mit Freigabe:** Kein Kontext erfährt von Entwürfen. `WochenplanFreigegeben` enthält alle Vorstellungen der Woche.
 - **Sonderveranstaltungen:** Nur Konzerte werden verkauft. Schul-, Presse- und Firmenveranstaltungen belegen den Saal und stehen im Tagesablaufplan, *Kartenverkauf* und *Abrechnung* ignorieren sie.
-- **Auslastung** sieht der Kinomanager in *Abrechnung* ein. Es fließt kein Event zurück zu *Programm*, so bleiben die Abhängigkeiten zyklenfrei.
+- **Auslastung** sieht der Kinomanager in *Abrechnung* ein. Die Kasse sieht sie je Tag in *Kartenverkauf*, der seine verkauften Plätze selbst kennt. Im öffentlichen Wochenplan fragt die Oberfläche sie zusätzlich bei *Kartenverkauf* ab und zeigt sie neben den Angaben aus *Programm*. Es fließt kein Event zurück zu *Programm*, so bleiben die Abhängigkeiten zyklenfrei.
 - **Kopien statt Rückfragen:** Jeder Downstream hält, was er braucht, als eigene Kopie. `VorstellungId` und `SaalId` dienen als gemeinsame Korrelation.

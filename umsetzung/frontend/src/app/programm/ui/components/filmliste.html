@@ -7,12 +7,22 @@
         <th scope="col">Altersfreigabe</th>
         <th scope="col" class="zahl">Dauer als Filmvorstellung</th>
         <th scope="col">Verleihvorgaben und Werbung</th>
+        <th scope="col">Bearbeiten</th>
       </tr>
     </thead>
     <tbody>
       @for (film of filme(); track film.filmId) {
-        <tr [class.neu]="film.filmId === angelegterFilm()">
-          <th scope="row">{{ film.titel }}</th>
+        <tr [class.neu]="film.filmId === hervorgehoben()">
+          <th scope="row">
+            <span class="film">
+              <app-filmplakat-bild
+                [titel]="film.titel"
+                [filmplakat]="film.filmplakat"
+                [dekorativ]="true"
+              />
+              {{ film.titel }}
+            </span>
+          </th>
           <td class="zahl">{{ dauer(film.laufzeit) }}</td>
           <td>
             <span class="freigabe">{{ altersfreigabe(film.altersfreigabe) }}</span>
@@ -40,6 +50,16 @@
               keine
             }
           </td>
+          <td>
+            <button
+              matButton
+              type="button"
+              [attr.aria-label]="film.titel + ' bearbeiten'"
+              (click)="bearbeiten.emit(film)"
+            >
+              Bearbeiten
+            </button>
+          </td>
         </tr>
         @if (anzahl(film)) {
           <tr
@@ -47,7 +67,7 @@
             [id]="'einzelheiten-' + film.filmId"
             [hidden]="!aufgeklappt().has(film.filmId)"
           >
-            <td colspan="5">
+            <td colspan="6">
               @if (film.verleihvorgaben.length > 0) {
                 <h2>Verleihvorgaben</h2>
                 <ul>

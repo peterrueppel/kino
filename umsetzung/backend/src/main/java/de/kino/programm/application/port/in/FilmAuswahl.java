@@ -2,6 +2,7 @@ package de.kino.programm.application.port.in;
 
 import de.kino.programm.domain.model.Altersfreigabe;
 import de.kino.programm.domain.model.FilmId;
+import de.kino.programm.domain.model.Filmplakat;
 import de.kino.programm.domain.model.Werbespot;
 import java.time.Duration;
 import java.util.List;
@@ -14,7 +15,8 @@ public record FilmAuswahl(
         Altersfreigabe altersfreigabe,
         List<String> verleihvorgaben,
         List<Werbespot> werbung,
-        Duration dauerAlsFilmvorstellung) {
+        Duration dauerAlsFilmvorstellung,
+        Filmplakat filmplakat) {
 
     public FilmAuswahl {
         verleihvorgaben = List.copyOf(verleihvorgaben);

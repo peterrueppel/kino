@@ -61,8 +61,8 @@ paths:
       operationId: filmKorrigieren
       tags:
         - WochenplanErstellen
-      description: Ersetzt Titel, Laufzeit und Altersfreigabe. Verleihvorgaben und Werbung bleiben; bereits geplante Vorstellungen behalten
-        Titel, Altersfreigabe und Ende.
+      description: Ersetzt Titel, Laufzeit und Altersfreigabe. Verleihvorgaben, Werbung und Filmplakat bleiben; bereits geplante Vorstellungen
+        behalten Titel, Altersfreigabe und Ende.
       parameters:
         - name: id
           in: path
@@ -145,6 +145,33 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/WerbungZuordnenRequest'
+      responses:
+        '204':
+          description: Ausgeführt
+        '400':
+          $ref: '#/components/responses/UngueltigeEingabe'
+        '404':
+          $ref: '#/components/responses/NichtGefunden'
+  /api/programm/film/{id}/filmplakat-zuordnen:
+    post:
+      operationId: filmplakatZuordnen
+      tags:
+        - WochenplanErstellen
+      description: Ersetzt das bisherige Filmplakat, ohne Angabe wird es entfernt. Bereits geplante Vorstellungen behalten ihres.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: FilmId
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmplakatZuordnenRequest'
       responses:
         '204':
           description: Ausgeführt
@@ -524,8 +551,9 @@ paths:
       operationId: wochenplanAnzeigen
       tags:
         - WochenplanAnsehen
-      description: Freigegebener Wochenplan der Kinowoche, in die der Tag fällt, nur öffentliche und nicht abgesetzte Vorstellungen.
-        Ein Entwurf gilt als unbekannt. Heute liefert den aktuellen, heute plus sieben Tage den kommenden Wochenplan.
+      description: Freigegebener Wochenplan der Kinowoche, in die der Tag fällt, nur öffentliche Vorstellungen, die
+        weder abgesetzt sind noch begonnen haben. Ein Entwurf gilt als unbekannt. Heute liefert den aktuellen, heute plus sieben
+        Tage den kommenden Wochenplan.
       parameters:
         - name: tag
           in: query
@@ -622,6 +650,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Werbespot'
+    FilmplakatZuordnenRequest:
+      type: object
+      properties:
+        filmplakat:
+          $ref: '#/components/schemas/Filmplakat'
     WochenplanAnlegenRequest:
       type: object
       required:
@@ -704,6 +737,15 @@ components:
         - FSK12
         - FSK16
         - FSK18
+    Filmplakat:
+      type: object
+      description: 'Bild, mit dem ein Film beworben wird. Festgehalten wird nur, wo es im Internet liegt, nicht das Bild selbst. Regeln:
+        adresse ist eine vollständige https-Adresse mit höchstens 2000 Zeichen.'
+      required:
+        - adresse
+      properties:
+        adresse:
+          type: string
     Werbespot:
       type: object
       description: 'Regeln: titel ist nicht leer; dauer ist positiv.'
@@ -797,6 +839,8 @@ components:
           type: string
           format: duration
           description: Werbung plus Eisverkauf plus Laufzeit. Bei allen anderen Arten zählt nur die Laufzeit
+        filmplakat:
+          $ref: '#/components/schemas/Filmplakat'
     SaalAuswahl:
       type: object
       description: Saal mit seiner Größe am gewünschten Tag
@@ -904,6 +948,9 @@ components:
           format: uuid
         art:
           $ref: '#/components/schemas/Veranstaltungsart'
+        filmId:
+          type: string
+          format: uuid
         titel:
           type: string
         altersfreigabe:
@@ -918,6 +965,9 @@ components:
           format: date-time
         kartenpreis:
           $ref: '#/components/schemas/Geldbetrag'
+        filmplakat:
+          $ref: '#/components/schemas/Filmplakat'
+          description: Stand beim Planen. Fehlt ohne Film oder wenn keines zugeordnet war
     Absetzungsgrund:
       type: string
       description: 'KINOMANAGER: von Hand abgesetzt. SAALUMBAU: automatisch, weil der Saal umgebaut wird'

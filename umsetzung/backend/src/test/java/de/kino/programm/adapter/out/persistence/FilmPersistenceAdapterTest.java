@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import de.kino.programm.domain.model.Altersfreigabe;
 import de.kino.programm.domain.model.Film;
 import de.kino.programm.domain.model.FilmId;
+import de.kino.programm.domain.model.Filmplakat;
 import de.kino.programm.domain.model.Werbespot;
 import java.time.Duration;
 import java.util.List;
@@ -29,7 +30,8 @@ class FilmPersistenceAdapterTest {
         Film film = Film.rekonstituieren(FilmId.neu(), "Pulp Fiction", Duration.ofMinutes(154),
                 Altersfreigabe.FSK16, List.of("erste Vorgabe", "zweite Vorgabe"),
                 List.of(new Werbespot("Spot A", Duration.ofMinutes(10)),
-                        new Werbespot("Spot B", Duration.ofMinutes(6))));
+                        new Werbespot("Spot B", Duration.ofMinutes(6))),
+                new Filmplakat("https://filmplakate.example/pulp-fiction.jpg"));
 
         adapter.speichere(film);
         entityManager.flush();
@@ -49,7 +51,7 @@ class FilmPersistenceAdapterTest {
         Film pulpFiction = Film.rekonstituieren(FilmId.neu(), "Pulp Fiction", Duration.ofMinutes(154),
                 Altersfreigabe.FSK16, List.of("erste Vorgabe", "zweite Vorgabe"),
                 List.of(new Werbespot("Spot A", Duration.ofMinutes(10)),
-                        new Werbespot("Spot B", Duration.ofMinutes(6))));
+                        new Werbespot("Spot B", Duration.ofMinutes(6))), null);
         Film casablanca = Film.filmAnlegen("Casablanca", Duration.ofMinutes(102), Altersfreigabe.FSK6);
         adapter.speichere(pulpFiction);
         adapter.speichere(casablanca);

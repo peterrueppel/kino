@@ -29,7 +29,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Ersetzt Titel, Laufzeit und Altersfreigabe. Verleihvorgaben und Werbung bleiben; bereits geplante Vorstellungen behalten Titel, Altersfreigabe und Ende. */
+        /** @description Ersetzt Titel, Laufzeit und Altersfreigabe. Verleihvorgaben, Werbung und Filmplakat bleiben; bereits geplante Vorstellungen behalten Titel, Altersfreigabe und Ende. */
         post: operations["filmKorrigieren"];
         delete?: never;
         options?: never;
@@ -64,6 +64,23 @@ export interface paths {
         put?: never;
         /** @description Übernimmt aus dem Buchungsplan, welche Werbung bei diesem Film läuft. Ersetzt die bisherige Werbung; bereits geplante Vorstellungen behalten ihre. */
         post: operations["werbungZuordnen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/programm/film/{id}/filmplakat-zuordnen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ersetzt das bisherige Filmplakat, ohne Angabe wird es entfernt. Bereits geplante Vorstellungen behalten ihres. */
+        post: operations["filmplakatZuordnen"];
         delete?: never;
         options?: never;
         head?: never;
@@ -228,7 +245,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Freigegebener Wochenplan der Kinowoche, in die der Tag fällt, nur öffentliche und nicht abgesetzte Vorstellungen. Ein Entwurf gilt als unbekannt. Heute liefert den aktuellen, heute plus sieben Tage den kommenden Wochenplan. */
+        /** @description Freigegebener Wochenplan der Kinowoche, in die der Tag fällt, nur öffentliche Vorstellungen, die weder abgesetzt sind noch begonnen haben. Ein Entwurf gilt als unbekannt. Heute liefert den aktuellen, heute plus sieben Tage den kommenden Wochenplan. */
         get: operations["wochenplanAnzeigen"];
         put?: never;
         post?: never;
@@ -259,6 +276,9 @@ export interface components {
         };
         WerbungZuordnenRequest: {
             werbung: components["schemas"]["Werbespot"][];
+        };
+        FilmplakatZuordnenRequest: {
+            filmplakat?: components["schemas"]["Filmplakat"];
         };
         WochenplanAnlegenRequest: {
             /** Format: date */
@@ -300,6 +320,10 @@ export interface components {
         };
         /** @enum {string} */
         Altersfreigabe: "FSK0" | "FSK6" | "FSK12" | "FSK16" | "FSK18";
+        /** @description Bild, mit dem ein Film beworben wird. Festgehalten wird nur, wo es im Internet liegt, nicht das Bild selbst. Regeln: adresse ist eine vollständige https-Adresse mit höchstens 2000 Zeichen. */
+        Filmplakat: {
+            adresse: string;
+        };
         /** @description Regeln: titel ist nicht leer; dauer ist positiv. */
         Werbespot: {
             titel: string;
@@ -346,6 +370,7 @@ export interface components {
              * @description Werbung plus Eisverkauf plus Laufzeit. Bei allen anderen Arten zählt nur die Laufzeit
              */
             dauerAlsFilmvorstellung: string;
+            filmplakat?: components["schemas"]["Filmplakat"];
         };
         /** @description Saal mit seiner Größe am gewünschten Tag */
         SaalAuswahl: {
@@ -394,6 +419,8 @@ export interface components {
             /** Format: uuid */
             vorstellungId: string;
             art: components["schemas"]["Veranstaltungsart"];
+            /** Format: uuid */
+            filmId?: string;
             titel: string;
             altersfreigabe?: components["schemas"]["Altersfreigabe"];
             saalName: string;
@@ -402,6 +429,8 @@ export interface components {
             /** Format: date-time */
             ende: string;
             kartenpreis: components["schemas"]["Geldbetrag"];
+            /** @description Stand beim Planen. Fehlt ohne Film oder wenn keines zugeordnet war */
+            filmplakat?: components["schemas"]["Filmplakat"];
         };
         /**
          * @description KINOMANAGER: von Hand abgesetzt. SAALUMBAU: automatisch, weil der Saal umgebaut wird
@@ -581,6 +610,33 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["WerbungZuordnenRequest"];
+            };
+        };
+        responses: {
+            /** @description Ausgeführt */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["UngueltigeEingabe"];
+            404: components["responses"]["NichtGefunden"];
+        };
+    };
+    filmplakatZuordnen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description FilmId */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilmplakatZuordnenRequest"];
             };
         };
         responses: {

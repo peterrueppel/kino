@@ -4,6 +4,8 @@ description: Kinokarten verkaufen und zurücknehmen, online und an der Kasse im 
 classification: core
 
 enums:
+  - name: Altersfreigabe
+    values: [FSK0, FSK6, FSK12, FSK16, FSK18]
   - name: Buchbarkeit
     values: [OFFEN, GESCHLOSSEN]
   - name: PlatzStatus
@@ -88,6 +90,8 @@ aggregates:
       - { name: beginn, type: datetime }
       - { name: saalplan, type: Saalplan, description: "Kopie, ändert sich nach der Übernahme nicht mehr" }
       - { name: kartenpreis, type: Geldbetrag, description: "In Programm festgelegt" }
+      - { name: saalName, type: string, description: "Stand bei der Übernahme" }
+      - { name: altersfreigabe, type: Altersfreigabe, required: false, description: "Fehlt bei Veranstaltungen ohne Film" }
       - { name: buchbarkeit, type: Buchbarkeit }
     entities:
       - name: Reservierung
@@ -122,7 +126,7 @@ aggregates:
       - { id: INV-7, rule: "Bar bezahlt und bar erstattet wird nur an der KASSE" }
       - { id: INV-8, rule: "Ein Kauf mit Vertriebsweg ONLINE hat eine E-Mail-Adresse, an der KASSE ist sie freiwillig" }
       - { id: INV-9, rule: "Jede Kinokarte kostet den Kartenpreis der Vorstellung" }
-      - { id: INV-10, rule: "Zurückgegeben werden nur gültige Kinokarten, bis 1 Stunde vor Beginn; nach Absetzen der Vorstellung ohne Frist" }
+      - { id: INV-10, rule: "Zurückgegeben werden nur gültige Kinokarten und nur, solange es mehr als 1 Stunde bis zum Beginn ist; nach Absetzen der Vorstellung ohne Frist" }
     commands:
       - name: VorstellungUebernehmen
         creates: true
@@ -133,6 +137,8 @@ aggregates:
           - { name: beginn, type: datetime }
           - { name: saalId, type: SaalId }
           - { name: kartenpreis, type: Geldbetrag }
+          - { name: saalName, type: string }
+          - { name: altersfreigabe, type: Altersfreigabe, required: false }
         emits: [VorstellungBuchbarGemacht]
         failsWith: [SaalUnbekannt]
       - name: SitzplaetzeReservieren
@@ -140,7 +146,7 @@ aggregates:
         description: "Beginnt einen Kauf und hält die gewählten Plätze"
         params:
           - { name: sitzplaetze, type: list<Sitzplatz> }
-        returns: ReservierungId
+        returns: ReservierungAnsicht
         checks: [INV-1, INV-2, INV-3, INV-4, INV-5]
         emits: [SitzplaetzeReserviert]
         failsWith: [SitzplatzBereitsVergeben, SitzplatzUnbekannt, UngueltigeAnzahlSitzplaetze, VorstellungNichtBuchbar]
@@ -229,15 +235,47 @@ readModels:
       - { name: buchbar, type: boolean }
       - { name: kartenpreis, type: Geldbetrag }
       - { name: plaetze, type: list<PlatzBelegung> }
+  - name: VorstellungZumVerkauf
+    description: "Vorstellung in der Übersicht der Kasse"
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: titel, type: string }
+      - { name: beginn, type: datetime }
+      - { name: saalName, type: string }
+      - { name: altersfreigabe, type: Altersfreigabe, required: false }
+      - { name: kartenpreis, type: Geldbetrag }
+      - { name: buchbar, type: boolean, description: "false, sobald die Vorstellung begonnen hat (INV-4)" }
+      - { name: auslastungProzent, type: integer, description: "Verkaufte Plätze an allen Plätzen, ohne Reservierungen. Abgerundet, aber mindestens 1, sobald ein Platz verkauft ist: 0 heißt nichts verkauft, 100 heißt ausgebucht" }
+  - name: Vorstellungsauslastung
+    description: "Wie voll eine Vorstellung ist, mehr erfahren Kinobesucher über den Verkauf nicht"
+    attributes:
+      - { name: vorstellungId, type: VorstellungId }
+      - { name: auslastungProzent, type: integer, description: "Berechnet wie in VorstellungZumVerkauf" }
+  - name: ReservierungAnsicht
+    description: "Laufende Reservierung für den, der gerade kauft"
+    attributes:
+      - { name: reservierungId, type: ReservierungId }
+      - { name: gueltigBis, type: datetime, description: "Bis dahin muss der Kauf abgeschlossen sein (INV-5)" }
   - name: KinokarteAnsicht
     attributes:
       - { name: kartennummer, type: Kartennummer }
+      - { name: vorstellungId, type: VorstellungId, description: "Wird für die Rückgabe gebraucht" }
       - { name: titel, type: string }
       - { name: beginn, type: datetime }
       - { name: sitzplatz, type: Sitzplatz }
       - { name: status, type: Kartenstatus }
 
 queries:
+  - name: VorstellungenZumVerkaufAnzeigen
+    description: "Vorstellungen eines Tages (Ortszeit des Kinos) mit ihrer Auslastung, nach Beginn und Saal sortiert. Nur für Kassenmitarbeiter. Auch vergangene, aber keine abgesetzten; leer, wenn es keine gibt"
+    params:
+      - { name: tag, type: date }
+    returns: list<VorstellungZumVerkauf>
+  - name: VorstellungsauslastungAnzeigen
+    description: "Auslastung der Vorstellungen, die in den sieben Tagen ab dem ersten Tag (Ortszeit des Kinos) beginnen und noch buchbar sind. Begonnene und abgesetzte fehlen; leer, wenn es keine gibt"
+    params:
+      - { name: ersterTag, type: date }
+    returns: list<Vorstellungsauslastung>
   - name: BelegungsplanAnzeigen
     params:
       - { name: vorstellungId, type: VorstellungId }
@@ -262,7 +300,7 @@ ports:
     - name: KinokartenKaufen
       description: "Ein Kaufprozess für alle: Die Kasse nutzt dieselben Funktionen wie Kinobesucher zu Hause"
       actor: Kinobesucher, Kassenmitarbeiter
-      operations: [BelegungsplanAnzeigen, PlaetzeVorschlagen, SitzplaetzeReservieren, KaufAbschliessen, KaufAbbrechen, KinokartenAnzeigen, KinokartenZurueckgeben]
+      operations: [VorstellungenZumVerkaufAnzeigen, VorstellungsauslastungAnzeigen, BelegungsplanAnzeigen, PlaetzeVorschlagen, SitzplaetzeReservieren, KaufAbschliessen, KaufAbbrechen, KinokartenAnzeigen, KinokartenZurueckgeben]
     - name: ProgrammUndSaalaenderungenUebernehmen
       actor: system
       operations: [SaalUebernehmen, BestuhlungErgaenzen, VorstellungUebernehmen, VorstellungSchliessen]
@@ -279,6 +317,11 @@ ports:
           params:
             - { name: auftragsnummer, type: Auftragsnummer }
           returns: VorstellungId
+        - name: findeAmTag
+          description: "Vorstellungen, die an diesem Tag (Ortszeit des Kinos) beginnen"
+          params:
+            - { name: tag, type: date }
+          returns: list<VorstellungId>
         - name: findeMitAbgelaufenenReservierungen
           description: "Vorstellungen, die abgelaufene Reservierungen enthalten"
           params:
@@ -329,7 +372,7 @@ integration:
     - context: Programm
       event: WochenplanFreigegeben
       triggers: VorstellungUebernehmen
-      translation: "ein Command je Vorstellung mit art FILMVORSTELLUNG oder KONZERT, mit dem kartenpreis aus Programm; geschlossene Veranstaltungen werden ignoriert"
+      translation: "ein Command je Vorstellung mit art FILMVORSTELLUNG oder KONZERT, mit kartenpreis, saalName und altersfreigabe aus Programm; geschlossene Veranstaltungen werden ignoriert"
     - context: Programm
       event: ZusatzvorstellungGeplant
       triggers: VorstellungUebernehmen

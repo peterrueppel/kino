@@ -17,6 +17,7 @@ classDiagram
             FilmKorrigieren()
             VerleihvorgabeErfassen()
             WerbungZuordnen()
+            FilmplakatZuordnen()
             WochenplanAnlegen()
             VorstellungPlanen() VorstellungId
             VorstellungEntfernen()
@@ -47,10 +48,12 @@ classDiagram
             altersfreigabe : Altersfreigabe
             verleihvorgaben : list~text~
             werbung : list~Werbespot~
+            filmplakat : Filmplakat [0..1]
             FilmAnlegen()
             FilmKorrigieren()
             VerleihvorgabeErfassen()
             WerbungZuordnen()
+            FilmplakatZuordnen()
         }
         class K2["Saal"] {
             <<Aggregate Root>>
@@ -80,6 +83,7 @@ classDiagram
             filmId : FilmId [0..1]
             titel : string
             altersfreigabe : Altersfreigabe [0..1]
+            filmplakat : Filmplakat [0..1]
             werbung : list~Werbespot~
             eisverkauf : duration [0..1]
             saalId : SaalId
@@ -95,12 +99,16 @@ classDiagram
             titel : string
             dauer : duration
         }
-        class V3["Geldbetrag"] {
+        class V2["Filmplakat"] {
+            <<Value Object>>
+            adresse : string
+        }
+        class V4["Geldbetrag"] {
             <<Value Object>>
             betrag : decimal
             waehrung : string
         }
-        class V2["Saalgroesse"] {
+        class V3["Saalgroesse"] {
             <<Value Object>>
             gueltigAb : date
             platzanzahl : integer
@@ -127,6 +135,7 @@ classDiagram
         class D3["WochenplanRepository"] {
             <<Driven Port, repository>>
             findeZuTag() WochenplanId
+            findeErstenTag() date
             findeFreigegebeneAb() list~WochenplanId~
         }
         class D4["WochenplanVerteiler"] {
@@ -138,13 +147,15 @@ classDiagram
         }
     }
     K1 *-- "*" V1
-    K2 *-- "*" V2
+    K1 *-- V2
+    K2 *-- "*" V3
     K3 *-- E1
     E1 ..> K1 : FilmId
+    E1 *-- V2
     E1 *-- "*" V1
     E1 ..> K2 : SaalId
-    E1 *-- V2
     E1 *-- V3
+    E1 *-- V4
     K3 ..> S1
     K3 ..> S2
     K3 ..> S3
@@ -166,12 +177,13 @@ Ausgefüllte Raute: Bestandteil. Gestrichelter Pfeil: nutzt oder verweist über 
 | `Film` | Aggregate Root |  |
 | `Saal` | Aggregate Root | Eigene Sicht auf einen Saal. Für die Planung zählen nur Name und Größe. |
 | `Wochenplan` | Aggregate Root | Alle Vorstellungen einer Kinowoche. Sie gehören ins Aggregat, weil sie gemeinsam freigegeben werden und sich in einem Saal nicht überschneiden dürfen. Eine Kinowoche umfasst sieben Kalendertage von Donnerstag bis Mittwoch. Tage richten sich nach der Ortszeit des Kinos. |
-| `Vorstellung` | Entity in `Wochenplan` | Titel, Altersfreigabe, Werbung, Eisverkauf und Ende werden beim Planen festgehalten. Spätere Änderungen am Film wirken nicht zurück. |
+| `Vorstellung` | Entity in `Wochenplan` | Titel, Altersfreigabe, Filmplakat, Werbung, Eisverkauf und Ende werden beim Planen festgehalten. Spätere Änderungen am Film wirken nicht zurück. |
 | `Werbespot` | Value Object |  |
+| `Filmplakat` | Value Object | Bild, mit dem ein Film beworben wird. Festgehalten wird nur, wo es im Internet liegt, nicht das Bild selbst |
 | `Geldbetrag` | Value Object |  |
 | `Saalgroesse` | Value Object | Anzahl der Plätze eines Saals, gültig ab einem Tag. |
 | `FreigegebeneVorstellung` | Value Object (nur in Events oder Ports) | Published Language: eine Vorstellung, wie andere Kontexte sie erhalten |
-| `Vorstellungsplanung` | Domain Service | Bestimmt aus Art, Film und Saal, was eine Vorstellung festhält: bei einem Film Titel und Altersfreigabe, bei einer FILMVORSTELLUNG auch Werbung und Eisverkauf, und das Ende nach INV-11. Ohne Film ergibt sich das Ende aus der angegebenen Dauer. Meldet FilmUnbekannt, SaalUnbekannt und SaalAmTagNichtVerfuegbar (am Tag des Beginns gilt noch keine Saalgroesse). Alle übrigen Regeln prüft der Wochenplan selbst. |
+| `Vorstellungsplanung` | Domain Service | Bestimmt aus Art, Film und Saal, was eine Vorstellung festhält: bei einem Film Titel, Altersfreigabe und Filmplakat, bei einer FILMVORSTELLUNG auch Werbung und Eisverkauf, und das Ende nach INV-11. Ohne Film ergibt sich das Ende aus der angegebenen Dauer. Meldet FilmUnbekannt, SaalUnbekannt und SaalAmTagNichtVerfuegbar (am Tag des Beginns gilt noch keine Saalgroesse). Alle übrigen Regeln prüft der Wochenplan selbst. |
 | `Wochenplanabgrenzung` | Domain Service | Regeln zwischen Wochenplänen: Je erstem Tag gibt es höchstens einen Wochenplan (WochenplanExistiertBereits). Vorstellungen am Rand der Woche überschneiden sich nicht mit nicht abgesetzten Vorstellungen der vorigen und der folgenden Woche im selben Saal, gleich in welchem Status deren Plan ist; es gilt dieselbe Belegung wie in INV-1 (SaalBelegt). |
 | `Planveroeffentlichung` | Domain Service | Stellt eine Vorstellung für die Veröffentlichung als FreigegebeneVorstellung zusammen, bei der Freigabe alle der Woche, sonst die Zusatzvorstellung. Name und Platzanzahl kommen aus dem Saal, es zählt die Saalgroesse am Tag des Beginns. Die Vorstellung hält sie fest (INV-10). Alles andere steht in der Vorstellung. |
 
@@ -192,6 +204,7 @@ Ausgefüllte Raute: Bestandteil. Gestrichelter Pfeil: nutzt oder verweist über 
 | `WochenplanErstellen` | Kinomanager | `FilmKorrigieren` | Command | `titel: string`, `laufzeit: duration`, `altersfreigabe: Altersfreigabe` |  | `UngueltigeLaufzeit`, `FilmtitelFehlt` |  |
 | `WochenplanErstellen` | Kinomanager | `VerleihvorgabeErfassen` | Command | `vorgabe: text` |  |  |  |
 | `WochenplanErstellen` | Kinomanager | `WerbungZuordnen` | Command | `werbung: list<Werbespot>` |  |  |  |
+| `WochenplanErstellen` | Kinomanager | `FilmplakatZuordnen` | Command | `filmplakat: Filmplakat (optional)` |  |  |  |
 | `WochenplanErstellen` | Kinomanager | `WochenplanAnlegen` | Command | `ersterTag: date` |  | `KinowocheBeginntNichtAmDonnerstag`, `WochenplanExistiertBereits` |  |
 | `WochenplanErstellen` | Kinomanager | `VorstellungPlanen` | Command | `art: Veranstaltungsart`, `saalId: SaalId`, `beginn: datetime`, `filmId: FilmId (optional)`, `titel: string (optional)`, `dauer: duration (optional)`, `kartenpreis: Geldbetrag (optional)` | `VorstellungId` | `WochenplanBereitsFreigegeben`, `FilmOderTitelFehlt`, `FilmUndTitelAngegeben`, `FilmUnbekannt`, `SaalUnbekannt`, `SaalAmTagNichtVerfuegbar`, `BeginnAusserhalbDerKinowoche`, `UngueltigeDauer`, `KartenpreisFehlt`, `KartenpreisUnzulaessig`, `SaalBelegt` |  |
 | `WochenplanErstellen` | Kinomanager | `VorstellungEntfernen` | Command | `vorstellungId: VorstellungId` |  | `VorstellungUnbekannt`, `WochenplanBereitsFreigegeben` |  |
@@ -215,6 +228,7 @@ Repositories bieten zusätzlich die Standardoperationen zum Laden und Speichern.
 | `FilmRepository` | repository | `findeAlle` |  | `list<FilmId>` | Bestand von `Film` |
 | `SaalRepository` | repository | `findeAlle` |  | `list<SaalId>` | Bestand von `Saal` |
 | `WochenplanRepository` | repository | `findeZuTag` | `tag: date` | `WochenplanId` | Bestand von `Wochenplan` |
+| `WochenplanRepository` | repository | `findeErstenTag` | `wochenplanId: WochenplanId` | `date` |  |
 | `WochenplanRepository` | repository | `findeFreigegebeneAb` | `tag: date` | `list<WochenplanId>` |  |
 | `WochenplanVerteiler` | gateway | `uebermitteln` | `wochenplan: WochenplanAnsicht` |  | Übermittelt den freigegebenen Wochenplan an externe Werbung und Presse, als Folge von WochenplanFreigegeben. Ein Fehlschlag macht die Freigabe nicht rückgängig. (extern: Externe Werbung, Presse) |
 | `ProgrammEreignisse` | publisher |  |  |  | Veröffentlicht: `WochenplanFreigegeben`, `VorstellungAbgesetzt`, `ZusatzvorstellungGeplant` |

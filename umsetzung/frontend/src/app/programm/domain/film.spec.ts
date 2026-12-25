@@ -4,6 +4,7 @@ import {
   formatiereAltersfreigabe,
   formatiereDauer,
   formatiereLaufzeit,
+  istFilmplakatAdresse,
   laufzeitAusMinuten,
 } from './film';
 
@@ -17,6 +18,15 @@ describe('Film', () => {
     expect(erfuelltInv2Filmtitel('')).toBe(false);
     expect(erfuelltInv2Filmtitel('   ')).toBe(false);
     expect(erfuelltInv2Filmtitel('Pulp Fiction')).toBe(true);
+  });
+
+  it('Filmplakat: nur vollständige https-Adressen', () => {
+    expect(istFilmplakatAdresse('https://filmplakate.example/a.jpg')).toBe(true);
+    expect(
+      ['', '/a.jpg', 'http://filmplakate.example/a.jpg', 'https://', 'https://a.example/b c'].map(
+        istFilmplakatAdresse,
+      ),
+    ).toEqual([false, false, false, false, false]);
   });
 
   it('bildet die Laufzeit nach ISO-8601 ab und zeigt sie in Stunden und Minuten', () => {

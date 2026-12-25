@@ -1,0 +1,50 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anmelden</title><style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;margin:0;color:#1a1a1a;background:#fff}
+#schalter{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;background:#fff3c4;border-bottom:3px dashed #8a6d00;padding:8px 16px;font-size:14px}
+#schalter select{font:inherit;min-height:44px}
+header{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:8px 16px;border-bottom:1px solid #999}
+header nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;color:#1a1a1a;text-decoration:none}
+nav a[aria-current]{border-bottom:3px solid #1a1a1a;font-weight:700}
+main{padding:16px;max-width:1100px;margin:auto}main.schmal{max-width:26rem;padding-top:6vh}h1{margin:8px 0 16px}
+label.feld{display:block;font-weight:600;margin-top:16px}input{display:block;width:100%;font:inherit;min-height:48px;padding:0 12px;border:1px solid #1a1a1a;border-radius:4px;margin-top:4px}
+input[aria-invalid=true]{border:2px solid #a40000}.amfeld{color:#a40000;margin:4px 0 0}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid #1a1a1a;background:#fff;cursor:pointer}
+button.haupt{background:#1a1a1a;color:#fff;width:100%;min-height:48px;margin-top:24px}button:disabled{opacity:.6;cursor:default}
+.meldung{padding:12px;border-left:6px solid #a40000;background:#fdeeee;margin:0 0 16px}.meldung.info{border-color:#0057b8;background:#eaf2fc}
+.platzhalter{border:2px dashed #999;padding:40px 16px;text-align:center;color:#595959}
+:focus-visible{outline:3px solid #0057b8;outline-offset:2px}[hidden]{display:none!important}
+</style></head><body>
+<div id="schalter"><strong>Nicht Teil des Entwurfs</strong><label>Zustand <select id="zustand"><option value="">Ausgangslage</option><option value="laedt">Lädt</option><option value="falsch">Falsche Angaben</option><option value="gesperrt">Zu viele Versuche</option><option value="technisch">Technischer Fehler</option><option value="abgelaufen">Anmeldung abgelaufen</option><option value="fremd">Seite einer anderen Rolle</option></select></label>
+<span>Benutzer: kinomanager, kinoadmin, kasse, einlass. Jedes Passwort außer „falsch“ geht</span></div>
+<header><strong>Kino</strong><nav id="nav" aria-label="Hauptnavigation" hidden></nav><span id="wer" hidden></span><button type="button" id="ab" hidden>Abmelden</button></header>
+<main id="anmelden" class="schmal"><h1 id="titel">Anmelden</h1><p id="meldung" class="meldung" role="alert" hidden></p>
+<form id="form" novalidate>
+<div id="nameblock"><label class="feld" for="name">Benutzername</label><input id="name" autocomplete="username" autocapitalize="none" spellcheck="false"><p class="amfeld" id="namefehler" hidden></p></div>
+<label class="feld" for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password"><p class="amfeld" id="pwfehler" hidden></p>
+<button class="haupt" id="los">Anmelden</button></form></main>
+<main id="seite" hidden><p id="fremd" class="meldung" role="alert" hidden></p><h1 id="seitentitel" tabindex="-1"></h1><p class="platzhalter" id="inhalt"></p></main>
+<script>
+const $=i=>document.getElementById(i);
+const rollen={kinomanager:['Kinomanager',['Wochenplanung','Filme','Auslastung','Ablaufpläne']],kinoadmin:['Kinoadmin',['Säle','Wochenabrechnung','Ablaufpläne']],kasse:['Kassenmitarbeiter',['Kasse','Kinokarten zurücknehmen','Ablaufpläne']],einlass:['Einlasser',['Einlass','Ablaufpläne']]};
+let wer=null;
+const texte={falsch:'Benutzername oder Passwort ist falsch.',gesperrt:'Zu viele Fehlversuche. Warte eine Minute und versuche es dann noch einmal.',technisch:'Die Anmeldung ist gerade nicht möglich. Versuche es noch einmal.',abgelaufen:'Deine Anmeldung ist abgelaufen. Melde dich neu an.'};
+function meldung(z){$('meldung').hidden=!texte[z];$('meldung').textContent=texte[z]||'';$('meldung').className='meldung'+(z==='abgelaufen'?' info':'')}
+function feld(i,t){$(i+'fehler').hidden=!t;$(i+'fehler').textContent=t||'';$(i).setAttribute('aria-invalid',!!t);$(i).setAttribute('aria-describedby',i+'fehler')}
+function formular(z){wer=null;$('anmelden').hidden=false;$('seite').hidden=$('nav').hidden=$('wer').hidden=$('ab').hidden=true;meldung(z);feld('name');feld('pw');
+ $('los').disabled=z==='laedt';$('los').textContent=z==='laedt'?'Du wirst angemeldet …':'Anmelden';
+ if(z!=='technisch')$('pw').value='';$(z==='falsch'?'pw':'name').focus()}
+function oeffne(name){const [,seiten]=rollen[wer];$('anmelden').hidden=true;$('seite').hidden=$('nav').hidden=$('wer').hidden=$('ab').hidden=false;$('wer').textContent=rollen[wer][0];
+ const fremd=!seiten.includes(name);$('fremd').hidden=!fremd;$('fremd').textContent='Diese Seite gehört nicht zu deinen Aufgaben. ';
+ if(fremd){const a=document.createElement('a');a.href='#';a.textContent='Zu „'+seiten[0]+'“';a.onclick=e=>{e.preventDefault();oeffne(seiten[0])};$('fremd').append(a)}
+ $('seitentitel').textContent=name;$('inhalt').hidden=$('seitentitel').hidden=fremd;$('inhalt').textContent='Hier steht die Seite „'+name+'“, wie sie heute ist.';
+ $('nav').replaceChildren(...seiten.map(s=>{const a=document.createElement('a');a.href='#';a.textContent=s;if(s===name)a.setAttribute('aria-current','page');a.onclick=e=>{e.preventDefault();$('zustand').value='';oeffne(s)};return a}));if(!fremd)$('seitentitel').focus()}
+$('form').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim().toLowerCase();
+ feld('name',!n?'Gib deinen Benutzernamen ein.':'');feld('pw',$('pw').value?'':'Gib dein Passwort ein.');
+ if(!n)return $('name').focus();if(!$('pw').value)return $('pw').focus();
+ if(!rollen[n]||$('pw').value==='falsch'||$('pw').value==='0000')return formular('falsch');
+ $('zustand').value='';meldung('');wer=n;oeffne(rollen[n][1][0])};
+$('ab').onclick=()=>{$('name').value='';$('zustand').value='';formular('')};
+$('zustand').onchange=()=>{const z=$('zustand').value;if(z==='fremd'){wer='einlass';oeffne('Wochenabrechnung')}else{if(z&&!$('name').value)$('name').value='kasse';formular(z)}};
+formular('');
+</script></body></html>

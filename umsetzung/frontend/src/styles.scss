@@ -57,3 +57,194 @@ h1:focus-visible {
   outline: 3px solid var(--mat-sys-primary);
   outline-offset: 2px;
 }
+
+/* Bausteine, die alle Seiten gleich verwenden. */
+.seite {
+  padding: 1.5rem;
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-medium);
+  }
+
+  h2 {
+    margin: 1.5rem 0 0.5rem;
+    font: var(--mat-sys-title-large);
+  }
+
+  .kopf {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+
+    > h1 {
+      margin-right: auto;
+    }
+  }
+
+  .meldung {
+    margin: 0 0 1rem;
+    padding: 1rem;
+    border-radius: var(--mat-sys-corner-medium);
+    color: var(--mat-sys-on-primary-container);
+    background: var(--mat-sys-primary-container);
+  }
+
+  .leer {
+    padding: 3rem 1.5rem;
+    border: 1px dashed var(--mat-sys-outline);
+    border-radius: var(--mat-sys-corner-medium);
+    color: var(--mat-sys-on-surface-variant);
+    text-align: center;
+  }
+
+  .marke-klein {
+    display: inline-block;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--mat-sys-outline);
+    border-radius: var(--mat-sys-corner-small);
+    font: var(--mat-sys-label-large);
+    white-space: nowrap;
+  }
+
+  .tabelle {
+    overflow-x: auto;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--mat-sys-corner-medium);
+    background: var(--mat-sys-surface-container-lowest);
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      height: 3.25rem;
+      padding: 0.25rem 1rem;
+      text-align: left;
+    }
+
+    thead th {
+      color: var(--mat-sys-on-surface-variant);
+      background: var(--mat-sys-surface-container);
+      font: var(--mat-sys-title-small);
+    }
+
+    tbody tr {
+      border-top: 1px solid var(--mat-sys-outline-variant);
+    }
+
+    tbody th {
+      font: var(--mat-sys-title-medium);
+      overflow-wrap: anywhere;
+    }
+
+    .zahl {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Gerade angelegt oder geändert. Eine Meldung nennt es zusätzlich als Text. */
+    .neu {
+      color: var(--mat-sys-on-secondary-container);
+      background: var(--mat-sys-secondary-container);
+
+      > th {
+        box-shadow: inset 6px 0 var(--mat-sys-primary);
+      }
+    }
+
+    .begonnen {
+      color: var(--mat-sys-on-surface-variant);
+    }
+
+    .abgesetzt :is(th, .durchgestrichen) {
+      text-decoration: line-through;
+    }
+  }
+
+  /* Auf dem Handy je Zeile ein Block, oben die Überschrift. Die Tabelle braucht dafür ausdrückliche Rollen. */
+  @media (max-width: 40rem) {
+    .bloecke {
+      table,
+      tbody {
+        display: block;
+      }
+
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        align-items: center;
+        padding: 0.75rem 1rem;
+      }
+
+      tbody th,
+      tbody td {
+        height: auto;
+        padding: 0;
+      }
+
+      tbody th {
+        flex: 1 1 calc(100% - 9rem);
+        min-width: 0;
+        overflow-wrap: break-word;
+        hyphens: auto;
+      }
+
+      /* Zahlen brauchen ihre Spaltenüberschrift daneben. Vorgelesen wird sie schon durch die Tabelle. */
+      td[data-spalte] {
+        display: flex;
+        flex: 1 1 100%;
+        justify-content: space-between;
+
+        &::before {
+          content: attr(data-spalte);
+          content: attr(data-spalte) / '';
+          color: var(--mat-sys-on-surface-variant);
+        }
+      }
+    }
+  }
+}
+
+.formular {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  &.zeile {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  .paar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+  }
+
+  .hilfe {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-small);
+  }
+}
+
+.aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

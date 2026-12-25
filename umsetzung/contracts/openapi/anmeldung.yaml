@@ -1,0 +1,88 @@
+openapi: 3.1.0
+info:
+  title: 'Kino: Anmeldung'
+  version: 1.0.0
+  description: Technische Schnittstelle, nicht aus einem Modell abgeleitet (konzeption/docs/decisions/0002-anmeldung-mit-sitzung.md).
+    Für die API aller Kontexte gilt zusätzlich zu deren Verträgen 401 urn:problem:anmeldung:anmeldung-erforderlich und
+    403 urn:problem:anmeldung:nicht-erlaubt. Jeder POST braucht im Header X-XSRF-TOKEN den Wert des Cookies XSRF-TOKEN.
+paths:
+  /api/anmeldung:
+    get:
+      operationId: anmeldungAnzeigen
+      responses:
+        '200':
+          description: Wer angemeldet ist. Ohne Anmeldung fehlt der Benutzername, und es gibt keine Rollen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Anmeldung'
+    post:
+      operationId: anmelden
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - benutzername
+                - passwort
+              properties:
+                benutzername:
+                  type: string
+                passwort:
+                  type: string
+                  format: password
+      responses:
+        '204':
+          description: Angemeldet, das Cookie JSESSIONID gilt 8 Stunden ohne Aktivität
+        '401':
+          description: urn:problem:anmeldung:falsche-angaben
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '429':
+          description: urn:problem:anmeldung:zu-viele-fehlversuche, eine Minute warten
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /api/abmeldung:
+    post:
+      operationId: abmelden
+      responses:
+        '204':
+          description: Abgemeldet
+components:
+  schemas:
+    Anmeldung:
+      type: object
+      required:
+        - rollen
+      properties:
+        benutzername:
+          type: string
+        rollen:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rolle'
+    Rolle:
+      type: string
+      enum:
+        - KINOMANAGER
+        - KINOADMIN
+        - KASSENMITARBEITER
+        - EINLASSER
+    ProblemDetails:
+      type: object
+      required:
+        - type
+        - status
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer

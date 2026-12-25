@@ -1,8 +1,16 @@
 import { inject, Injectable, signal } from '@angular/core';
 
 import { leseProblemDetails } from '../../shared/problem-details';
-import { FilmAuswahl, FilmId } from '../domain/film';
-import { FilmAnlegen, WochenplanErstellenPort } from './wochenplan-erstellen.port';
+import { Abfrage, Vorgang } from '../../shared/vorgang';
+import { Tag } from '../../shared/zeit';
+import { FilmAuswahl, FilmId, Filmplakat, Werbespot } from '../domain/film';
+import { PlanungsAnsicht, SaalAuswahl, VorstellungId, WochenplanId } from '../domain/wochenplan';
+import {
+  FilmAnlegen,
+  FilmKorrigieren,
+  VorstellungPlanen,
+  WochenplanErstellenPort,
+} from './wochenplan-erstellen.port';
 
 export type FilmAnlegenFehler = 'FilmtitelFehlt' | 'UngueltigeLaufzeit' | 'technisch';
 
@@ -38,6 +46,13 @@ export class WochenplanErstellenFacade {
   readonly filme = this._filme.asReadonly();
   readonly filmeLaden = this._filmeLaden.asReadonly();
   readonly filmeLadenGescheitert = this._filmeLadenGescheitert.asReadonly();
+
+  /** FilmKorrigieren, VerleihvorgabeErfassen, WerbungZuordnen und FilmplakatZuordnen. */
+  readonly filmBearbeiten = new Vorgang();
+  /** Alle Änderungen am Wochenplan. */
+  readonly planAendern = new Vorgang();
+  readonly planung = new Abfrage<PlanungsAnsicht>();
+  readonly saele = new Abfrage<readonly SaalAuswahl[]>();
 
   /** Liefert true, wenn der Film angelegt wurde. */
   async filmAnlegen(command: FilmAnlegen): Promise<boolean> {
@@ -82,5 +97,91 @@ export class WochenplanErstellenFacade {
 
   fehlerVerwerfen(): void {
     this._fehler.set(undefined);
+  }
+
+  /** Die Bestätigung des Anlegens gilt nach einer anderen Änderung nicht mehr. */
+  bestaetigungVerwerfen(): void {
+    this._angelegterTitel.set(undefined);
+    this._angelegterFilm.set(undefined);
+  }
+
+  // Die folgenden Commands liefern true oder die neue Kennung, wenn sie gelungen sind.
+
+  async filmKorrigieren(filmId: FilmId, command: FilmKorrigieren): Promise<boolean> {
+    return !!(await this.filmBearbeiten.ausfuehren(() =>
+      this.port.filmKorrigieren(filmId, command),
+    ));
+  }
+
+  async verleihvorgabeErfassen(filmId: FilmId, vorgabe: string): Promise<boolean> {
+    return !!(await this.filmBearbeiten.ausfuehren(() =>
+      this.port.verleihvorgabeErfassen(filmId, vorgabe),
+    ));
+  }
+
+  async werbungZuordnen(filmId: FilmId, werbung: readonly Werbespot[]): Promise<boolean> {
+    return !!(await this.filmBearbeiten.ausfuehren(() =>
+      this.port.werbungZuordnen(filmId, werbung),
+    ));
+  }
+
+  async filmplakatZuordnen(filmId: FilmId, filmplakat?: Filmplakat): Promise<boolean> {
+    return !!(await this.filmBearbeiten.ausfuehren(() =>
+      this.port.filmplakatZuordnen(filmId, filmplakat),
+    ));
+  }
+
+  ladeWochenplanungAnzeigen(tag: Tag): Promise<void> {
+    return this.planung.laden(() => this.port.wochenplanungAnzeigen(tag));
+  }
+
+  ladeSaeleZurPlanungAnzeigen(tag: Tag): Promise<void> {
+    return this.saele.laden(() => this.port.saeleZurPlanungAnzeigen(tag));
+  }
+
+  async wochenplanAnlegen(ersterTag: Tag): Promise<boolean> {
+    return !!(await this.planAendern.ausfuehren(() => this.port.wochenplanAnlegen(ersterTag)));
+  }
+
+  async vorstellungPlanen(
+    wochenplanId: WochenplanId,
+    command: VorstellungPlanen,
+  ): Promise<VorstellungId | undefined> {
+    return (
+      await this.planAendern.ausfuehren(() => this.port.vorstellungPlanen(wochenplanId, command))
+    )?.wert;
+  }
+
+  async zusatzvorstellungPlanen(
+    wochenplanId: WochenplanId,
+    command: VorstellungPlanen,
+  ): Promise<VorstellungId | undefined> {
+    return (
+      await this.planAendern.ausfuehren(() =>
+        this.port.zusatzvorstellungPlanen(wochenplanId, command),
+      )
+    )?.wert;
+  }
+
+  async vorstellungEntfernen(
+    wochenplanId: WochenplanId,
+    vorstellungId: VorstellungId,
+  ): Promise<boolean> {
+    return !!(await this.planAendern.ausfuehren(() =>
+      this.port.vorstellungEntfernen(wochenplanId, vorstellungId),
+    ));
+  }
+
+  async vorstellungAbsetzen(
+    wochenplanId: WochenplanId,
+    vorstellungId: VorstellungId,
+  ): Promise<boolean> {
+    return !!(await this.planAendern.ausfuehren(() =>
+      this.port.vorstellungAbsetzen(wochenplanId, vorstellungId),
+    ));
+  }
+
+  async wochenplanFreigeben(wochenplanId: WochenplanId): Promise<boolean> {
+    return !!(await this.planAendern.ausfuehren(() => this.port.wochenplanFreigeben(wochenplanId)));
   }
 }

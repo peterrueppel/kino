@@ -46,7 +46,7 @@ const anzahl=(n,e,m)=>n?n+' '+(n===1?e:m):'';
 const el=(t,text,k)=>{const x=document.createElement(t);if(text!=null)x.textContent=text;if(k)x.className=k;return x};
 function zeichne(filme,neu){const b=document.querySelector('tbody');b.textContent='';
  filme.forEach((f,i)=>{const [t,l,fsk,v,w]=f,r=b.insertRow();if(f===neu)r.className='neu';
-  const h=el('th',t);h.scope='row';r.append(h,el('td',l+' Min.','zahl'),el('td','FSK '+fsk),el('td',dauer((l+10)*60+w.reduce((s,x)=>s+x[1],0)),'zahl'));
+  const h=el('th',t);h.scope='row';const bild=el('span','');bild.setAttribute('aria-hidden','true');bild.style.cssText='display:inline-block;width:40px;height:60px;margin-right:12px;vertical-align:middle;background:#ccc';h.prepend(bild);r.append(h,el('td',l+' Min.','zahl'),el('td','FSK '+fsk),el('td',dauer((l+10)*60+w.reduce((s,x)=>s+x[1],0)),'zahl'));
   const z=r.insertCell();
   if(!v.length&&!w.length){z.textContent='keine';return}
   const text=[anzahl(v.length,'Verleihvorgabe','Verleihvorgaben'),anzahl(w.length,'Werbespot','Werbespots')].filter(Boolean).join(', ');

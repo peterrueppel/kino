@@ -32,6 +32,7 @@ aggregates:
       - { name: bestuhlungen, type: list<Bestuhlung> }
     invariants:
       - { id: INV-1, rule: "An jedem Tag ab der Einrichtung gilt genau eine Bestuhlung (kein gueltigAb kommt doppelt vor)" }
+      - { id: INV-2, rule: "Der Name eines Saals ist eindeutig, Groß- und Kleinschreibung und Leerzeichen am Rand zählen nicht" }
     commands:
       - name: SaalEinrichten
         creates: true
@@ -39,8 +40,9 @@ aggregates:
           - { name: name, type: string }
           - { name: saalplan, type: Saalplan }
           - { name: gueltigAb, type: date }
-        checks: [INV-1]
+        checks: [INV-1, INV-2]
         emits: [SaalEingerichtet]
+        failsWith: [SaalnameBereitsVergeben]
       - name: SaalUmbauen
         description: "Legt eine neue Bestuhlung ab einem Tag fest; der Rückbau ist ein weiterer Umbau"
         params:
@@ -79,7 +81,15 @@ ports:
       actor: Kinoadmin
       operations: [SaalEinrichten, SaalUmbauen, SaeleAnzeigen]
   driven:
-    - { name: SaalRepository, kind: repository, aggregate: Saal }
+    - name: SaalRepository
+      kind: repository
+      aggregate: Saal
+      operations:
+        - name: findeZuName
+          description: "Vergleicht wie INV-2. Das Speichern lässt keine zwei Säle mit demselben Namen zu."
+          params:
+            - { name: name, type: string }
+          returns: SaalId
     - { name: SaalEreignisse, kind: publisher }
 
 integration:

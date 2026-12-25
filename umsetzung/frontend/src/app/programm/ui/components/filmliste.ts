@@ -1,21 +1,23 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 
 import { FilmAuswahl, FilmId, formatiereAltersfreigabe, formatiereDauer } from '../../domain/film';
+import { FilmplakatBild } from './filmplakat-bild';
 
 /** Tabelle der Filme für die Operation FilmeZurPlanungAnzeigen, in der gelieferten Reihenfolge. */
 @Component({
   selector: 'app-filmliste',
-  imports: [MatButton, MatIcon],
+  imports: [FilmplakatBild, MatButton, MatIcon],
   templateUrl: './filmliste.html',
   styleUrl: './filmliste.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Filmliste {
   readonly filme = input.required<readonly FilmAuswahl[]>();
-  /** Gerade angelegter Film, wird hervorgehoben. */
-  readonly angelegterFilm = input<FilmId | undefined>(undefined);
+  /** Gerade angelegter oder geänderter Film. */
+  readonly hervorgehoben = input<FilmId | undefined>(undefined);
+  readonly bearbeiten = output<FilmAuswahl>();
 
   /** Nach jedem Laden sind alle Einzelheiten zugeklappt. */
   protected readonly aufgeklappt = linkedSignal<readonly FilmAuswahl[], ReadonlySet<FilmId>>({

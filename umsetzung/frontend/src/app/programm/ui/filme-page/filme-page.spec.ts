@@ -6,6 +6,7 @@ import { ergaenzeDialog } from '../../../../testing/dialog';
 import { WochenplanErstellenPort } from '../../application/wochenplan-erstellen.port';
 import { FilmId } from '../../domain/film';
 import { FilmePage } from './filme-page';
+import { niemandAngemeldet } from '../../../../testing/anmeldung';
 
 describe('Seite Filme: FilmAnlegen', () => {
   const port = {
@@ -21,7 +22,11 @@ describe('Seite Filme: FilmAnlegen', () => {
     port.filmAnlegen.mockReset().mockResolvedValue('1' as FilmId);
     port.filmeZurPlanungAnzeigen.mockReset().mockResolvedValue([]);
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: WochenplanErstellenPort, useValue: port }],
+      providers: [
+        provideRouter([]),
+        niemandAngemeldet,
+        { provide: WochenplanErstellenPort, useValue: port },
+      ],
     });
     fixture = TestBed.createComponent(FilmePage);
     seite = fixture.nativeElement;

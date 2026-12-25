@@ -1,0 +1,170 @@
+<app-dialog [titel]="film()?.titel + ' bearbeiten'" [laedt]="laedt()">
+  <form class="formular" [formGroup]="angaben" (ngSubmit)="angabenSpeichern()">
+    @if (abschnitt() === 'angaben') {
+      <app-fehlermeldung [fehler]="uebrigerFehler()" [texte]="texte" />
+    }
+    <mat-form-field>
+      <mat-label>Titel</mat-label>
+      <input
+        matInput
+        type="text"
+        autocomplete="off"
+        formControlName="titel"
+        [appFeldfehler]="feldfehler().titel"
+      />
+      <mat-error>{{ feldfehler().titel }}</mat-error>
+    </mat-form-field>
+    <div class="paar">
+      <mat-form-field>
+        <mat-label>Laufzeit in Minuten</mat-label>
+        <input
+          matInput
+          type="number"
+          formControlName="laufzeit"
+          [appFeldfehler]="feldfehler().laufzeit"
+        />
+        <mat-error>{{ feldfehler().laufzeit }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Altersfreigabe</mat-label>
+        <select matNativeControl formControlName="altersfreigabe">
+          @for (stufe of altersfreigaben; track stufe) {
+            <option [value]="stufe">{{ formatiere(stufe) }}</option>
+          }
+        </select>
+      </mat-form-field>
+    </div>
+    <p class="hilfe">Bereits geplante Vorstellungen bleiben unverändert.</p>
+    <div role="status">
+      @if (gespeichert() === 'angaben') {
+        <p class="gespeichert">{{ bestaetigung.angaben }}</p>
+      }
+    </div>
+    <div class="aktionen">
+      <button matButton="filled" type="submit" [disabled]="laedt()">Angaben speichern</button>
+    </div>
+  </form>
+
+  <h3>Filmplakat</h3>
+  <form class="formular" (submit)="$event.preventDefault(); filmplakatSpeichern()">
+    @if (abschnitt() === 'filmplakat') {
+      <app-fehlermeldung [fehler]="uebrigerFehler()" [texte]="texte" />
+    }
+    <mat-form-field>
+      <mat-label>Adresse des Filmplakats</mat-label>
+      <input
+        matInput
+        type="text"
+        inputmode="url"
+        autocomplete="off"
+        [formControl]="filmplakat"
+        [appFeldfehler]="feldfehler().filmplakat"
+      />
+      <mat-error>{{ feldfehler().filmplakat }}</mat-error>
+    </mat-form-field>
+    <p class="hilfe">
+      Beginnt mit https://. Leer lassen, um das Filmplakat zu entfernen. Bereits geplante
+      Vorstellungen bleiben unverändert.
+    </p>
+    <div role="status">
+      @if (gespeichert() === 'filmplakat') {
+        <p class="gespeichert">{{ bestaetigung.filmplakat }}</p>
+      }
+    </div>
+    <div class="aktionen">
+      <button matButton="outlined" type="submit" [disabled]="laedt()">Filmplakat speichern</button>
+    </div>
+  </form>
+
+  <h3>Verleihvorgabe ergänzen</h3>
+  <form class="formular" (submit)="$event.preventDefault(); vorgabeSpeichern()">
+    @if (abschnitt() === 'verleihvorgabe') {
+      <app-fehlermeldung [fehler]="uebrigerFehler()" [texte]="texte" />
+    }
+    <mat-form-field>
+      <mat-label>Verleihvorgabe</mat-label>
+      <textarea
+        matInput
+        rows="2"
+        [formControl]="vorgabe"
+        [appFeldfehler]="feldfehler().vorgabe"
+      ></textarea>
+      <mat-error>{{ feldfehler().vorgabe }}</mat-error>
+    </mat-form-field>
+    <div role="status">
+      @if (gespeichert() === 'verleihvorgabe') {
+        <p class="gespeichert">{{ bestaetigung.verleihvorgabe }}</p>
+      }
+    </div>
+    <div class="aktionen">
+      <button matButton="outlined" type="submit" [disabled]="laedt()">
+        Verleihvorgabe ergänzen
+      </button>
+    </div>
+  </form>
+
+  <h3>Werbung</h3>
+  <form class="formular" [formGroup]="werbung" (ngSubmit)="werbungSpeichern()">
+    @if (abschnitt() === 'werbung') {
+      <app-fehlermeldung [fehler]="uebrigerFehler()" [texte]="texte" />
+    }
+    <ng-container formArrayName="spots">
+      @for (spot of werbung.controls.spots.controls; track spot; let i = $index) {
+        <div
+          class="spot"
+          role="group"
+          [attr.aria-label]="'Werbespot ' + (i + 1)"
+          [formGroupName]="i"
+        >
+          <mat-form-field>
+            <mat-label>Werbespot</mat-label>
+            <input
+              matInput
+              type="text"
+              autocomplete="off"
+              formControlName="titel"
+              [appFeldfehler]="spotfehler()[i]?.titel"
+            />
+            <mat-error>{{ spotfehler()[i]?.titel }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Minuten</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              formControlName="minuten"
+              [appFeldfehler]="spotfehler()[i]?.dauer"
+            />
+            <mat-error>{{ spotfehler()[i]?.dauer }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Sekunden</mat-label>
+            <input matInput type="number" min="0" max="59" formControlName="sekunden" />
+          </mat-form-field>
+          <button
+            matButton
+            type="button"
+            [attr.aria-label]="'Werbespot ' + (i + 1) + ' entfernen'"
+            (click)="spotEntfernen(i)"
+          >
+            Entfernen
+          </button>
+        </div>
+      }
+    </ng-container>
+    <div role="status">
+      @if (gespeichert() === 'werbung') {
+        <p class="gespeichert">{{ bestaetigung.werbung }}</p>
+      }
+    </div>
+    <div class="aktionen">
+      <button matButton="outlined" type="submit" [disabled]="laedt()">Werbung speichern</button>
+      <button matButton type="button" (click)="spotHinzufuegen()">Werbespot hinzufügen</button>
+    </div>
+  </form>
+
+  <div class="aktionen">
+    <button matButton type="button" [disabled]="laedt()" (click)="schliessen()">Schließen</button>
+  </div>
+</app-dialog>

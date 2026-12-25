@@ -1,0 +1,61 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Einlass mit Kamera</title><style>
+*{box-sizing:border-box}body{font:16px/1.4 system-ui,sans-serif;margin:0;color:#1a1a1a;background:#fff}
+#schalter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff3c4;border-bottom:3px dashed #8a6d00;padding:8px 12px;font-size:14px}
+#schalter select,#schalter button{font:inherit;min-height:40px;background:#fff;border:1px solid #8a6d00;border-radius:4px;padding:0 10px}
+main{max-width:430px;margin:auto;padding:12px;min-height:680px;border-inline:1px solid #ddd}
+h1{font-size:1.4rem;margin:4px 0 12px}label{display:block;font-weight:600;margin-bottom:12px}
+label select,label input{display:block;width:100%;min-height:48px;font:inherit;padding:0 10px;border:1px solid #1a1a1a;border-radius:4px;margin-top:4px;background:#fff}
+main button{font:inherit;min-height:48px;padding:0 16px;border-radius:4px;border:1px solid #1a1a1a;background:#fff;cursor:pointer}
+button.haupt{background:#1a1a1a;color:#fff;width:100%}
+.leiste{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.leiste strong{line-height:1.25}
+#kamera{position:relative;height:400px;background:#2b2b2b;border-radius:8px;overflow:hidden;color:#fff}
+#rahmen{position:absolute;inset:70px 70px;border:4px solid #fff;border-radius:16px;display:grid;place-items:center;text-align:center;padding:8px}
+#qr{width:120px;height:120px;background:conic-gradient(#000 25%,#fff 0 50%,#000 0 75%,#fff 0) 0 0/24px 24px;border:10px solid #fff}
+#ergebnis{position:absolute;padding:16px;display:flex;flex-direction:column;gap:8px;color:#fff}
+#ergebnis.band{inset:auto 0 0 0}#ergebnis.voll{inset:0;justify-content:center;text-align:center}
+#ergebnis.ja{background:#1b6e20}#ergebnis.nein{background:#a40000}#ergebnis.prueft{background:#333}
+#ergebnis b{font-size:2rem;line-height:1.1}#ergebnis span{font-size:1.1rem}#ergebnis small{overflow-wrap:anywhere}
+#ergebnis button{background:#fff;color:#1a1a1a;font-weight:600}
+.knoepfe{display:flex;gap:8px;margin-top:8px}.knoepfe button{flex:1}
+.stoerung{padding:12px;border-left:6px solid #a40000;background:#fdeeee;margin-bottom:12px}
+:focus-visible{outline:3px solid #0057b8;outline-offset:2px}[hidden]{display:none!important}
+</style></head><body>
+<div id="schalter"><strong>Nicht Teil des Entwurfs</strong><span>Kinokarte vor die Kamera halten:</span><button data-k="ja">gültig</button><button data-k="gescannt">schon gescannt</button><button data-k="andere">andere Vorstellung</button><button data-k="zurueck">zurückgegeben</button><button data-k="unbekannt">fremder QR-Code</button><button data-k="ende">Einlass zu Ende</button><button data-k="technisch">Netz weg</button>
+<label style="margin:0;font-weight:400">Kamera <select id="lage"><option value="">geht</option><option value="verboten">nicht erlaubt</option><option value="unsicher">ohne HTTPS</option><option value="keine">keine vorhanden</option><option value="belegt">lässt sich nicht starten</option></select></label>
+<label style="margin:0;font-weight:400">Einlass <select id="planlage"><option value="">für drei Vorstellungen</option><option value="eine">für eine Vorstellung</option><option>Vorstellungen werden geladen …</option><option>Gerade ist kein Einlass. Der nächste beginnt um 19:00 Uhr für Avengers: Doomsday, Saal 1.</option></select></label></div>
+<main>
+<div id="start"><h1>Einlass</h1>
+<label>Vorstellung<select id="v"><option value="">Bitte wählen</option><option>19:45 Dune: Part 3, Saal 2</option><option>20:00 Avengers: Doomsday, Saal 1</option><option>20:15 Der Festländer, Saal 4</option></select></label>
+<p id="plan" role="status"></p>
+<div id="stoerung" class="stoerung" role="alert" hidden></div>
+<button class="haupt" id="los">Mit Kamera scannen</button>
+<form id="hand" style="margin-top:20px"><label>Kartennummer<input id="nr" autocomplete="off"></label><p id="nrfehler" role="alert" style="color:#a40000;margin-top:-8px"></p><button>Prüfen</button> <button type="button" class="ton" aria-pressed="true">Ton an</button></form>
+<p id="handergebnis" role="status"></p></div>
+<div id="scan" hidden>
+<div class="leiste"><strong id="wo"></strong><button id="aendern">Beenden</button></div>
+<div id="kamera"><div id="rahmen"><span id="hilfe">QR-Code der Kinokarte in den Rahmen halten</span><div id="qr" hidden></div></div>
+<div id="ergebnis" role="alert" hidden><b id="wort"></b><span id="grund"></span><small id="nummer"></small><button id="weiter">Weiter scannen</button></div></div>
+<div class="knoepfe"><button class="ton" aria-pressed="true">Ton an</button><button id="licht" aria-pressed="false">Licht aus</button></div></div>
+</main><script>
+const $=i=>document.getElementById(i);let laeuft=false,pause=false,ton=true,timer,ac,n=0;
+const gruende={gescannt:'Diese Kinokarte wurde schon gescannt.',andere:'Diese Kinokarte gilt für eine andere Vorstellung.',zurueck:'Diese Kinokarte wurde zurückgegeben.',unbekannt:'Diese Kinokarte gibt es nicht.',ende:'Für diese Vorstellung ist gerade kein Einlass.'};
+const lagen={verboten:'Der Browser darf die Kamera nicht benutzen. Erlaube sie in den Einstellungen des Browsers für diese Seite oder gib die Kartennummer ein.',unsicher:'Die Kamera geht nur über eine sichere Verbindung (HTTPS). Gib die Kartennummer ein oder nutze einen Scanner.',keine:'Dieses Gerät hat keine Kamera. Gib die Kartennummer ein oder nutze einen Scanner.',belegt:'Die Kamera lässt sich nicht starten. Schließe andere Apps, die sie benutzen, und versuche es noch einmal.'};
+function stoere(t){$('stoerung').textContent=t;$('stoerung').hidden=!t}
+function toene(ja){if(ja)navigator.vibrate?.(80);else navigator.vibrate?.([200,100,200]);if(!ton)return;ac=ac||new AudioContext();(ja?[[880,0,.15]]:[[220,0,.25],[220,.35,.25]]).forEach(([f,s,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=ja?'sine':'square';g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d)})}
+function bereit(){clearTimeout(timer);pause=false;$('ergebnis').hidden=$('qr').hidden=true;$('hilfe').hidden=false}
+function zeige(art,wort,grund,knopf){const e=$('ergebnis');e.className=art+' '+(art==='nein'?'voll':'band');e.hidden=false;$('wort').textContent=wort;$('grund').textContent=grund;$('weiter').hidden=!knopf;if(knopf)$('weiter').focus()}
+function halte(k){if(!laeuft||pause)return;clearTimeout(timer);pause=true;$('hilfe').hidden=true;$('qr').hidden=false;$('nummer').textContent='Kinokarte '+(k==='unbekannt'?'https://example.org/speisekarte':'18f5eb06-0d84-48dc-bc69-'+String(458300000000+ ++n));
+ zeige('prueft','','Wird geprüft …',false);setTimeout(()=>{if(!laeuft)return;const ja=k==='ja';toene(ja);
+ if(ja){zeige('ja','Zutritt','',false);pause=false;timer=setTimeout(bereit,2500)}
+ else if(k==='technisch')zeige('nein','Nicht geprüft','Die Kinokarte konnte nicht geprüft werden. Scanne sie noch einmal.',true);
+ else zeige('nein','Kein Zutritt',gruende[k],true)},350)}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>halte(b.dataset.k));
+$('weiter').onclick=bereit;
+$('los').onclick=()=>{if(!$('v').value){stoere('Wähle zuerst die Vorstellung.');return $('v').focus()}const l=$('lage').value;stoere(lagen[l]||'');if(l)return;laeuft=true;$('start').hidden=true;$('scan').hidden=false;$('wo').textContent=$('v').value;bereit();$('aendern').focus()};
+$('aendern').onclick=()=>{laeuft=false;bereit();$('scan').hidden=true;$('start').hidden=false;$('los').focus()};
+const tonknoepfe=document.querySelectorAll('.ton');tonknoepfe.forEach(b=>b.onclick=()=>{ton=!ton;tonknoepfe.forEach(k=>{k.textContent='Ton '+(ton?'an':'aus');k.setAttribute('aria-pressed',ton)})});
+$('planlage').onchange=e=>{const l=e.target.value,eine=l==='eine';$('plan').textContent=eine?'':l;stoere('');[...$('v').options].slice(1).forEach((o,i)=>o.hidden=eine?i!==1:!!l);$('v').selectedIndex=eine?2:0};
+$('licht').onclick=e=>{const an=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',an);e.target.textContent='Licht '+(an?'an':'aus');$('kamera').style.background=an?'#777':'#2b2b2b'};
+$('v').onchange=()=>stoere('');
+$('hand').onsubmit=e=>{e.preventDefault();const nr=$('nr').value.trim(),p=$('handergebnis');$('nr').value=p.textContent=$('nrfehler').textContent='';p.style='';$('nr').focus();if(!$('v').value){if(nr)toene(false);return stoere('Wähle zuerst die Vorstellung.')}if(!nr)return $('nrfehler').textContent='Gib die Kartennummer ein.';p.style='background:#1b6e20;color:#fff;padding:12px;font-size:1.4rem';p.textContent='Zutritt, Kinokarte '+nr;toene(true)};
+</script></body></html>

@@ -8,14 +8,16 @@ import org.junit.platform.suite.api.SelectDirectories;
 import org.junit.platform.suite.api.Suite;
 
 /**
- * Führt die Akzeptanztests der umgesetzten Stories aus.
- * Jeder Slice ergänzt sein Verzeichnis. Pfade sind relativ zum Backend-Verzeichnis.
+ * Führt die Akzeptanztests aller Stories aus, jeder Kontext mit seinem Verzeichnis. Pfade sind relativ zum Backend-Verzeichnis.
  */
 @Suite
 @IncludeEngines("cucumber")
 @SelectDirectories({
-        "../../konzeption/stories/programm/film-anlegen",
-        "../../konzeption/stories/programm/filme-zur-planung-anzeigen"
+        "../../konzeption/stories/abrechnung",
+        "../../konzeption/stories/kartenverkauf",
+        "../../konzeption/stories/programm",
+        "../../konzeption/stories/saalbetrieb",
+        "../../konzeption/stories/saalverwaltung"
 })
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "de.kino.acceptance")
 class AcceptanceTest {

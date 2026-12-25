@@ -1,0 +1,8 @@
+# Nur zum Ausprobieren auf dem eigenen Rechner, spring-boot:run stellt das Profil ein. Die Passwörter sind öffentlich bekannt.
+kino:
+  anmeldung:
+    benutzer:
+      - { name: kinomanager, passwort: "{noop}kino-test", rollen: [KINOMANAGER] }
+      - { name: kinoadmin, passwort: "{noop}kino-test", rollen: [KINOADMIN] }
+      - { name: kasse, passwort: "{noop}kino-test", rollen: [KASSENMITARBEITER] }
+      - { name: einlass, passwort: "{noop}kino-test", rollen: [EINLASSER] }

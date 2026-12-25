@@ -21,6 +21,8 @@
         <java.version>25</java.version>
         <archunit.version>1.5.1</archunit.version>
         <cucumber.version>8.1.0</cucumber.version>
+        <!-- Feste Benutzer zum Ausprobieren. Gilt nur für spring-boot:run, nicht für das gebaute Archiv -->
+        <spring-boot.run.profiles>lokal</spring-boot.run.profiles>
     </properties>
 
     <dependencyManagement>
@@ -46,6 +48,10 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
@@ -57,6 +63,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

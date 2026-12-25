@@ -50,11 +50,29 @@ class FilmTest {
     }
 
     @Test
+    @DisplayName("FilmplakatZuordnen: ersetzt, entfernt ohne Angabe und bleibt beim Korrigieren")
+    void filmplakatWirdZugeordnet() {
+        Film film = Film.filmAnlegen("Pulp Fiction", Duration.ofMinutes(154), Altersfreigabe.FSK16);
+        film.entnehmeEvents();
+        Filmplakat neues = new Filmplakat("https://filmplakate.example/neu.jpg");
+
+        film.filmplakatZuordnen(new Filmplakat("https://filmplakate.example/alt.jpg"));
+        film.filmplakatZuordnen(neues);
+        assertThat(film.entnehmeEvents())
+                .containsExactly(new FilmplakatZugeordnet(film.id()), new FilmplakatZugeordnet(film.id()));
+        film.filmKorrigieren("Pulp Fiction (OmU)", Duration.ofMinutes(154), Altersfreigabe.FSK16);
+        assertThat(film.filmplakat()).contains(neues);
+
+        film.filmplakatZuordnen(null);
+        assertThat(film.filmplakat()).isEmpty();
+    }
+
+    @Test
     @DisplayName("dauerAlsFilmvorstellung: Werbung plus 10 Minuten Eisverkauf plus Laufzeit")
     void dauerAlsFilmvorstellungEnthaeltWerbungUndEisverkauf() {
         Film film = Film.rekonstituieren(FilmId.neu(), "Pulp Fiction", Duration.ofMinutes(154), Altersfreigabe.FSK16,
                 List.of(), List.of(new Werbespot("Limonade", Duration.ofSeconds(45)),
-                        new Werbespot("Popcorn", Duration.ofMinutes(15))));
+                        new Werbespot("Popcorn", Duration.ofMinutes(15))), null);
 
         assertThat(film.dauerAlsFilmvorstellung()).isEqualTo(Duration.ofMinutes(179).plusSeconds(45));
     }

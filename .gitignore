@@ -21,6 +21,7 @@ umsetzung/backend/target/
 umsetzung/frontend/node_modules/
 umsetzung/frontend/dist/
 umsetzung/frontend/.angular/
+umsetzung/frontend/.zertifikat/
 
 # Lokale Arbeitsunterlagen (z. B. Fallstudie), nicht veröffentlichen
 /tmp/

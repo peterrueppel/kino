@@ -4,6 +4,7 @@ import de.kino.shared.application.AggregatNichtGefunden;
 import de.kino.shared.domain.DomainException;
 import de.kino.shared.domain.ValidationException;
 import java.net.URI;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -13,6 +14,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -57,6 +59,24 @@ public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         return handleExceptionInternal(fehler,
                 problem(HttpStatus.BAD_REQUEST, VALIDATION, "Ungültige Eingabe", "Die Anfrage ist nicht lesbar"),
+                headers, HttpStatus.BAD_REQUEST, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMissingServletRequestParameter(
+            MissingServletRequestParameterException fehler, HttpHeaders headers, HttpStatusCode status,
+            WebRequest request) {
+        return handleExceptionInternal(fehler,
+                problem(HttpStatus.BAD_REQUEST, VALIDATION, "Ungültige Eingabe", fehler.getParameterName() + " fehlt"),
+                headers, HttpStatus.BAD_REQUEST, request);
+    }
+
+    /** Parameter in Pfad oder Adresse, der sich nicht lesen lässt, z. B. ein ungültiger Tag. */
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(TypeMismatchException fehler, HttpHeaders headers,
+            HttpStatusCode status, WebRequest request) {
+        return handleExceptionInternal(fehler,
+                problem(HttpStatus.BAD_REQUEST, VALIDATION, "Ungültige Eingabe", "Ein Parameter ist ungültig"),
                 headers, HttpStatus.BAD_REQUEST, request);
     }
 

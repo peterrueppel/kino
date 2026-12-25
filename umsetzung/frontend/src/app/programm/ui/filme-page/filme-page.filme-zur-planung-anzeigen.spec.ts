@@ -6,6 +6,7 @@ import { ergaenzeDialog } from '../../../../testing/dialog';
 import { WochenplanErstellenPort } from '../../application/wochenplan-erstellen.port';
 import { FilmAuswahl, FilmId } from '../../domain/film';
 import { FilmePage } from './filme-page';
+import { niemandAngemeldet } from '../../../../testing/anmeldung';
 
 const LAEDT = 'Filme werden geladen …';
 const LEER = 'Noch keine Filme angelegt. Mit „Neuer Film“ legst du den ersten an.';
@@ -52,7 +53,11 @@ describe('Seite Filme: FilmeZurPlanungAnzeigen', () => {
     port.filmAnlegen.mockReset();
     port.filmeZurPlanungAnzeigen.mockReset();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: WochenplanErstellenPort, useValue: port }],
+      providers: [
+        provideRouter([]),
+        niemandAngemeldet,
+        { provide: WochenplanErstellenPort, useValue: port },
+      ],
     });
   });
 
@@ -156,13 +161,21 @@ describe('Seite Filme: FilmeZurPlanungAnzeigen', () => {
       'Altersfreigabe',
       'Dauer als Filmvorstellung',
       'Verleihvorgaben und Werbung',
+      'Bearbeiten',
     ]);
     expect(zeilen().map(zellen)).toEqual([
-      ['Casablanca', '154 Min.', 'FSK 16', '164 Min.', 'keine'],
-      ['Paddington', '95 Min.', 'FSK 0', '107 Min. 15 Sek.', '2 Werbespots'],
-      ['Pulp Fiction', '154 Min.', 'FSK 16', '180 Min.', '2 Verleihvorgaben, 1 Werbespot'],
+      ['Casablanca', '154 Min.', 'FSK 16', '164 Min.', 'keine', 'Bearbeiten'],
+      ['Paddington', '95 Min.', 'FSK 0', '107 Min. 15 Sek.', '2 Werbespots', 'Bearbeiten'],
+      [
+        'Pulp Fiction',
+        '154 Min.',
+        'FSK 16',
+        '180 Min.',
+        '2 Verleihvorgaben, 1 Werbespot',
+        'Bearbeiten',
+      ],
     ]);
-    expect(zeilen()[0].querySelector('button')).toBeNull();
+    expect(zeilen()[0].querySelector('button[aria-expanded]')).toBeNull();
     expect(hervorgehoben()).toEqual([]);
     expect(text(seite.querySelector('.hinweis'))).toBe(
       'Dauer als Filmvorstellung: Werbung, Eisverkauf und Laufzeit zusammen.',

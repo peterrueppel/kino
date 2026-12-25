@@ -1,0 +1,65 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kasse: Vorstellung wählen</title><style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;margin:0;color:#1a1a1a;background:#fff}
+#schalter{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;background:#fff3c4;border-bottom:3px dashed #8a6d00;padding:8px 16px;font-size:14px}
+#schalter select{font:inherit;min-height:44px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px;border-bottom:1px solid #999}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;color:#1a1a1a;text-decoration:none}
+nav a[aria-current]{border-bottom:3px solid #1a1a1a;font-weight:700}
+main{padding:16px;max-width:1100px;margin:auto}h1{margin:8px 0 16px}
+.tagwahl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:16px}
+.tagwahl h2{margin:0;font-size:1.2rem;min-width:17rem;text-align:center}
+.breit{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid #ccc;height:60px}
+thead th{height:auto}th.zahl,td.zahl{text-align:right;font-variant-numeric:tabular-nums}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid #1a1a1a;background:#fff;cursor:pointer}
+button:disabled{color:#666;border-color:#aaa;cursor:default}
+.auslastung{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.balken{width:120px;height:18px;border:3px solid #666;border-radius:9px;overflow:hidden;background:#fff;flex:none}
+.balken span{display:block;height:100%}
+.prozent{min-width:3.2rem;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.vorbei>*{color:#595959}
+.stoerung{padding:12px;border-left:6px solid #a40000;background:#fdeeee}.stoerung button{display:block;margin-top:12px}
+:focus-visible{outline:3px solid #0057b8;outline-offset:2px}[hidden]{display:none!important}
+</style></head><body>
+<div id="schalter"><strong>Nicht Teil des Entwurfs</strong>
+<label>Zustand <select id="zustand"><option value="liste">Vorstellungen</option><option value="laedt">Lädt</option><option value="leer">Keine Vorstellungen</option><option value="fehler">Technischer Fehler</option></select></label>
+<span>Angenommen ist Freitag, 25.12.2026, 17:30 Uhr</span></div>
+<nav aria-label="Hauptnavigation"><a href="#" aria-current="page">Kasse</a><a href="#">Kinokarten zurücknehmen</a></nav>
+<main><h1>Kasse: Vorstellung wählen</h1>
+<div class="tagwahl"><button type="button" id="zurueck">Voriger Tag</button><h2 id="tag" aria-live="polite"></h2><button type="button" id="vor">Nächster Tag</button><button type="button" id="heute">Heute</button></div>
+<p id="laedt" role="status" hidden>Vorstellungen werden geladen …</p>
+<p id="leer" hidden>An diesem Tag gibt es keine Vorstellungen, für die Kinokarten verkauft werden.</p>
+<div id="fehler" class="stoerung" role="alert" hidden>Die Vorstellungen konnten nicht geladen werden.<button type="button" id="nochmal">Erneut versuchen</button></div>
+<div class="breit" id="liste"><table aria-labelledby="tag"><thead><tr><th scope="col">Vorstellung</th><th scope="col">Beginn</th><th scope="col">Kinokarten</th><th scope="col">Auslastung</th><th scope="col">Saal</th><th scope="col">Altersfreigabe</th><th scope="col" class="zahl">Kartenpreis</th></tr></thead><tbody></tbody></table></div>
+</main><script>
+const $=i=>document.getElementById(i);
+// Titel, Beginn, Saal, FSK, Preis, verkaufte Kinokarten, Plätze
+const plan=[
+ [["Paddington","15:00","Saal 2",0,"9,00",88,120],["Amélie","17:45","Saal 3",6,"10,50",0,80],["Das Boot","18:00","Saal 1",12,"12,00",24,200],["Casablanca","19:30","Saal 2",6,"10,50",67,120],["Paddington","20:00","Saal 3",0,"9,00",60,80],["Pulp Fiction","20:15","Saal 1",16,"13,00",199,200],["Pulp Fiction","22:30","Saal 2",16,"13,00",120,120]],
+ [["Paddington","15:00","Saal 2",0,"9,00",31,120],["Das Boot","18:00","Saal 1",12,"12,00",1,200],["Casablanca","19:30","Saal 3",6,"10,50",62,80],["Pulp Fiction","20:15","Saal 1",16,"13,00",146,200]],
+ [["Amélie","17:45","Saal 3",6,"10,50",0,80],["Das Boot","20:00","Saal 1",12,"12,00",0,200]]];
+const gestern=[["Casablanca","19:30","Saal 2",6,"10,50",91,120],["Das Boot","20:00","Saal 1",12,"12,00",200,200]];
+let tag=0;
+// Es zählen verkaufte Kinokarten. Abgerundet, 0 % und 100 % nur, wenn sie genau stimmen.
+const prozent=(v,p)=>v===0?0:v===p?100:Math.max(1,Math.floor(v/p*100));
+const stufen=x=>x===0?'#1565c0':x<75?'#2e7d32':x<100?'#e07000':'#b3261e';
+const el=(t,text,k)=>{const x=document.createElement(t);if(text!=null)x.textContent=text;if(k)x.className=k;return x};
+function zeichne(){
+ const d=new Date(2026,11,25+tag);$('tag').textContent=(tag?'':'Heute, ')+d.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+ $('heute').disabled=tag===0;
+ const heute=tag===-1?gestern:plan[tag]||[],z=$('zustand').value==='liste'&&!heute.length?'leer':$('zustand').value;
+ ['laedt','leer','fehler','liste'].forEach(i=>$(i).hidden=i!==z);
+ const b=document.querySelector('tbody');b.textContent='';
+ for(const [t,u,s,f,g,v,p] of heute){const r=b.insertRow(),x=prozent(v,p),vorbei=tag<0||tag===0&&u<'17:30';if(vorbei)r.className='vorbei';
+  const h=el('th',t);h.scope='row';r.append(h,el('td',u));
+  const k=r.insertCell();if(vorbei)k.textContent='Hat begonnen';else if(x===100)k.textContent='Ausgebucht';else{const c=el('button','Verkaufen');c.type='button';c.setAttribute('aria-label',`Kinokarten für ${t} um ${u} Uhr verkaufen`);k.append(c)}
+  const a=el('div',null,'auslastung'),l=el('div',null,'balken'),q=el('span');l.setAttribute('aria-hidden','true');
+  // Der Rahmen trägt die Farbe mit, damit sie auch bei 0 % und wenigen Prozent zu sehen ist.
+  const farbe=stufen(x);
+  q.style.width=x+'%';q.style.background=l.style.borderColor=farbe;
+  l.append(q);a.append(l,el('span',x+' %','prozent'));r.insertCell().append(a);
+  r.append(el('td',s),el('td','FSK '+f),el('td',g+' €','zahl'))}}
+$('zurueck').onclick=()=>{tag--;zeichne()};$('vor').onclick=()=>{tag++;zeichne()};$('heute').onclick=()=>{tag=0;zeichne();$('vor').focus()};
+$('zustand').onchange=zeichne;$('nochmal').onclick=()=>{$('zustand').value='liste';zeichne()};
+zeichne();
+</script></body></html>

@@ -2,13 +2,39 @@ spring:
   application:
     name: kino
   datasource:
-    url: jdbc:h2:mem:kino;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:kino;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    hikari:
+      # Ein Aufruf behält seine Verbindung, bis seine Events zugestellt sind. Das Zustellen braucht eine weitere
+      maximum-pool-size: 40
   jpa:
     hibernate:
       ddl-auto: create-drop
     open-in-view: false
   jackson:
+    # Nicht erforderliche Felder ohne Wert fehlen (umsetzung/contracts/openapi)
+    default-property-inclusion: non_null
     datatype:
       enum:
         # Aufzählungen nur als Name, nie als Nummer (umsetzung/contracts/openapi)
         fail-on-numbers-for-enums: true
+
+server:
+  servlet:
+    session:
+      # Eine Anmeldung gilt eine Schicht lang ohne Aktivität
+      timeout: 8h
+      cookie:
+        same-site: strict
+  tomcat:
+    threads:
+      # Weniger als Verbindungen, damit für das Zustellen der Events immer eine frei ist
+      max: 30
+
+kino:
+  outbox:
+    # Pause nach dem ersten Fehlversuch, sie verdoppelt sich jedes Mal. Mit 8 Versuchen sind das gut 2 Minuten
+    wartezeit: 1s
+    versuche: 8
+  buchhaltung:
+    # Hierhin kommt die Wochenabrechnung als CSV-Datei
+    verzeichnis: ${java.io.tmpdir}/kino-buchhaltung
