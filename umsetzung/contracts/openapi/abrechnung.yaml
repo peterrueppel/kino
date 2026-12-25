@@ -130,6 +130,7 @@ components:
         - verkaufteKinokarten
         - einnahmen
         - auslastungProzent
+        - abgesetzt
       properties:
         vorstellungId:
           type: string
@@ -150,6 +151,8 @@ components:
         auslastungProzent:
           type: string
           format: decimal
+        abgesetzt:
+          type: boolean
     Geldbetrag:
       type: object
       required:

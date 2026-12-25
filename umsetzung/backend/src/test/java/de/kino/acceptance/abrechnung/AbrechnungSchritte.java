@@ -103,6 +103,11 @@ public class AbrechnungSchritte {
         });
     }
 
+    @Dann("ist {string} in der Auslastung als abgesetzt gekennzeichnet")
+    public void istAbgesetzt(String titel) {
+        assertThat(auslastung).singleElement().matches(Auslastung::abgesetzt);
+    }
+
     @Dann("zeigt die Auslastung keine Vorstellungen")
     public void keine() {
         assertThat(auslastung).isEmpty();

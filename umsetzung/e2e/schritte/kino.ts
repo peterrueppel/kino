@@ -37,6 +37,7 @@ export class Kino {
 
   /** Vorstellung, um die es im Szenario geht. */
   vorstellungId = "";
+  private beginn = "";
   auftragsnummer = "";
 
   constructor(
@@ -189,7 +190,8 @@ export class Kino {
     await this.sende(`/api/programm/wochenplan/${id}/wochenplan-freigeben`);
   }
 
-  async absetzen(beginn: string): Promise<void> {
+  /** Ohne Beginn die Vorstellung, die in den Verkauf kam. */
+  async absetzen(beginn = this.beginn): Promise<void> {
     const id = finde(this.wochenplaene, kinowoche(beginn));
     const { vorstellungId } = this;
     await this.sende(`/api/programm/wochenplan/${id}/vorstellung-absetzen`, {
@@ -209,6 +211,7 @@ export class Kino {
     await this.saalEinrichten("Saal 1", reihen, jeReihe, "01.01.2027");
     this.vorstellungId = await this.filmPlanen(titel, beginn, "Saal 1", preis);
     await this.wochenplanFreigeben(beginn);
+    this.beginn = beginn;
   }
 
   async reservieren(sitzplaetze: Sitzplatz[]): Promise<string> {

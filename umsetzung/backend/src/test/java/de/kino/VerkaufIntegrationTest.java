@@ -115,7 +115,8 @@ class VerkaufIntegrationTest {
         http.hole(AUSLASTUNG)
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].verkaufteKinokarten").value(1))
-                .andExpect(jsonPath("$[0].auslastungProzent").value("10.0"));
+                .andExpect(jsonPath("$[0].auslastungProzent").value("10.0"))
+                .andExpect(jsonPath("$[0].abgesetzt").value(false));
         stelleUhr("2027-01-14T08:00:00Z");
         http.lege("/api/abrechnung/wochenabrechnung", "{\"ersterTag\":\"2027-01-07\"}");
         http.sende("/api/abrechnung/wochenabrechnung", "{\"ersterTag\":\"2027-01-07\"}").andExpect(status().isConflict())
@@ -142,7 +143,8 @@ class VerkaufIntegrationTest {
         nimmAnDerKasseZurueck(bar).andExpect(status().isNoContent());
         http.hole(AUSLASTUNG).andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].verkaufteKinokarten").value(0))
-                .andExpect(jsonPath("$[0].einnahmen.betrag").value("0.00"));
+                .andExpect(jsonPath("$[0].einnahmen.betrag").value("0.00"))
+                .andExpect(jsonPath("$[0].abgesetzt").value(true));
     }
 
     @Test

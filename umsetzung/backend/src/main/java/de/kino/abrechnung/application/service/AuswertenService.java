@@ -32,7 +32,7 @@ public class AuswertenService implements Auswerten {
                 .flatMap(Optional::stream)
                 .sorted(Comparator.comparing(Vorstellungsabrechnung::beginn).thenComparing(v -> v.id().value()))
                 .map(v -> new Auslastung(v.id(), v.titel(), v.beginn(), v.platzanzahl(), v.verkaufteKinokarten(),
-                        v.einnahmen(), v.auslastungProzent()))
+                        v.einnahmen(), v.auslastungProzent(), v.abgesetzt()))
                 .toList();
     }
 }

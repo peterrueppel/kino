@@ -12,4 +12,5 @@ export interface Auslastung {
   readonly einnahmen: Geldbetrag;
   /** Dezimalzahl mit Punkt, z. B. 13.3 */
   readonly auslastungProzent: string;
+  readonly abgesetzt: boolean;
 }

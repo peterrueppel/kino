@@ -8,7 +8,7 @@
 Der Kinomanager wählt einen Zeitraum. Die Vorstellungen sind nach Beginn sortiert, die Auslastung ist auf eine Nachkommastelle gerundet.
 
 ## Regeln
-- Abgesetzte Vorstellungen erscheinen auch. Ohne verkaufte Kinokarten stehen sie mit 0 in der Liste.
+- Abgesetzte Vorstellungen erscheinen auch. Ohne verkaufte Kinokarten stehen sie mit 0 in der Liste. Sie sind als abgesetzt gekennzeichnet.
 
 ## Bezug
 - Kontext: Abrechnung

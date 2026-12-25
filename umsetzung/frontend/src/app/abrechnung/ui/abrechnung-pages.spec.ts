@@ -19,6 +19,17 @@ describe('Seite Auslastung', () => {
         verkaufteKinokarten: 2,
         einnahmen: { betrag: '22.00', waehrung: 'EUR' },
         auslastungProzent: '13.3',
+        abgesetzt: false,
+      },
+      {
+        vorstellungId: 'v-2',
+        titel: 'Heat',
+        beginn: '2027-01-09T19:00:00Z',
+        platzanzahl: 15,
+        verkaufteKinokarten: 0,
+        einnahmen: { betrag: '0.00', waehrung: 'EUR' },
+        auslastungProzent: '0.0',
+        abgesetzt: true,
       },
     ]);
     const seite = await Seite.oeffne(AuslastungPage, providers);
@@ -27,7 +38,9 @@ describe('Seite Auslastung', () => {
     await seite.fuelle('Bis', '2027-01-13');
     await seite.klicke('Anzeigen');
     expect(auslastungAnzeigen).toHaveBeenLastCalledWith('2027-01-07', '2027-01-13');
-    expect(seite.text).toContain('Pulp Fiction08.01.2027, 20:0021513,3 %22,00 €');
+    expect(seite.text).toContain('Pulp Fiction 08.01.2027, 20:0021513,3 %22,00 €');
+    expect(seite.text).toContain('Heat Abgesetzt');
+    expect(seite.text).not.toContain('Pulp Fiction Abgesetzt');
   });
 
   it('ungültiger Zeitraum', async () => {

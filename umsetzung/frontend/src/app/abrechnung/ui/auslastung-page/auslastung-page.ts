@@ -62,8 +62,13 @@ import { AUSLASTUNG_FEHLER } from '../fehlertexte';
               </thead>
               <tbody>
                 @for (v of vorstellungen; track v.vorstellungId) {
-                  <tr>
-                    <th scope="row">{{ v.titel }}</th>
+                  <tr [class.abgesetzt]="v.abgesetzt">
+                    <th scope="row">
+                      {{ v.titel }}
+                      @if (v.abgesetzt) {
+                        <span class="marke-klein">Abgesetzt</span>
+                      }
+                    </th>
                     <td>{{ beginn(v.beginn) }}</td>
                     <td class="zahl">{{ v.verkaufteKinokarten }}</td>
                     <td class="zahl">{{ v.platzanzahl }}</td>

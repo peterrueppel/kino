@@ -6,5 +6,5 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 public record Auslastung(VorstellungId vorstellungId, String titel, Instant beginn, long platzanzahl, long verkaufteKinokarten,
-        Geldbetrag einnahmen, BigDecimal auslastungProzent) {
+        Geldbetrag einnahmen, BigDecimal auslastungProzent, boolean abgesetzt) {
 }

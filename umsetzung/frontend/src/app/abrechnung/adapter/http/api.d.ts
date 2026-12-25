@@ -59,6 +59,7 @@ export interface components {
             einnahmen: components["schemas"]["Geldbetrag"];
             /** Format: decimal */
             auslastungProzent: string;
+            abgesetzt: boolean;
         };
         Geldbetrag: {
             /** Format: decimal */

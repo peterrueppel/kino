@@ -18,6 +18,9 @@ Given(
     await kino.kaufen(Array.from({ length: anzahl }, (_, i) => ({ reihe: '1', nummer: i + 1 })));
   },
 );
+Given('{string} ist abgesetzt', async ({ kino }) => {
+  await kino.absetzen();
+});
 Given('die Kinowoche ab {string} ist schon abgerechnet', async ({ kino }, ab: string) => {
   await kino.abrechnen(ab);
 });
@@ -61,6 +64,9 @@ Then(
     ]);
   },
 );
+Then('ist {string} in der Auslastung als abgesetzt gekennzeichnet', async ({ page }, titel: string) => {
+  await expect(page.getByRole('rowheader', { name: `${titel} Abgesetzt` })).toBeVisible();
+});
 Then('zeigt die Auslastung keine Vorstellungen', async ({ page }) => {
   await expect(page.getByText('In diesem Zeitraum gibt es keine Vorstellungen.')).toBeVisible();
 });

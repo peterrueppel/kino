@@ -114,6 +114,7 @@ readModels:
       - { name: verkaufteKinokarten, type: integer }
       - { name: einnahmen, type: Geldbetrag }
       - { name: auslastungProzent, type: decimal }
+      - { name: abgesetzt, type: boolean }
 
 queries:
   - name: AuslastungAnzeigen
